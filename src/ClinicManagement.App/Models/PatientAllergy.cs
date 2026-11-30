@@ -8,6 +8,6 @@ public class PatientAllergy
     public int PatientId { get; set; } 
     public Patient Patient { get; set; } = null!;
 
-    public string ActiveIngredient { get; set; }
-    public string Note { get; set; }
+    public string ActiveIngredient { get; set; } = string.Empty;
+    public string Note { get; set; } = string.Empty;
 }

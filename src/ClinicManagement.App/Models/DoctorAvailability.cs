@@ -10,5 +10,8 @@ public class DoctorAvailability
     public TimeOnly StartTime { get; set; }
     public TimeOnly EndTime { get; set; }
     public string Status { get; set; } = "Pending";
-    public DateTime CreateAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    // FK
+    public ICollection<WorkShift> WorkShifts { get; set; } = new List<WorkShift>(); 
 }

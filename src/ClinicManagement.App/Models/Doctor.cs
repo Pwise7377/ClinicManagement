@@ -1,6 +1,4 @@
-﻿using ClicnicManagement.App.Models;
-
-namespace ClinicManagement.App.Models;
+﻿namespace ClinicManagement.App.Models;
 
 public class Doctor
 {
@@ -16,4 +14,7 @@ public class Doctor
     public decimal RevenueShareRate { get; set; }
 
     public ICollection<DoctorAvailability> Availabilities { get; set; } = new List<DoctorAvailability>();
+
+    public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+    public ICollection<WorkShift> WorkShifts { get; set; } = new List<WorkShift>();
 }

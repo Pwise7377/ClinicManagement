@@ -1,6 +1,4 @@
-﻿using ClinicManagement.App.Models;
-
-namespace ClicnicManagement.App.Models;
+﻿namespace ClinicManagement.App.Models;
 
 public class Specialty
 {
