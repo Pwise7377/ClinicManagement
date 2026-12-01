@@ -5,10 +5,19 @@ namespace ClinicManagement.App.Data;
 
 public class ClinicDbContext : DbContext
 {
+    // Constructor
     public ClinicDbContext(DbContextOptions<ClinicDbContext> options) : base(options)
     {
     }
 
+    // Wire "OnModelCreating" để EF tự quét
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ClinicDbContext).Assembly);
+    }
+
+    // DbSet 19 entities
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<Doctor> Doctors => Set<Doctor>();
