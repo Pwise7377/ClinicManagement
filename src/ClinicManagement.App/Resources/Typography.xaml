@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <x:Static x:Key="Clinic.Font.Family" Member="SystemFonts.MessageFontFamily" />
-    <x:Static x:Key="Clinic.Font.Size" Member="SystemFonts.MessageFontSize" />
+    <!-- Re-evaluate system defaults when WPF invalidates dynamic resources. -->
+    <x:Static x:Shared="False" x:Key="Clinic.Font.Family" Member="SystemFonts.MessageFontFamily" />
+    <x:Static x:Shared="False" x:Key="Clinic.Font.Size" Member="SystemFonts.MessageFontSize" />
 
     <Style x:Key="Clinic.Text.Body" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{DynamicResource Clinic.Font.Family}" />

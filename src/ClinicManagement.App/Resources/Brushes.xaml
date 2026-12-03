@@ -1,11 +1,12 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="Clinic.Brush.Surface" Color="{DynamicResource Clinic.Color.Surface}" />
-    <SolidColorBrush x:Key="Clinic.Brush.Text" Color="{DynamicResource Clinic.Color.Text}" />
-    <SolidColorBrush x:Key="Clinic.Brush.Border" Color="{DynamicResource Clinic.Color.Border}" />
-    <SolidColorBrush x:Key="Clinic.Brush.Action" Color="{DynamicResource Clinic.Color.Action}" />
-    <SolidColorBrush x:Key="Clinic.Brush.Hover" Color="{DynamicResource Clinic.Color.Hover}" />
-    <SolidColorBrush x:Key="Clinic.Brush.Active" Color="{DynamicResource Clinic.Color.Active}" />
-    <SolidColorBrush x:Key="Clinic.Brush.OnActive" Color="{DynamicResource Clinic.Color.OnActive}" />
-    <SolidColorBrush x:Key="Clinic.Brush.Muted" Color="{DynamicResource Clinic.Color.Muted}" />
+    <!-- Dynamic brush consumers re-resolve both the brush and its color on a theme change. -->
+    <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Surface" Color="{DynamicResource Clinic.Color.Surface}" />
+    <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Text" Color="{DynamicResource Clinic.Color.Text}" />
+    <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Border" Color="{DynamicResource Clinic.Color.Border}" />
+    <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Action" Color="{DynamicResource Clinic.Color.Action}" />
+    <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Hover" Color="{DynamicResource Clinic.Color.Hover}" />
+    <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Active" Color="{DynamicResource Clinic.Color.Active}" />
+    <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.OnActive" Color="{DynamicResource Clinic.Color.OnActive}" />
+    <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Muted" Color="{DynamicResource Clinic.Color.Muted}" />
 </ResourceDictionary>

@@ -14,10 +14,14 @@
     <!-- The adorner must not intercept the DatePicker or ComboBox drop-down button. -->
     <ControlTemplate x:Key="Clinic.ValidationError">
         <Grid IsHitTestVisible="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <AdornedElementPlaceholder />
-            <Border BorderThickness="2" BorderBrush="{DynamicResource Clinic.Brush.Text}" IsHitTestVisible="False" />
-            <TextBlock Text="!" FontWeight="Bold" Padding="3,0"
-                       HorizontalAlignment="Right" VerticalAlignment="Top"
+            <Border BorderThickness="2" BorderBrush="{DynamicResource Clinic.Brush.Text}" />
+            <TextBlock Grid.Column="1" Text="!" FontWeight="Bold" Padding="3,0"
+                       VerticalAlignment="Center"
                        Background="{DynamicResource Clinic.Brush.Text}"
                        Foreground="{DynamicResource Clinic.Brush.Surface}" />
         </Grid>

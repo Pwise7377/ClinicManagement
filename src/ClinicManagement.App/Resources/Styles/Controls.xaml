@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:ClinicManagement.App.Controls">
     <Style x:Key="Clinic.Control" TargetType="Control">
         <Setter Property="FontFamily" Value="{DynamicResource Clinic.Font.Family}" />
         <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size}" />
@@ -32,7 +33,17 @@
 
     <Style x:Key="Clinic.TextBox" TargetType="TextBox" BasedOn="{StaticResource Clinic.Field}" />
     <Style x:Key="Clinic.PasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource Clinic.Field}" />
-    <Style x:Key="Clinic.ComboBox" TargetType="ComboBox" BasedOn="{StaticResource Clinic.Field}" />
+    <Style x:Key="Clinic.ComboBox" TargetType="ComboBox" BasedOn="{StaticResource Clinic.Field}">
+        <Setter Property="controls:ComboBoxOutline.ShowOutline" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Muted}" />
+            </Trigger>
+            <Trigger Property="Validation.HasError" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Text}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="Clinic.DatePicker" TargetType="DatePicker" BasedOn="{StaticResource Clinic.Field}" />
 
     <Style x:Key="Clinic.DataGrid" TargetType="DataGrid" BasedOn="{StaticResource Clinic.Control}">
