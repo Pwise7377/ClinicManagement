@@ -1,0 +1,180 @@
+<UserControl x:Class="ClinicManagement.App.Views.Authentication.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ClinicManagement.App.Views.Authentication"
+             xmlns:vm="clr-namespace:ClinicManagement.App.ViewModels.Authentication"
+             Language="vi-VN" Loaded="OnLoaded" Unloaded="OnUnloaded"
+             UseLayoutRounding="True" Focusable="False">
+    <UserControl.DataContext>
+        <vm:LoginViewModel />
+    </UserControl.DataContext>
+    <UserControl.Resources>
+        <!-- Frame 12:10436. Overrides are scoped to this view. -->
+        <FontFamily x:Key="Clinic.Font.Family">Liberation Serif, Times New Roman</FontFamily>
+        <SolidColorBrush x:Key="Login.Canvas" Color="#EFF4FF" />
+        <SolidColorBrush x:Key="Login.Tint" Color="#DCE9FF" />
+        <SolidColorBrush x:Key="Login.Brand" Color="#00589E" />
+        <SolidColorBrush x:Key="Login.SecondaryText" Color="#414751" />
+        <SolidColorBrush x:Key="Login.BannerText" Color="#D3E3FF" />
+        <SolidColorBrush x:Key="Clinic.Brush.Text" Color="#0B1C30" />
+        <SolidColorBrush x:Key="Clinic.Brush.Border" Color="#C1C7D3" />
+        <SolidColorBrush x:Key="Clinic.Brush.Surface" Color="White" />
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+        <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Heading}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+        </Style>
+        <Style x:Key="Feedback" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="CheckBox" BasedOn="{StaticResource Clinic.Control}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource Login.SecondaryText}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel Background="Transparent">
+                            <Border x:Name="Box" Width="14" Height="14" Margin="0,0,6,0" CornerRadius="2.5"
+                                    Background="{DynamicResource Clinic.Brush.Surface}" BorderThickness="1"
+                                    BorderBrush="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Active}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource Login.Brand}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Login.Brand}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <UserControl.InputBindings>
+        <KeyBinding Key="F2" Command="{Binding LoginCommand}" />
+    </UserControl.InputBindings>
+    <ScrollViewer Background="{StaticResource Login.Canvas}" VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Center"
+                  Focusable="False" Padding="12">
+        <Border MaxWidth="448" VerticalAlignment="Center" Padding="16" BorderThickness="1" CornerRadius="2"
+                Background="{DynamicResource Clinic.Brush.Surface}" BorderBrush="{DynamicResource Clinic.Brush.Border}">
+            <Border.Effect>
+                <DropShadowEffect Color="#0B1C30" Direction="270" ShadowDepth="4" BlurRadius="6" Opacity="0.08" />
+            </Border.Effect>
+            <StackPanel KeyboardNavigation.TabNavigation="Cycle">
+                <DockPanel Background="{StaticResource Login.Tint}" Height="24" LastChildFill="True" MouseLeftButtonDown="OnTitleBarMouseDown">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,8,0" KeyboardNavigation.TabIndex="9">
+                        <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}" ToolTip="Thu nhỏ" AutomationProperties.Name="Thu nhỏ"><Image Source="/ClinicManagement.App;component/Assets/Login/Minimize.png" Width="7" Height="1.167" Stretch="Fill" Focusable="False" /></Button>
+                        <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" ToolTip="Phóng to hoặc khôi phục" AutomationProperties.Name="Phóng to hoặc khôi phục"><Image Source="/ClinicManagement.App;component/Assets/Login/Maximize.png" Width="9.75" Height="9.75" Stretch="Fill" Focusable="False" /></Button>
+                        <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.CloseWindowCommand}" ToolTip="Đóng" AutomationProperties.Name="Đóng"><Image Source="/ClinicManagement.App;component/Assets/Login/Close.png" Width="8.167" Height="8.167" Stretch="Fill" Focusable="False" /></Button>
+                    </StackPanel>
+                    <TextBlock Text="MedClinic HIS Client - [Xác thực phiên làm việc]" Style="{StaticResource FieldLabel}"
+                               Margin="28,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <Grid Background="{StaticResource Login.Brand}">
+                    <DockPanel Margin="12,8">
+                        <Border DockPanel.Dock="Left" Width="40" Height="40" Margin="0,0,8,0" CornerRadius="2"
+                                Background="White" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Clinic.Text.Heading}" FontSize="15" Foreground="White"
+                                       LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap"
+                                       Text="HỆ THỐNG QUẢN LÝ PHÒNG KHÁM NGOẠI TRÚ" />
+                            <TextBlock Style="{StaticResource Clinic.Text.Heading}" FontSize="10" LineHeight="12"
+                                       LineStackingStrategy="BlockLineHeight" Foreground="{StaticResource Login.BannerText}"
+                                       TextWrapping="Wrap" Text="MEDCLINIC - PHẦN MỀM QUẢN LÝ PHÒNG KHÁM" />
+                        </StackPanel>
+                    </DockPanel>
+                </Grid>
+                <StackPanel Margin="12">
+                    <StackPanel Orientation="Horizontal" MinHeight="14">
+                        <Image Source="/ClinicManagement.App;component/Assets/Login/User.png" Width="10" Height="10" Stretch="Fill" Focusable="False" />
+                        <TextBlock x:Name="UsernameLabel" Text="Tên đăng nhập" Style="{StaticResource FieldLabel}" />
+                    </StackPanel>
+                    <TextBox x:Name="UsernameInput" Style="{StaticResource Clinic.TextBox}" MinHeight="32"
+                             TabIndex="0" Margin="0,4,0,0" FontSize="12" Padding="8,0" VerticalContentAlignment="Center"
+                             AutomationProperties.LabeledBy="{Binding ElementName=UsernameLabel}"
+                             Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+                    <TextBlock Text="{Binding UsernameError}" Style="{StaticResource Feedback}" />
+                    <DockPanel Margin="0,8,0,0" MinHeight="14">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Clinic.Button}" Content="Quên mật khẩu?"
+                                TabIndex="4" Command="{Binding ForgotPasswordCommand}" FontSize="10" FontWeight="Bold"
+                                Foreground="{StaticResource Login.Brand}" Background="Transparent" BorderThickness="0" Padding="0" />
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="/ClinicManagement.App;component/Assets/Login/Key.png" Width="14.375" Height="7.5" Stretch="Fill" Focusable="False" />
+                            <TextBlock x:Name="PasswordLabel" Text="Mật khẩu" Style="{StaticResource FieldLabel}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid Margin="0,4,0,0">
+                        <PasswordBox x:Name="PasswordInput" TabIndex="1" Style="{StaticResource Clinic.PasswordBox}"
+                                     MinHeight="32" FontSize="12" Padding="8,0" VerticalContentAlignment="Center"
+                                     AutomationProperties.LabeledBy="{Binding ElementName=PasswordLabel}"
+                                     Tag="{Binding HasPassword, Mode=OneWay, ValidatesOnNotifyDataErrors=True}"
+                                     PasswordChanged="OnPasswordChanged" GotKeyboardFocus="OnEditPassword" />
+                        <local:PasswordPreview x:Name="Preview" IsHitTestVisible="False" ClipToBounds="True" Margin="9,2"
+                                               Visibility="{Binding IsChecked, ElementName=Reveal, Converter={StaticResource WhenTrue}}" />
+                    </Grid>
+                    <TextBlock Text="{Binding PasswordError}" Style="{StaticResource Feedback}" />
+                    <DockPanel Margin="0,8,0,0" MinHeight="14">
+                        <CheckBox DockPanel.Dock="Right" Content="Ghi nhớ máy trạm này" TabIndex="3" IsChecked="{Binding RememberWorkstation}" />
+                        <CheckBox x:Name="Reveal" Content="Hiện mật khẩu" TabIndex="2" />
+                    </DockPanel>
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource Clinic.Button}" Background="{StaticResource Login.Brand}"
+                                MinHeight="36" Padding="4" BorderThickness="0" Foreground="White" FontWeight="Bold" FontSize="15"
+                                IsDefault="True" TabIndex="5" AutomationProperties.Name="Đăng nhập (F2)" Command="{Binding LoginCommand}">
+                            <Button.Resources>
+                                <SolidColorBrush x:Key="Clinic.Brush.Hover" Color="{x:Static SystemColors.HighlightColor}" />
+                            </Button.Resources>
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="/ClinicManagement.App;component/Assets/Login/Login.png" Width="13.5" Height="13.5" Stretch="Fill" Focusable="False" />
+                                <TextBlock Margin="4,0,0,0" Text="Đăng nhập (F2)" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="1" Margin="4,0,0,0" Style="{StaticResource Clinic.Button}" FontWeight="Bold"
+                                Background="{StaticResource Login.Tint}" Padding="12,4" BorderThickness="0" FontSize="12"
+                                TabIndex="6" AutomationProperties.Name="Thoát (Alt+F4)" Command="{x:Static SystemCommands.CloseWindowCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="/ClinicManagement.App;component/Assets/Login/Exit.png" Width="13.333" Height="13.333" Stretch="Fill" Focusable="False" />
+                                <TextBlock Margin="4,0,0,0" Text="Thoát (Alt+F4)" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock Text="{Binding Notice}" Style="{StaticResource Feedback}" />
+                </StackPanel>
+                <Border Background="{StaticResource Login.Tint}" BorderBrush="{DynamicResource Clinic.Brush.Border}"
+                        BorderThickness="0,1,0,0" Padding="8,4">
+                    <DockPanel LastChildFill="False" TextElement.FontSize="11" TextElement.FontFamily="{DynamicResource Clinic.Font.Family}">
+                        <TextBlock Text="MedClinic HIS • Phiên bản 4.2.0" Foreground="{StaticResource Login.SecondaryText}" />
+                        <TextBlock DockPanel.Dock="Right" Text="Hỗ trợ: 1900 6868" Foreground="{StaticResource Login.Brand}" />
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>
