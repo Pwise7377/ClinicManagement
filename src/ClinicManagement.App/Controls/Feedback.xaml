@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="Clinic.FocusVisual" TargetType="Control">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Rectangle Margin="1" Stroke="{DynamicResource Clinic.Brush.Active}"
+                               StrokeThickness="1" StrokeDashArray="2 1" IsHitTestVisible="False" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The adorner must not intercept the DatePicker or ComboBox drop-down button. -->
+    <ControlTemplate x:Key="Clinic.ValidationError">
+        <Grid IsHitTestVisible="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <AdornedElementPlaceholder />
+            <Border BorderThickness="2" BorderBrush="{DynamicResource Clinic.Brush.Text}" />
+            <TextBlock Grid.Column="1" Text="!" FontWeight="Bold" Padding="3,0"
+                       VerticalAlignment="Center"
+                       Background="{DynamicResource Clinic.Brush.Text}"
+                       Foreground="{DynamicResource Clinic.Brush.Surface}" />
+        </Grid>
+    </ControlTemplate>
+</ResourceDictionary>
