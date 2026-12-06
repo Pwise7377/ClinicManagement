@@ -9,7 +9,7 @@ public class Medicine
     public decimal Price { get; set;  }
     public int StockQuantity { get; set;  }
     public bool IsInsuranceCovered { get; set; }
-    public bool IsActive { get; set; }
+    public bool IsActive { get; set; } = true;
 
     // FK
     public ICollection<PrescriptionDetail> PrescriptionDetails { get; set; } = new List<PrescriptionDetail>();
