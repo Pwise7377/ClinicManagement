@@ -12,8 +12,8 @@ public class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
 
         builder.HasKey(x => x.DoctorId);
 
-        builder.Property(x => x.BaseSalary).HasPrecision(18, 0).IsRequired();
-        builder.Property(x => x.RevenueShareRate).HasPrecision(5, 2).IsRequired();
+        builder.Property(x => x.BaseSalary).HasPrecision(18, 0);
+        builder.Property(x => x.RevenueShareRate).HasPrecision(5, 2);
 
         // FK
         builder.HasOne(x => x.Account)
