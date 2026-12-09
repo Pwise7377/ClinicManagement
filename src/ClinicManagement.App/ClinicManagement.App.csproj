@@ -11,6 +11,7 @@
   <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />
     <None Update="Assets\Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Resource Include="Assets\Login\*.png" />
     <Resource Include="Assets\Shell\*.png" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.*">

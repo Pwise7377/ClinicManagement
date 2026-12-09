@@ -15,7 +15,7 @@ public partial class MainWindow : Window
         Source = new Uri("/ClinicManagement.App;component/Views/Layout/HighContrast.xaml", UriKind.Relative)
     };
 
-    public MainWindow() : this(CreateStartupViewModel()) { }
+    public MainWindow() : this(new MainViewModel()) { }
 
     public MainWindow(MainViewModel viewModel)
     {
@@ -24,27 +24,6 @@ public partial class MainWindow : Window
         Resources["Shell.Font"] = FindResource("Clinic.Font.Family");
         DataContext = viewModel;
         SetResourceReference(HighContrastModeProperty, SystemParameters.HighContrastKey);
-    }
-
-    private static MainViewModel CreateStartupViewModel()
-    {
-#if DEBUG
-        foreach (var argument in Environment.GetCommandLineArgs().Skip(1))
-        {
-            ShellRole? role = argument switch
-            {
-                "--preview=Admin" => ShellRole.Admin,
-                "--preview=Doctor" => ShellRole.Doctor,
-                "--preview=Receptionist" => ShellRole.Receptionist,
-                _ => null
-            };
-            if (role.HasValue)
-            {
-                return new MainViewModel(role, "Tài khoản xem thử");
-            }
-        }
-#endif
-        return new MainViewModel();
     }
 
     private static void OnContrastChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)

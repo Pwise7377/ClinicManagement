@@ -1,0 +1,21 @@
+<Window x:Class="ClinicManagement.App.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:auth="clr-namespace:ClinicManagement.App.Views.Authentication"
+        mc:Ignorable="d"
+        Title="MedClinic HIS Client - [Xác thực phiên làm việc]"
+        Width="680" Height="532" MinWidth="360" MinHeight="260"
+        Style="{StaticResource Clinic.Window}" Language="vi-VN" WindowStartupLocation="CenterScreen">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" GlassFrameThickness="0" CornerRadius="0"
+                      ResizeBorderThickness="5" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static SystemCommands.MinimizeWindowCommand}" Executed="Minimize" />
+        <CommandBinding Command="{x:Static SystemCommands.MaximizeWindowCommand}" Executed="ToggleMaximize" />
+        <CommandBinding Command="{x:Static SystemCommands.CloseWindowCommand}" Executed="CloseWindow" />
+    </Window.CommandBindings>
+    <auth:LoginView />
+</Window>

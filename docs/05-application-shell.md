@@ -10,7 +10,7 @@ dotnet run --project src/ClinicManagement.App -c Debug -- --preview=Receptionist
 dotnet run --project src/ClinicManagement.App -c Debug -- --preview=Doctor
 ```
 
-Preview dùng tên “Tài khoản xem thử” và chỉ mở các placeholder. Khởi động bình thường hiển thị “Chưa có phiên đăng nhập”. Trình đọc tham số preview chỉ được biên dịch trong Debug.
+Preview dùng tên “Tài khoản xem thử” và chỉ mở các placeholder. Khởi động bình thường mở `LoginWindow`. Trong Release, mọi tham số preview đều dẫn đến Login. Trình đọc tham số preview chỉ được biên dịch trong Debug. Nếu launch profile cá nhân đã lưu tham số preview, kiểm tra luồng Login mặc định bằng `dotnet run --no-launch-profile --project src/ClinicManagement.App -c Debug`.
 
 ## Thiết kế và phạm vi
 
@@ -62,7 +62,7 @@ Một số frame Admin có Header 32 hoặc Sidebar bắt đầu ở tọa độ
 </Border>
 ```
 
-**Khác biệt với Figma và phạm vi Login.** Shell giữ kích thước Header, Aside, Footer và icon nhận diện. Be Vietnam Pro thay cho chữ serif trong thiết kế gốc. Admin, Bác sĩ và Lễ tân dùng cùng mật độ menu và thẻ tài khoản. Khi tích hợp `feature/ui-login`, bỏ FontFamily cục bộ che khuất `Clinic.Font.Family` trong `LoginView.xaml`, ánh xạ các cỡ 10/11/12/15 và độ đậm sang token, kiểm tra lại LineHeight 12, nút và ô mật khẩu dưới DPI lớn. Nhánh shell hiện chỉ chứa màn hình khung và placeholder.
+**Khác biệt với Figma và phạm vi Login.** Shell giữ kích thước Header, Aside, Footer và icon nhận diện. Be Vietnam Pro thay cho chữ serif trong thiết kế gốc. Admin, Bác sĩ và Lễ tân dùng cùng mật độ menu và thẻ tài khoản. Login dùng font và style dùng chung. Phần nhận diện, thanh tiêu đề và bộ biểu tượng của Login nằm trong cửa sổ riêng.
 
 ## Gắn một View nghiệp vụ
 
@@ -86,6 +86,6 @@ Nếu cần thêm một điểm điều hướng mới, thêm ID, nhãn và icon
 
 ## Điểm tích hợp cho PMP
 
-Tại HEAD nền `bd7cc0b`, UI Foundation đã vào main. Login nằm trên nhánh riêng và ứng dụng vẫn mở `MainWindow.xaml`. Khi tích hợp, giữ Login làm cửa sổ đầu vào. Sau khi luồng xác thực trả về phiên hợp lệ, ánh xạ vai trò sang `ShellRole`, truyền tên hiển thị và bộ phân giải module vào `MainViewModel`, gán cửa sổ shell mới cho `Application.Current.MainWindow`, mở shell rồi mới đóng Login. Từ chối vai trò không xác định theo hợp đồng của tầng xác thực.
+Ứng dụng mở `LoginWindow` chứa `LoginView`. Lệnh đăng nhập hiện kiểm tra dữ liệu và hiển thị thông báo. Khi tích hợp `feature/auth`, sau khi luồng xác thực trả về phiên hợp lệ, ánh xạ vai trò sang `ShellRole`, truyền tên hiển thị và bộ phân giải module vào `MainViewModel`, gán cửa sổ shell mới cho `Application.Current.MainWindow`, mở shell rồi mới đóng Login. Từ chối vai trò không xác định theo hợp đồng của tầng xác thực.
 
-PMP cần cung cấp hợp đồng phiên, kiểm tra quyền khi truy cập dữ liệu hoặc thực thi nghiệp vụ và lệnh đăng xuất. Nút đăng xuất hiện ở trạng thái vô hiệu hóa đến khi có hợp đồng này. Danh sách menu chỉ điều khiển những mục được trình bày cho người dùng. Khi kết hợp nhánh Login, đối chiếu những thay đổi của hai nhánh ở MainWindow để giữ cả hai giao diện.
+PMP cần cung cấp hợp đồng phiên, kiểm tra quyền khi truy cập dữ liệu hoặc thực thi nghiệp vụ và lệnh đăng xuất. Nút đăng xuất hiện ở trạng thái vô hiệu hóa đến khi có hợp đồng này. Danh sách menu chỉ điều khiển những mục được trình bày cho người dùng.
