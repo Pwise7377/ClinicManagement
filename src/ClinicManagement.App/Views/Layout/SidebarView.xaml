@@ -1,0 +1,179 @@
+<UserControl x:Class="ClinicManagement.App.Views.Layout.SidebarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <UserControl.Resources>
+        <Style x:Key="MenuRow" TargetType="ListBoxItem">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Margin" Value="2,0,2,2" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Foreground" Value="{DynamicResource Shell.Text}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource Clinic.FocusVisual}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder" CornerRadius="2" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="PreviewMouseLeftButtonDown">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ItemBorder" Storyboard.TargetProperty="Opacity"
+                                                         To="0.75" Duration="0:0:0.08" AutoReverse="True" FillBehavior="Stop" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.Role, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Receptionist">
+                    <Setter Property="FontSize" Value="11" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DataContext.Role, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Doctor">
+                    <Setter Property="MinHeight" Value="24" />
+                    <Setter Property="FontSize" Value="11" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Shell.Bar}" /></Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Shell.Active}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Shell.OnActive}" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </Trigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
+                        <Condition Binding="{Binding DataContext.Role, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Doctor" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="{DynamicResource Shell.Brand}" />
+                    <Setter Property="FontSize" Value="11" />
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
+                        <Condition Binding="{Binding DataContext.Role, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Receptionist" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="FontSize" Value="16" />
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel LastChildFill="True">
+        <DockPanel.Style>
+            <Style TargetType="DockPanel">
+                <Setter Property="Background" Value="{DynamicResource Shell.Surface}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Role}" Value="Doctor"><Setter Property="Background" Value="{DynamicResource Shell.Panel}" /></DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </DockPanel.Style>
+        <TextBlock DockPanel.Dock="Top" Margin="12,12,12,4" Text="{Binding SectionTitle}"
+                   FontFamily="{DynamicResource Shell.Font}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Shell.Text}" />
+        <Border DockPanel.Dock="Bottom" CornerRadius="2" Padding="8" BorderBrush="{DynamicResource Shell.Divider}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource Shell.Panel}" />
+                    <Setter Property="Margin" Value="2" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Role}" Value="Doctor">
+                            <Setter Property="BorderThickness" Value="0,1,0,0" />
+                            <Setter Property="Margin" Value="0" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Role}" Value="Receptionist">
+                            <Setter Property="Background" Value="{DynamicResource Shell.Surface}" />
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Setter Property="Margin" Value="4" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" IsEnabled="False" Style="{StaticResource Clinic.Button}" Width="28" Height="28"
+                        BorderThickness="0" Background="Transparent" Padding="0" AutomationProperties.Name="Đăng xuất">
+                    <Image Width="13.5" Height="13.5">
+                        <Image.Style>
+                            <Style TargetType="Image">
+                                <Setter Property="Source" Value="/ClinicManagement.App;component/Assets/Shell/SignOut.png" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Role}" Value="Doctor"><Setter Property="Source" Value="/ClinicManagement.App;component/Assets/Shell/DoctorSignOut.png" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding Role}" Value="Receptionist"><Setter Property="Source" Value="/ClinicManagement.App;component/Assets/Shell/ReceptionSignOut.png" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Image.Style>
+                    </Image>
+                </Button>
+                <Border Width="32" Height="32" CornerRadius="12" Margin="0,0,4,0">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource Shell.Active}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Role}" Value="Doctor"><Setter Property="Background" Value="{DynamicResource Shell.Brand}" /></DataTrigger>
+                                <DataTrigger Binding="{Binding Role}" Value="Receptionist"><Setter Property="Background" Value="{DynamicResource Shell.AvatarLight}" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding AvatarInitials}" FontWeight="Bold"
+                                   Foreground="{DynamicResource Shell.OnActive}" />
+                        <Image Width="12" Height="12" Source="/ClinicManagement.App;component/Assets/Shell/DoctorAvatar.png">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers><DataTrigger Binding="{Binding Role}" Value="Doctor"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                        <Image Width="12" Height="12" Source="/ClinicManagement.App;component/Assets/Shell/ReceptionAvatar.png">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers><DataTrigger Binding="{Binding Role}" Value="Receptionist"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                    </Grid>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource Shell.Ink}" />
+                    <TextBlock Text="{Binding RoleName}" FontWeight="Bold" FontSize="10" HorizontalAlignment="Left" Padding="2,1">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource Shell.BadgeInk}" />
+                                <Setter Property="Background" Value="{DynamicResource Shell.Badge}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Role}" Value="Receptionist">
+                                        <Setter Property="Foreground" Value="{DynamicResource Shell.Brand}" />
+                                        <Setter Property="Background" Value="Transparent" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ListBox ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                 ItemContainerStyle="{StaticResource MenuRow}" Background="Transparent" BorderThickness="0" Padding="0"
+                 FontFamily="{DynamicResource Shell.Font}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Điều hướng phân hệ">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel>
+                        <Rectangle Width="15" Height="15" Margin="0,0,8,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
+                            <Rectangle.OpacityMask><ImageBrush ImageSource="{Binding IconUri}" Stretch="Uniform" /></Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

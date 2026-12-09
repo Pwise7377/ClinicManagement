@@ -1,12 +1,59 @@
-﻿<Window x:Class="ClinicManagement.App.MainWindow"
+<Window x:Class="ClinicManagement.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:ClinicManagement.App"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-
+        xmlns:vm="clr-namespace:ClinicManagement.App.ViewModels"
+        xmlns:layout="clr-namespace:ClinicManagement.App.Views.Layout"
+        Title="{Binding CurrentPageTitle, StringFormat='MedClinic — {0}'}" Language="vi-VN"
+        Width="1280" Height="800" MinWidth="640" MinHeight="320"
+        UseLayoutRounding="True" WindowStartupLocation="CenterScreen">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="5" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Views/Layout/Palette.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate DataType="{x:Type vm:NavigationItem}"><layout:ModulePlaceholderView /></DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static SystemCommands.MinimizeWindowCommand}" Executed="Minimize" />
+        <CommandBinding Command="{x:Static SystemCommands.MaximizeWindowCommand}" Executed="ToggleMaximize" />
+        <CommandBinding Command="{x:Static SystemCommands.CloseWindowCommand}" Executed="CloseWindow" />
+    </Window.CommandBindings>
+    <Grid Background="{DynamicResource Shell.Canvas}" TextElement.FontFamily="{DynamicResource Shell.Font}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44" />
+            <RowDefinition />
+            <RowDefinition Height="24" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <layout:HeaderView Grid.ColumnSpan="2" />
+        <layout:SidebarView Grid.Row="1" Width="240">
+            <layout:SidebarView.Style>
+                <Style TargetType="layout:SidebarView">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Role}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </layout:SidebarView.Style>
+        </layout:SidebarView>
+        <ContentControl x:Name="ModuleHost" Grid.Row="1" Grid.Column="1" Content="{Binding CurrentViewModel}" Focusable="False"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.Name="{Binding CurrentPageTitle}" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="Chưa có phiên đăng nhập." Margin="12" Foreground="{DynamicResource Shell.Ink}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Role}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <layout:FooterView Grid.Row="2" Grid.ColumnSpan="2" />
     </Grid>
 </Window>

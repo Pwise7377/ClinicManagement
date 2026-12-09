@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Static x:Key="Shell.Bar" x:Shared="False" Member="SystemColors.ControlBrush" />
+    <x:Static x:Key="Shell.Canvas" x:Shared="False" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Shell.Surface" x:Shared="False" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Shell.Panel" x:Shared="False" Member="SystemColors.ControlBrush" />
+    <x:Static x:Key="Shell.Ink" x:Shared="False" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="Shell.Text" x:Shared="False" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="Shell.Active" x:Shared="False" Member="SystemColors.HighlightBrush" />
+    <x:Static x:Key="Shell.Brand" x:Shared="False" Member="SystemColors.HighlightBrush" />
+    <x:Static x:Key="Shell.AvatarLight" x:Shared="False" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Shell.Divider" x:Shared="False" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="Shell.OnActive" x:Shared="False" Member="SystemColors.HighlightTextBrush" />
+    <x:Static x:Key="Shell.Badge" x:Shared="False" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Shell.BadgeInk" x:Shared="False" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="Shell.Font" x:Shared="False" Member="SystemFonts.MessageFontFamily" />
+</ResourceDictionary>

@@ -1,0 +1,11 @@
+<UserControl x:Class="ClinicManagement.App.Views.Layout.ModulePlaceholderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <StackPanel Margin="12">
+        <TextBlock Text="{Binding Title}" Style="{StaticResource Clinic.Text.Heading}" FontSize="18"
+                   Foreground="{DynamicResource Shell.Ink}" TextWrapping="Wrap" />
+        <TextBlock Text="Phân hệ đang được phát triển." Margin="0,6,0,0" Style="{StaticResource Clinic.Text.Body}"
+                   Foreground="{DynamicResource Shell.Text}" TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>
