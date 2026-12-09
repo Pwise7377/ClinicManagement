@@ -6,6 +6,7 @@
         <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
             <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
             <Setter Property="CommandTarget" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}}" />
+            <Setter Property="Foreground" Value="{DynamicResource Shell.Ink}" />
             <Setter Property="Width" Value="40" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -16,29 +17,32 @@
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,12,0">
             <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}"
                     AutomationProperties.Name="Thu nhỏ" ToolTip="Thu nhỏ">
-                <Rectangle Width="8" Height="1.333" Fill="{DynamicResource Shell.Ink}">
-                    <Rectangle.OpacityMask><ImageBrush ImageSource="/ClinicManagement.App;component/Assets/Shell/Minimize.png" /></Rectangle.OpacityMask>
+                <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
+                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                    <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Minimize.png" /></Rectangle.OpacityMask>
                 </Rectangle>
             </Button>
             <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MaximizeWindowCommand}"
                     AutomationProperties.Name="Phóng to hoặc khôi phục" ToolTip="Phóng to hoặc khôi phục">
-                <Rectangle Width="11.25" Height="11.25" Fill="{DynamicResource Shell.Ink}">
-                    <Rectangle.OpacityMask><ImageBrush ImageSource="/ClinicManagement.App;component/Assets/Shell/Maximize.png" /></Rectangle.OpacityMask>
+                <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
+                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                    <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Maximize.png" /></Rectangle.OpacityMask>
                 </Rectangle>
             </Button>
             <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.CloseWindowCommand}"
                     AutomationProperties.Name="Đóng" ToolTip="Đóng">
-                <Rectangle Width="9.333" Height="9.333" Fill="{DynamicResource Shell.Ink}">
-                    <Rectangle.OpacityMask><ImageBrush ImageSource="/ClinicManagement.App;component/Assets/Shell/Close.png" /></Rectangle.OpacityMask>
+                <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
+                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                    <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Close.png" /></Rectangle.OpacityMask>
                 </Rectangle>
             </Button>
         </StackPanel>
         <DockPanel Margin="12,0" VerticalAlignment="Center">
-            <Border Width="24" Height="24" Background="{DynamicResource Shell.Brand}" CornerRadius="2">
-                <Image Width="12" Height="12" Source="/ClinicManagement.App;component/Assets/Shell/Brand.png" />
+            <Border Width="24" Height="24" Background="{DynamicResource Shell.Brand}" CornerRadius="{StaticResource Clinic.Radius.Control}">
+                <Image Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}" Source="/ClinicManagement.App;component/Assets/Shell/Brand.png" />
             </Border>
-            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource Clinic.Text.Heading}"
-                       FontFamily="{DynamicResource Shell.Font}" FontSize="12" Foreground="{DynamicResource Shell.Ink}"
+            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource Clinic.Text.BodyStrong}"
+                       Foreground="{DynamicResource Shell.Ink}"
                        TextWrapping="Wrap" Text="MEDCLINIC V4.2 - HỆ THỐNG QUẢN LÝ PHÒNG KHÁM NGOẠI TRÚ" />
         </DockPanel>
     </DockPanel>

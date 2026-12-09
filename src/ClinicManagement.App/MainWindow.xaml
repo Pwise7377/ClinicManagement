@@ -4,10 +4,10 @@
         xmlns:vm="clr-namespace:ClinicManagement.App.ViewModels"
         xmlns:layout="clr-namespace:ClinicManagement.App.Views.Layout"
         Title="{Binding CurrentPageTitle, StringFormat='MedClinic — {0}'}" Language="vi-VN"
-        Width="1280" Height="800" MinWidth="640" MinHeight="320"
+        Style="{StaticResource Clinic.Window}" Width="1280" Height="800" MinWidth="640" MinHeight="320"
         UseLayoutRounding="True" WindowStartupLocation="CenterScreen">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="44" ResizeBorderThickness="5" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+        <WindowChrome CaptionHeight="{StaticResource Clinic.Size.Header}" ResizeBorderThickness="5" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
     <Window.Resources>
         <ResourceDictionary>
@@ -22,18 +22,18 @@
         <CommandBinding Command="{x:Static SystemCommands.MaximizeWindowCommand}" Executed="ToggleMaximize" />
         <CommandBinding Command="{x:Static SystemCommands.CloseWindowCommand}" Executed="CloseWindow" />
     </Window.CommandBindings>
-    <Grid Background="{DynamicResource Shell.Canvas}" TextElement.FontFamily="{DynamicResource Shell.Font}">
+    <Grid Background="{DynamicResource Shell.Canvas}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="44" />
+            <RowDefinition Height="Auto" />
             <RowDefinition />
-            <RowDefinition Height="24" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
-        <layout:HeaderView Grid.ColumnSpan="2" />
-        <layout:SidebarView Grid.Row="1" Width="240">
+        <layout:HeaderView Height="{StaticResource Clinic.Size.Header}" Grid.ColumnSpan="2" />
+        <layout:SidebarView Grid.Row="1" Width="{StaticResource Clinic.Size.Sidebar}">
             <layout:SidebarView.Style>
                 <Style TargetType="layout:SidebarView">
                     <Style.Triggers>
@@ -44,7 +44,7 @@
         </layout:SidebarView>
         <ContentControl x:Name="ModuleHost" Grid.Row="1" Grid.Column="1" Content="{Binding CurrentViewModel}" Focusable="False"
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.Name="{Binding CurrentPageTitle}" />
-        <TextBlock Grid.Row="1" Grid.Column="1" Text="Chưa có phiên đăng nhập." Margin="12" Foreground="{DynamicResource Shell.Ink}">
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="Chưa có phiên đăng nhập." Margin="{StaticResource Clinic.Space.SM}" Foreground="{DynamicResource Shell.Ink}">
             <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
                     <Setter Property="Visibility" Value="Collapsed" />
@@ -54,6 +54,6 @@
                 </Style>
             </TextBlock.Style>
         </TextBlock>
-        <layout:FooterView Grid.Row="2" Grid.ColumnSpan="2" />
+        <layout:FooterView Height="{StaticResource Clinic.Size.Footer}" Grid.Row="2" Grid.ColumnSpan="2" />
     </Grid>
 </Window>

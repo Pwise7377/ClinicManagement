@@ -4,7 +4,6 @@
              Focusable="False" Loaded="OnLoaded" Unloaded="OnUnloaded">
     <Border Background="{DynamicResource Shell.Bar}" Padding="8,0">
         <TextBlock x:Name="Clock" HorizontalAlignment="Right" VerticalAlignment="Center"
-                   Style="{StaticResource Clinic.Text.Heading}" Foreground="{DynamicResource Shell.Text}"
-                   FontFamily="{DynamicResource Shell.Font}" FontSize="10" />
+                   Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Text}" />
     </Border>
 </UserControl>

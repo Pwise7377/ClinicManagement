@@ -1,15 +1,91 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Re-evaluate system defaults when WPF invalidates dynamic resources. -->
-    <x:Static x:Shared="False" x:Key="Clinic.Font.Family" Member="SystemFonts.MessageFontFamily" />
-    <x:Static x:Shared="False" x:Key="Clinic.Font.Size" Member="SystemFonts.MessageFontSize" />
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <FontFamily x:Key="Clinic.Font.Family">pack://application:,,,/ClinicManagement.App;component/Assets/Fonts/#Be Vietnam Pro, Segoe UI</FontFamily>
 
-    <Style x:Key="Clinic.Text.Body" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{DynamicResource Clinic.Font.Family}" />
+    <sys:Double x:Key="Clinic.Font.Size">14</sys:Double>
+    <sys:Double x:Key="Clinic.Font.Size.PageTitle">24</sys:Double>
+    <sys:Double x:Key="Clinic.Font.Size.SectionTitle">20</sys:Double>
+    <sys:Double x:Key="Clinic.Font.Size.Heading">18</sys:Double>
+    <sys:Double x:Key="Clinic.Font.Size.CardTitle">16</sys:Double>
+    <sys:Double x:Key="Clinic.Font.Size.Compact">13</sys:Double>
+    <sys:Double x:Key="Clinic.Font.Size.Caption">12</sys:Double>
+    <sys:Double x:Key="Clinic.Font.Size.Footer">11</sys:Double>
+    <FontWeight x:Key="Clinic.Font.Weight.Regular">Normal</FontWeight>
+    <FontWeight x:Key="Clinic.Font.Weight.Medium">Medium</FontWeight>
+    <FontWeight x:Key="Clinic.Font.Weight.SemiBold">SemiBold</FontWeight>
+    <FontWeight x:Key="Clinic.Font.Weight.Bold">Bold</FontWeight>
+
+    <!-- Only set the family here so nested text inherits the size, weight and state colors of its owner. -->
+    <Style x:Key="Clinic.FontDefaults" TargetType="FrameworkElement">
+        <Setter Property="TextElement.FontFamily" Value="{DynamicResource Clinic.Font.Family}" />
+    </Style>
+    <Style x:Key="Clinic.Window" TargetType="Window" BasedOn="{StaticResource Clinic.FontDefaults}">
         <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size}" />
+    </Style>
+    <Style TargetType="Window" BasedOn="{StaticResource Clinic.Window}" />
+    <Style TargetType="UserControl" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="ListBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="ListBoxItem" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="Menu" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="MenuItem" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="ContextMenu" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="ToolTip" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="DatePickerTextBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="Calendar" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="TextBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="ComboBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <Style TargetType="DatePicker" BasedOn="{StaticResource Clinic.FontDefaults}" />
+
+    <Style x:Key="Clinic.Text.Body" TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.Regular}" />
         <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.Text}" />
     </Style>
+    <Style x:Key="Clinic.Text.PageTitle" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.PageTitle}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
+    </Style>
+    <Style x:Key="Clinic.Text.SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.SectionTitle}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
+    </Style>
     <Style x:Key="Clinic.Text.Heading" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Heading}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
+    </Style>
+    <Style x:Key="Clinic.Text.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.CardTitle}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.Medium}" />
+    </Style>
+    <Style x:Key="Clinic.Text.BodyStrong" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
+    </Style>
+    <Style x:Key="Clinic.Text.Navigation" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.Medium}" />
+    </Style>
+    <Style x:Key="Clinic.Text.NavigationSelected" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
+    </Style>
+    <Style x:Key="Clinic.Text.Button" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.Medium}" />
+    </Style>
+    <Style x:Key="Clinic.Text.TableHeader" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
+    </Style>
+    <Style x:Key="Clinic.Text.TableBody" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
+    </Style>
+    <Style x:Key="Clinic.Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Caption}" />
+    </Style>
+    <Style x:Key="Clinic.Text.Footer" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Footer}" />
     </Style>
 </ResourceDictionary>

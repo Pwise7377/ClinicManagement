@@ -20,6 +20,8 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        // Keep the original window-scoped key for modules using the first shell palette.
+        Resources["Shell.Font"] = FindResource("Clinic.Font.Family");
         DataContext = viewModel;
         SetResourceReference(HighContrastModeProperty, SystemParameters.HighContrastKey);
     }

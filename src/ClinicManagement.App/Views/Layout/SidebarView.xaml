@@ -3,171 +3,135 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <UserControl.Resources>
+        <ImageBrush x:Key="SignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/SignOut.png" Stretch="Uniform" />
+        <ImageBrush x:Key="DoctorSignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/DoctorSignOut.png" Stretch="Uniform" />
+        <ImageBrush x:Key="ReceptionSignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/ReceptionSignOut.png" Stretch="Uniform" />
+        <ImageBrush x:Key="DoctorAvatarMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/DoctorAvatar.png" Stretch="Uniform" />
+        <ImageBrush x:Key="ReceptionAvatarMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/ReceptionAvatar.png" Stretch="Uniform" />
+
         <Style x:Key="MenuRow" TargetType="ListBoxItem">
-            <Setter Property="MinHeight" Value="36" />
-            <Setter Property="Margin" Value="2,0,2,2" />
-            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontFamily" Value="{DynamicResource Clinic.Font.Family}" />
+            <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
+            <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.Medium}" />
+            <Setter Property="MinHeight" Value="{StaticResource Clinic.Size.ControlMinHeight}" />
+            <Setter Property="Margin" Value="{StaticResource Clinic.Margin.NavigationItem}" />
+            <Setter Property="Padding" Value="{StaticResource Clinic.Padding.Control}" />
             <Setter Property="Foreground" Value="{DynamicResource Shell.Text}" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="FocusVisualStyle" Value="{DynamicResource Clinic.FocusVisual}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="ItemBorder" CornerRadius="2" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center" />
-                        </Border>
+                        <Grid>
+                            <Border CornerRadius="{StaticResource Clinic.Radius.Control}"
+                                    Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Border>
+                            <Rectangle x:Name="PressedOutline" Margin="1" Stroke="{TemplateBinding Foreground}"
+                                       StrokeThickness="2" Opacity="0" IsHitTestVisible="False" />
+                            <Rectangle x:Name="FocusRing" Margin="2" Stroke="{TemplateBinding Foreground}"
+                                       StrokeDashArray="2 1" Visibility="Hidden" IsHitTestVisible="False" />
+                        </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
                             <EventTrigger RoutedEvent="PreviewMouseLeftButtonDown">
-                                <BeginStoryboard>
+                                <BeginStoryboard Name="Press">
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ItemBorder" Storyboard.TargetProperty="Opacity"
-                                                         To="0.75" Duration="0:0:0.08" AutoReverse="True" FillBehavior="Stop" />
+                                        <DoubleAnimation Storyboard.TargetName="PressedOutline" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </EventTrigger>
+                            <EventTrigger RoutedEvent="PreviewMouseLeftButtonUp"><RemoveStoryboard BeginStoryboardName="Press" /></EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave"><RemoveStoryboard BeginStoryboardName="Press" /></EventTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding DataContext.Role, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Receptionist">
-                    <Setter Property="FontSize" Value="11" />
-                    <Setter Property="FontWeight" Value="Bold" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding DataContext.Role, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Doctor">
-                    <Setter Property="MinHeight" Value="24" />
-                    <Setter Property="FontSize" Value="11" />
-                    <Setter Property="FontWeight" Value="Bold" />
-                </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Shell.Bar}" /></Trigger>
                 <Trigger Property="IsSelected" Value="True">
                     <Setter Property="Background" Value="{DynamicResource Shell.Active}" />
                     <Setter Property="Foreground" Value="{DynamicResource Shell.OnActive}" />
-                    <Setter Property="FontSize" Value="12" />
-                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
                 </Trigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
-                        <Condition Binding="{Binding DataContext.Role, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Doctor" />
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="{DynamicResource Shell.Brand}" />
-                    <Setter Property="FontSize" Value="11" />
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
-                        <Condition Binding="{Binding DataContext.Role, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Receptionist" />
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="FontSize" Value="16" />
-                </MultiDataTrigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="{DynamicResource Shell.Surface}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.Muted}" />
+                </Trigger>
             </Style.Triggers>
         </Style>
     </UserControl.Resources>
-    <DockPanel LastChildFill="True">
-        <DockPanel.Style>
-            <Style TargetType="DockPanel">
-                <Setter Property="Background" Value="{DynamicResource Shell.Surface}" />
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding Role}" Value="Doctor"><Setter Property="Background" Value="{DynamicResource Shell.Panel}" /></DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </DockPanel.Style>
-        <TextBlock DockPanel.Dock="Top" Margin="12,12,12,4" Text="{Binding SectionTitle}"
-                   FontFamily="{DynamicResource Shell.Font}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Shell.Text}" />
-        <Border DockPanel.Dock="Bottom" CornerRadius="2" Padding="8" BorderBrush="{DynamicResource Shell.Divider}">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="{DynamicResource Shell.Panel}" />
-                    <Setter Property="Margin" Value="2" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Role}" Value="Doctor">
-                            <Setter Property="BorderThickness" Value="0,1,0,0" />
-                            <Setter Property="Margin" Value="0" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Role}" Value="Receptionist">
-                            <Setter Property="Background" Value="{DynamicResource Shell.Surface}" />
-                            <Setter Property="BorderThickness" Value="1" />
-                            <Setter Property="Margin" Value="4" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
+
+    <DockPanel Background="{DynamicResource Shell.Surface}">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding SectionTitle}" Margin="12,12,12,4"
+                   Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}" />
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Clinic.Card}" Margin="{StaticResource Clinic.Space.XXS}"
+                Background="{DynamicResource Shell.Panel}" BorderBrush="{DynamicResource Shell.Divider}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" IsEnabled="False" Style="{StaticResource Clinic.Button}" Width="28" Height="28"
-                        BorderThickness="0" Background="Transparent" Padding="0" AutomationProperties.Name="Đăng xuất">
-                    <Image Width="13.5" Height="13.5">
-                        <Image.Style>
-                            <Style TargetType="Image">
-                                <Setter Property="Source" Value="/ClinicManagement.App;component/Assets/Shell/SignOut.png" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Clinic.Button}" IsEnabled="False"
+                        Padding="0" BorderThickness="0" Width="{StaticResource Clinic.Size.ControlMinHeight}"
+                        AutomationProperties.Name="Đăng xuất">
+                    <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
+                               Fill="{DynamicResource Clinic.Brush.Muted}">
+                        <Rectangle.Style>
+                            <Style TargetType="Rectangle">
+                                <Setter Property="OpacityMask" Value="{StaticResource SignOutMask}" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Role}" Value="Doctor"><Setter Property="Source" Value="/ClinicManagement.App;component/Assets/Shell/DoctorSignOut.png" /></DataTrigger>
-                                    <DataTrigger Binding="{Binding Role}" Value="Receptionist"><Setter Property="Source" Value="/ClinicManagement.App;component/Assets/Shell/ReceptionSignOut.png" /></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Image.Style>
-                    </Image>
-                </Button>
-                <Border Width="32" Height="32" CornerRadius="12" Margin="0,0,4,0">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="Background" Value="{DynamicResource Shell.Active}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Role}" Value="Doctor"><Setter Property="Background" Value="{DynamicResource Shell.Brand}" /></DataTrigger>
-                                <DataTrigger Binding="{Binding Role}" Value="Receptionist"><Setter Property="Background" Value="{DynamicResource Shell.AvatarLight}" /></DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <Grid>
-                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding AvatarInitials}" FontWeight="Bold"
-                                   Foreground="{DynamicResource Shell.OnActive}" />
-                        <Image Width="12" Height="12" Source="/ClinicManagement.App;component/Assets/Shell/DoctorAvatar.png">
-                            <Image.Style>
-                                <Style TargetType="Image">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers><DataTrigger Binding="{Binding Role}" Value="Doctor"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
-                                </Style>
-                            </Image.Style>
-                        </Image>
-                        <Image Width="12" Height="12" Source="/ClinicManagement.App;component/Assets/Shell/ReceptionAvatar.png">
-                            <Image.Style>
-                                <Style TargetType="Image">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers><DataTrigger Binding="{Binding Role}" Value="Receptionist"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
-                                </Style>
-                            </Image.Style>
-                        </Image>
-                    </Grid>
-                </Border>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource Shell.Ink}" />
-                    <TextBlock Text="{Binding RoleName}" FontWeight="Bold" FontSize="10" HorizontalAlignment="Left" Padding="2,1">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{DynamicResource Shell.BadgeInk}" />
-                                <Setter Property="Background" Value="{DynamicResource Shell.Badge}" />
-                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Role}" Value="Doctor">
+                                        <Setter Property="OpacityMask" Value="{StaticResource DoctorSignOutMask}" />
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding Role}" Value="Receptionist">
-                                        <Setter Property="Foreground" Value="{DynamicResource Shell.Brand}" />
-                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="OpacityMask" Value="{StaticResource ReceptionSignOutMask}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                        </Rectangle.Style>
+                    </Rectangle>
+                </Button>
+                <Border Width="{StaticResource Clinic.Size.Avatar}" Height="{StaticResource Clinic.Size.Avatar}"
+                        VerticalAlignment="Center" CornerRadius="12" Margin="0,0,8,0" Background="{DynamicResource Shell.Active}">
+                    <Grid>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding AvatarInitials}"
+                                   Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="{DynamicResource Shell.OnActive}" />
+                        <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}" Fill="{DynamicResource Shell.OnActive}">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Role}" Value="Doctor">
+                                            <Setter Property="OpacityMask" Value="{StaticResource DoctorAvatarMask}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Role}" Value="Receptionist">
+                                            <Setter Property="OpacityMask" Value="{StaticResource ReceptionAvatarMask}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Role}" Value="Admin"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Rectangle.Style>
+                        </Rectangle>
+                    </Grid>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DisplayName}" Style="{StaticResource Clinic.Text.BodyStrong}"
+                               TextWrapping="Wrap" Foreground="{DynamicResource Shell.Ink}" />
+                    <Border HorizontalAlignment="Left" Background="{DynamicResource Shell.Badge}" CornerRadius="{StaticResource Clinic.Radius.Control}" Padding="4,0">
+                        <TextBlock Text="{Binding RoleName}" Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.BadgeInk}" />
+                    </Border>
                 </StackPanel>
             </DockPanel>
         </Border>
         <ListBox ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
                  ItemContainerStyle="{StaticResource MenuRow}" Background="Transparent" BorderThickness="0" Padding="0"
-                 FontFamily="{DynamicResource Shell.Font}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Điều hướng phân hệ">
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="Điều hướng phân hệ">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <DockPanel>
-                        <Rectangle Width="15" Height="15" Margin="0,0,8,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
+                        <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}" Margin="0,0,8,0"
+                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
                             <Rectangle.OpacityMask><ImageBrush ImageSource="{Binding IconUri}" Stretch="Uniform" /></Rectangle.OpacityMask>
                         </Rectangle>
                         <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />

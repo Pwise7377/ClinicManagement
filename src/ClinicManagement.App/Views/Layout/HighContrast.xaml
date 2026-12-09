@@ -13,5 +13,4 @@
     <x:Static x:Key="Shell.OnActive" x:Shared="False" Member="SystemColors.HighlightTextBrush" />
     <x:Static x:Key="Shell.Badge" x:Shared="False" Member="SystemColors.WindowBrush" />
     <x:Static x:Key="Shell.BadgeInk" x:Shared="False" Member="SystemColors.WindowTextBrush" />
-    <x:Static x:Key="Shell.Font" x:Shared="False" Member="SystemFonts.MessageFontFamily" />
 </ResourceDictionary>

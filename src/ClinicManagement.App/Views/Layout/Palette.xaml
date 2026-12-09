@@ -13,5 +13,4 @@
     <SolidColorBrush x:Key="Shell.OnActive" Color="#FFFFFF" />
     <SolidColorBrush x:Key="Shell.Badge" Color="#79F6C2" />
     <SolidColorBrush x:Key="Shell.BadgeInk" Color="#007150" />
-    <FontFamily x:Key="Shell.Font">Liberation Serif, Times New Roman</FontFamily>
 </ResourceDictionary>
