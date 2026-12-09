@@ -1,13 +1,42 @@
 using System.Windows;
 using System.Windows.Input;
+using ClinicManagement.App.ViewModels;
 
 namespace ClinicManagement.App;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    private static readonly DependencyProperty HighContrastModeProperty =
+        DependencyProperty.Register("HighContrastMode", typeof(bool), typeof(MainWindow),
+            new PropertyMetadata(false, OnContrastChanged));
+
+    private readonly ResourceDictionary _contrastPalette = new()
+    {
+        Source = new Uri("/ClinicManagement.App;component/Views/Layout/HighContrast.xaml", UriKind.Relative)
+    };
+
+    public MainWindow() : this(new MainViewModel()) { }
+
+    public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        // Keep the original window-scoped key for modules using the first shell palette.
+        Resources["Shell.Font"] = FindResource("Clinic.Font.Family");
+        DataContext = viewModel;
+        SetResourceReference(HighContrastModeProperty, SystemParameters.HighContrastKey);
+    }
+
+    private static void OnContrastChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var window = (MainWindow)sender;
+        if ((bool)args.NewValue)
+        {
+            window.Resources.MergedDictionaries.Add(window._contrastPalette);
+        }
+        else
+        {
+            window.Resources.MergedDictionaries.Remove(window._contrastPalette);
+        }
     }
 
     private void Minimize(object sender, ExecutedRoutedEventArgs e) => SystemCommands.MinimizeWindow(this);

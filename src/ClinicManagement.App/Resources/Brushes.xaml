@@ -9,4 +9,6 @@
     <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Active" Color="{DynamicResource Clinic.Color.Active}" />
     <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.OnActive" Color="{DynamicResource Clinic.Color.OnActive}" />
     <SolidColorBrush x:Shared="False" x:Key="Clinic.Brush.Muted" Color="{DynamicResource Clinic.Color.Muted}" />
+    <SolidColorBrush x:Key="Clinic.Brush.Danger" Color="{DynamicResource Clinic.Color.Danger}" />
+    <SolidColorBrush x:Key="Clinic.Brush.OnDanger" Color="{DynamicResource Clinic.Color.OnDanger}" />
 </ResourceDictionary>

@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Shell.Bar" Color="#DCE9FF" />
+    <SolidColorBrush x:Key="Shell.Canvas" Color="#F8F9FF" />
+    <SolidColorBrush x:Key="Shell.Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Shell.Panel" Color="#EFF4FF" />
+    <SolidColorBrush x:Key="Shell.Ink" Color="#0B1C30" />
+    <SolidColorBrush x:Key="Shell.Text" Color="#414751" />
+    <SolidColorBrush x:Key="Shell.Active" Color="#1971C2" />
+    <SolidColorBrush x:Key="Shell.Brand" Color="#00589E" />
+    <SolidColorBrush x:Key="Shell.AvatarLight" Color="#D3E3FF" />
+    <SolidColorBrush x:Key="Shell.Divider" Color="#C1C7D3" />
+    <SolidColorBrush x:Key="Shell.OnActive" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Shell.Badge" Color="#79F6C2" />
+    <SolidColorBrush x:Key="Shell.BadgeInk" Color="#007150" />
+</ResourceDictionary>

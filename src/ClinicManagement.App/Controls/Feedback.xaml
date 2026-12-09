@@ -20,7 +20,7 @@
             </Grid.ColumnDefinitions>
             <AdornedElementPlaceholder />
             <Border BorderThickness="2" BorderBrush="{DynamicResource Clinic.Brush.Text}" />
-            <TextBlock Grid.Column="1" Text="!" FontWeight="Bold" Padding="3,0"
+            <TextBlock Grid.Column="1" Text="!" Style="{StaticResource Clinic.Text.BodyStrong}" Padding="4,0"
                        VerticalAlignment="Center"
                        Background="{DynamicResource Clinic.Brush.Text}"
                        Foreground="{DynamicResource Clinic.Brush.Surface}" />

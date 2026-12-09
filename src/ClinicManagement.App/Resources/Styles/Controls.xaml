@@ -14,6 +14,9 @@
     </Style>
 
     <Style x:Key="Clinic.Field" TargetType="Control" BasedOn="{StaticResource Clinic.Control}">
+        <Setter Property="MinHeight" Value="{StaticResource Clinic.Size.ControlMinHeight}" />
+        <Setter Property="Padding" Value="{StaticResource Clinic.Padding.Control}" />
+        <Setter Property="BorderThickness" Value="{StaticResource Clinic.Border.Thin}" />
         <Setter Property="Background" Value="{DynamicResource Clinic.Brush.Surface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Border}" />
         <Setter Property="Validation.ErrorTemplate" Value="{DynamicResource Clinic.ValidationError}" />
@@ -47,6 +50,7 @@
     <Style x:Key="Clinic.DatePicker" TargetType="DatePicker" BasedOn="{StaticResource Clinic.Field}" />
 
     <Style x:Key="Clinic.DataGrid" TargetType="DataGrid" BasedOn="{StaticResource Clinic.Control}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
         <Setter Property="Background" Value="{DynamicResource Clinic.Brush.Surface}" />
         <Setter Property="RowBackground" Value="{DynamicResource Clinic.Brush.Surface}" />
         <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Clinic.Brush.Border}" />
@@ -54,10 +58,12 @@
     </Style>
 
     <Style x:Key="Clinic.Button" TargetType="Button" BasedOn="{StaticResource Clinic.Control}">
+        <Setter Property="MinHeight" Value="{StaticResource Clinic.Size.ControlMinHeight}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.Medium}" />
         <Setter Property="Background" Value="{DynamicResource Clinic.Brush.Action}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="BorderThickness" Value="{StaticResource Clinic.Border.Thin}" />
+        <Setter Property="Padding" Value="{StaticResource Clinic.Padding.Control}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
@@ -65,7 +71,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Chrome" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            CornerRadius="{StaticResource Clinic.Radius.Control}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <ContentPresenter RecognizesAccessKey="True"
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
@@ -76,6 +82,7 @@
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Clinic.Brush.Hover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.Text}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Clinic.Brush.Active}" />
@@ -89,5 +96,50 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <Style TargetType="Button" BasedOn="{StaticResource Clinic.Button}" />
+    <Style x:Key="Clinic.Button.Secondary" TargetType="Button" BasedOn="{StaticResource Clinic.Button}" />
+    <Style x:Key="Clinic.Button.Primary" TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
+        <Setter Property="Background" Value="{DynamicResource Clinic.Brush.Active}" />
+        <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.OnActive}" />
+    </Style>
+    <Style x:Key="Clinic.Button.Danger" TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
+        <Setter Property="Background" Value="{DynamicResource Clinic.Brush.Danger}" />
+        <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.OnDanger}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Path=(SystemParameters.HighContrast)}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Clinic.Brush.Active}" />
+                <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.OnActive}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Clinic.Label" TargetType="Label" BasedOn="{StaticResource Clinic.Control}" />
+    <Style x:Key="Clinic.CheckBox" TargetType="CheckBox" BasedOn="{StaticResource Clinic.Control}">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Clinic.RadioButton" TargetType="RadioButton" BasedOn="{StaticResource Clinic.Control}">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style TargetType="Label" BasedOn="{StaticResource Clinic.Label}" />
+    <Style TargetType="CheckBox" BasedOn="{StaticResource Clinic.CheckBox}" />
+    <Style TargetType="RadioButton" BasedOn="{StaticResource Clinic.RadioButton}" />
+    <Style TargetType="DataGrid" BasedOn="{StaticResource Clinic.DataGrid}" />
+    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Clinic.FontDefaults}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
+        <Setter Property="Padding" Value="{StaticResource Clinic.Padding.Control}" />
+    </Style>
+    <Style TargetType="DataGridCell" BasedOn="{StaticResource Clinic.FontDefaults}">
+        <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
+    </Style>
+
+    <Style x:Key="Clinic.Card" TargetType="Border">
+        <Setter Property="Padding" Value="{StaticResource Clinic.Space.XS}" />
+        <Setter Property="BorderThickness" Value="{StaticResource Clinic.Border.Thin}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Clinic.Radius.Control}" />
+        <Setter Property="Background" Value="{DynamicResource Clinic.Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Border}" />
     </Style>
 </ResourceDictionary>
