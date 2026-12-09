@@ -9,4 +9,6 @@
     <x:Static x:Shared="False" x:Key="Clinic.Color.Active" Member="SystemColors.HighlightColor" />
     <x:Static x:Shared="False" x:Key="Clinic.Color.OnActive" Member="SystemColors.HighlightTextColor" />
     <x:Static x:Shared="False" x:Key="Clinic.Color.Muted" Member="SystemColors.GrayTextColor" />
+    <Color x:Key="Clinic.Color.Danger">#A32228</Color>
+    <Color x:Key="Clinic.Color.OnDanger">#FFFFFF</Color>
 </ResourceDictionary>
