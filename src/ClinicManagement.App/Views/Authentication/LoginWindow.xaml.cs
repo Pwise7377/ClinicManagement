@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 
-namespace ClinicManagement.App;
+namespace ClinicManagement.App.Views.Authentication;
 
 public partial class LoginWindow : Window
 {

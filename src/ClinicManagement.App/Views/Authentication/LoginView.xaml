@@ -85,9 +85,17 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource Clinic.Button}" Content="Quên mật khẩu?"
                                 TabIndex="4" Command="{Binding ForgotPasswordCommand}"
                                 Foreground="{StaticResource Login.Brand}" Background="Transparent" BorderThickness="0" Padding="0" />
-                        <StackPanel Orientation="Horizontal">
-                            <Image Source="/ClinicManagement.App;component/Assets/Login/Key.png" Width="14.375" Height="7.5" Stretch="Fill" Focusable="False" />
-                            <TextBlock x:Name="PasswordLabel" Text="Mật khẩu" Style="{StaticResource FieldLabel}" />
+                        <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                                <Image Source="/ClinicManagement.App;component/Assets/Login/Key.png"
+                                       Width="14.375" Height="7.5"
+                                        Stretch="Uniform"
+                                        VerticalAlignment="Center"
+                                        Focusable="False" />
+                                <TextBlock x:Name="PasswordLabel"
+                                        Text="Mật khẩu"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource FieldLabel}" />
                         </StackPanel>
                     </DockPanel>
                     <Grid Margin="0,4,0,0">
