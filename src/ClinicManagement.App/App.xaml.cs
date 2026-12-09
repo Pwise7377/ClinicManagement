@@ -1,5 +1,6 @@
 using System.Windows;
 using ClinicManagement.App.ViewModels;
+using ClinicManagement.App.Views.Authentication;
 
 namespace ClinicManagement.App;
 
