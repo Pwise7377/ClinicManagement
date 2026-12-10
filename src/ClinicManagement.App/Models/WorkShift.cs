@@ -15,8 +15,8 @@ namespace ClinicManagement.App.Models
         public TimeOnly StartTime { get; set; }
         public TimeOnly EndTime { get; set; }
         
-        public int ApprovedBy { get; set; }
-        public Account ApprovedByAccount { get; set; } = null!;
+        public int? ApprovedBy { get; set; }
+        public Account? ApprovedByAccount { get; set; } 
         public string Status { get; set; } = string.Empty;
     }
 }

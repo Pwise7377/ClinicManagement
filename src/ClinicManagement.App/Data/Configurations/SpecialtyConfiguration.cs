@@ -16,5 +16,14 @@ public class SpecialtyConfiguration : IEntityTypeConfiguration<Specialty>
         builder.HasIndex(x => x.Name).IsUnique();
 
         builder.Property(x => x.ConsultationFee).HasPrecision(18, 0);
+
+        // Seed lookup data
+        builder.HasData(
+            new Specialty { SpecialtyId = 1, Name = "Nội tổng quát", ConsultationFee = 200_000m, IsActive = true },
+            new Specialty { SpecialtyId = 2, Name = "Nhi khoa", ConsultationFee = 250_000m, IsActive = true },
+            new Specialty { SpecialtyId = 3, Name = "Tim mạch", ConsultationFee = 350_000m, IsActive = true },
+            new Specialty { SpecialtyId = 4, Name = "Răng-Hàm-Mặt", ConsultationFee = 250_000m, IsActive = true },
+            new Specialty { SpecialtyId = 5, Name = "Mắt", ConsultationFee = 250_000m, IsActive = true }
+        );
     }
 }
