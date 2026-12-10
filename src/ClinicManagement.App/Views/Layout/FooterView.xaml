@@ -1,0 +1,9 @@
+<UserControl x:Class="ClinicManagement.App.Views.Layout.FooterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" Loaded="OnLoaded" Unloaded="OnUnloaded">
+    <Border Background="{DynamicResource Shell.Bar}" Padding="8,0">
+        <TextBlock x:Name="Clock" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Text}" />
+    </Border>
+</UserControl>

@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <Thickness x:Key="Clinic.Space.XXS">4</Thickness>
+    <Thickness x:Key="Clinic.Space.XS">8</Thickness>
+    <Thickness x:Key="Clinic.Space.SM">12</Thickness>
+    <Thickness x:Key="Clinic.Space.MD">16</Thickness>
+    <Thickness x:Key="Clinic.Space.LG">24</Thickness>
+    <Thickness x:Key="Clinic.Space.XL">32</Thickness>
+    <Thickness x:Key="Clinic.Space.XXL">48</Thickness>
+    <Thickness x:Key="Clinic.Padding.Control">8,4</Thickness>
+    <Thickness x:Key="Clinic.Margin.NavigationItem">2,0,2,2</Thickness>
+    <Thickness x:Key="Clinic.Border.Thin">1</Thickness>
+    <CornerRadius x:Key="Clinic.Radius.Control">2</CornerRadius>
+    <sys:Double x:Key="Clinic.Size.ControlMinHeight">36</sys:Double>
+    <sys:Double x:Key="Clinic.Size.Icon">16</sys:Double>
+    <sys:Double x:Key="Clinic.Size.Avatar">32</sys:Double>
+    <sys:Double x:Key="Clinic.Size.Sidebar">240</sys:Double>
+    <sys:Double x:Key="Clinic.Size.Header">44</sys:Double>
+    <sys:Double x:Key="Clinic.Size.Footer">24</sys:Double>
+</ResourceDictionary>
