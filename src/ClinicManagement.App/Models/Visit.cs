@@ -10,7 +10,7 @@
         public string Symptoms { get; set; } = string.Empty;
         public string Diagnosis { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
-        public DateOnly FollowUpDate { get; set; }
+        public DateOnly? FollowUpDate { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         // FK

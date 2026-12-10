@@ -16,7 +16,7 @@
         public decimal InsuranceAmount { get; set; }
         public decimal TierDiscount { get; set; }
         public decimal ManualDiscount { get; set; }
-        public string ManualDiscountReason { get; set; } = string.Empty;
+        public string? ManualDiscountReason { get; set; } 
         public string ManualDiscountStatus { get; set; } = "None";
 
         public int? DiscountApprovedBy { get; set; }
