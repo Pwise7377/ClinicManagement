@@ -1,0 +1,262 @@
+<UserControl x:Class="ClinicManagement.App.Views.Patients.PatientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Language="vi-VN"
+             Loaded="OnLoaded"
+             Focusable="False">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+
+        <Style x:Key="StatusFeedback" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource Shell.BadgeInk}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsError}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.Danger}" />
+                </DataTrigger>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CellText" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.TableBody}">
+            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <Style x:Key="CenteredCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="{StaticResource Clinic.Space.MD}">
+        <!-- Header -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Làm mới" Style="{StaticResource Clinic.Button.Secondary}"
+                        Margin="0,0,8,0" MinWidth="92" Command="{Binding LoadCommand}" />
+                <Button Content="+ Thêm bệnh nhân" Style="{StaticResource Clinic.Button.Primary}"
+                        MinWidth="156" Command="{Binding AddPatientCommand}"
+                        Visibility="{Binding CanManagePatients, Converter={StaticResource WhenTrue}}" />
+            </StackPanel>
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Quản lý bệnh nhân" Style="{StaticResource Clinic.Text.PageTitle}"
+                               Foreground="{DynamicResource Shell.Ink}" />
+                    <Border Margin="10,0,0,0" VerticalAlignment="Center" Padding="8,2"
+                            CornerRadius="{StaticResource Clinic.Radius.Control}"
+                            Background="{DynamicResource Shell.Panel}"
+                            BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="1"
+                            Visibility="{Binding IsMockDataSource, Converter={StaticResource WhenTrue}}">
+                        <TextBlock Text="Dữ liệu mẫu UI" Style="{StaticResource Clinic.Text.Caption}"
+                                   Foreground="{DynamicResource Shell.Text}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="Tra cứu theo mã, họ tên hoặc SĐT; phân loại bệnh nhân mới/cũ và cập nhật thông tin hành chính."
+                           Margin="0,4,0,0" Style="{StaticResource Clinic.Text.Caption}"
+                           Foreground="{DynamicResource Shell.Text}" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Search & Filters -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Clinic.Card}" Padding="{StaticResource Clinic.Space.SM}"
+                Margin="0,0,0,12" Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="160" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0" Style="{StaticResource Clinic.TextBox}"
+                             VerticalContentAlignment="Center"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Tìm theo mã bệnh nhân (VD: BN0001), họ tên hoặc số điện thoại"
+                             AutomationProperties.Name="Tìm kiếm bệnh nhân">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+
+                    <ComboBox Grid.Column="2" Style="{StaticResource Clinic.ComboBox}"
+                              VerticalContentAlignment="Center"
+                              ItemsSource="{Binding TierFilterOptions}"
+                              SelectedItem="{Binding SelectedTierFilter}"
+                              DisplayMemberPath="DisplayName"
+                              AutomationProperties.Name="Lọc theo hạng khách hàng" />
+
+                    <ComboBox Grid.Column="4" Style="{StaticResource Clinic.ComboBox}"
+                              VerticalContentAlignment="Center"
+                              ItemsSource="{Binding TypeFilterOptions}"
+                              SelectedItem="{Binding SelectedTypeFilter}"
+                              DisplayMemberPath="DisplayName"
+                              AutomationProperties.Name="Lọc theo phân loại bệnh nhân" />
+
+                    <Button Grid.Column="6" Content="Tìm kiếm" Style="{StaticResource Clinic.Button.Primary}"
+                            MinWidth="96" Command="{Binding SearchCommand}" />
+
+                    <Button Grid.Column="8" Content="Xóa lọc" Style="{StaticResource Clinic.Button.Secondary}"
+                            MinWidth="84" Command="{Binding ClearFiltersCommand}" />
+                </Grid>
+
+                <DockPanel Margin="0,8,0,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding PageSummary}"
+                               Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}" />
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusFeedback}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Pagination Footer -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Clinic.Card}" Padding="12,8"
+                Margin="0,12,0,0" Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="‹ Trang trước" Style="{StaticResource Clinic.Button.Secondary}"
+                            MinHeight="30" Padding="12,2" Margin="0,0,8,0"
+                            Command="{Binding PreviousPageCommand}" />
+                    <Button Content="Trang sau ›" Style="{StaticResource Clinic.Button.Secondary}"
+                            MinHeight="30" Padding="12,2"
+                            Command="{Binding NextPageCommand}" />
+                </StackPanel>
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource Clinic.Text.Caption}"
+                           Foreground="{DynamicResource Shell.Text}"
+                           Text="Mẹo: Nhấp đúp vào một dòng bệnh nhân để mở nhanh form chỉnh sửa." />
+            </DockPanel>
+        </Border>
+
+        <!-- Patients DataGrid -->
+        <Border Style="{StaticResource Clinic.Card}" Padding="0" Background="{DynamicResource Shell.Surface}"
+                BorderBrush="{DynamicResource Shell.Divider}">
+            <DataGrid x:Name="PatientsGrid"
+                      ItemsSource="{Binding Patients}"
+                      SelectedItem="{Binding SelectedPatient, Mode=TwoWay}"
+                      Style="{StaticResource Clinic.DataGrid}"
+                      CellStyle="{StaticResource CenteredCell}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      SelectionMode="Single"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      BorderThickness="0"
+                      RowHeight="44"
+                      MouseDoubleClick="OnRowDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Mã BN" Binding="{Binding PatientCode}" ElementStyle="{StaticResource CellText}" Width="88" />
+                    <DataGridTextColumn Header="Họ và tên" Binding="{Binding FullName}" ElementStyle="{StaticResource CellText}" Width="1.5*" />
+                    <DataGridTextColumn Header="Ngày sinh" Binding="{Binding DateOfBirthDisplay}" ElementStyle="{StaticResource CellText}" Width="104" />
+                    <DataGridTextColumn Header="Giới tính" Binding="{Binding Gender}" ElementStyle="{StaticResource CellText}" Width="82" />
+                    <DataGridTextColumn Header="Số điện thoại" Binding="{Binding Phone}" ElementStyle="{StaticResource CellText}" Width="118" />
+
+                    <DataGridTemplateColumn Header="Phân loại" Width="122">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0"
+                                        CornerRadius="{StaticResource Clinic.Radius.Control}" Padding="8,2">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource Shell.Panel}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsReturningPatient}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Shell.Badge}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding PatientTypeDisplay}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+                                                <Setter Property="Foreground" Value="{DynamicResource Shell.Brand}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsReturningPatient}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Shell.BadgeInk}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Hạng" Width="88">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0"
+                                        CornerRadius="{StaticResource Clinic.Radius.Control}" Padding="8,2">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsVipTier}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Shell.Bar}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding TierName}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+                                                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVipTier}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Shell.Brand}" />
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="Thẻ BHYT" Binding="{Binding InsuranceSummary}" ElementStyle="{StaticResource CellText}" Width="1.4*" />
+
+                    <DataGridTemplateColumn Header="Thao tác" Width="136">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
+                                    <Button Content="Sửa" Style="{StaticResource Clinic.Button.Secondary}"
+                                            MinHeight="28" Padding="10,2" Margin="0,0,6,0"
+                                            Command="{Binding DataContext.EditPatientCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Content="Xóa" Style="{StaticResource Clinic.Button.Danger}"
+                                            MinHeight="28" Padding="10,2"
+                                            Command="{Binding DataContext.DeletePatientCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</UserControl>

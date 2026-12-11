@@ -2,11 +2,14 @@ using System.Windows;
 using ClinicManagement.App.Data;
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
+using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.ViewModels;
 using ClinicManagement.App.ViewModels.Admin;
 using ClinicManagement.App.ViewModels.Authentication;
+using ClinicManagement.App.ViewModels.Patients;
 using ClinicManagement.App.Views.Admin;
 using ClinicManagement.App.Views.Authentication;
+using ClinicManagement.App.Views.Patients;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -20,6 +23,7 @@ public partial class App : Application
     private readonly IAuthService _authService;
     private readonly IAuthorizationService _authorizationService;
     private readonly IAccountManagementService _accountManagementService;
+    private readonly IPatientService _patientService;
 
     public App()
     {
@@ -33,6 +37,7 @@ public partial class App : Application
             _passwordHasher,
             _sessionContext,
             _authorizationService);
+        _patientService = new InMemoryPatientService(_authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -65,7 +70,16 @@ public partial class App : Application
             };
             if (role.HasValue)
             {
-                return new MainWindow(new MainViewModel(role, "Tài khoản xem thử"));
+                var previewPatientService = new InMemoryPatientService(authorizationService: null);
+                return new MainWindow(new MainViewModel(
+                    role,
+                    "Tài khoản xem thử",
+                    item => string.Equals(item.Id, "patients", StringComparison.Ordinal)
+                        ? CreatePatientsViewModel(
+                            previewPatientService,
+                            canManagePatients: role.Value is ShellRole.Admin or ShellRole.Receptionist,
+                            canEditTier: role.Value == ShellRole.Admin)
+                        : item));
             }
         }
 #endif
@@ -157,7 +171,51 @@ public partial class App : Application
                 ConfirmAction);
         }
 
+        if (string.Equals(item.Id, "patients", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ViewPatientSummary);
+            return CreatePatientsViewModel(
+                _patientService,
+                canManagePatients: _authorizationService.HasPermission(ClinicPermission.ManagePatients),
+                canEditTier: _authorizationService.HasPermission(ClinicPermission.ManagePatientTiers));
+        }
+
         return item;
+    }
+
+    private PatientsViewModel CreatePatientsViewModel(
+        IPatientService patientService,
+        bool canManagePatients,
+        bool canEditTier) =>
+        new(
+            patientService,
+            canManagePatients,
+            (existing, lookups) => OpenPatientFormDialog(patientService, lookups, canEditTier, existing),
+            ConfirmAction);
+
+    private string? OpenPatientFormDialog(
+        IPatientService patientService,
+        PatientLookups lookups,
+        bool canEditTier,
+        PatientListItem? existing)
+    {
+        string? savedMessage = null;
+        PatientFormDialog? dialog = null;
+        var viewModel = new PatientFormViewModel(patientService, lookups, canEditTier, existing, message =>
+        {
+            savedMessage = message;
+            if (dialog is not null)
+            {
+                dialog.DialogResult = true;
+            }
+        });
+
+        dialog = new PatientFormDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? savedMessage : null;
     }
 
     private string? OpenCreateAccountDialog()
