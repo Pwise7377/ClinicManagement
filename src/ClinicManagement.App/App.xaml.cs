@@ -3,15 +3,18 @@ using ClinicManagement.App.Data;
 using ClinicManagement.App.Services.Appointments;
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
+using ClinicManagement.App.Services.Billing;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.ViewModels;
 using ClinicManagement.App.ViewModels.Admin;
 using ClinicManagement.App.ViewModels.Appointments;
 using ClinicManagement.App.ViewModels.Authentication;
+using ClinicManagement.App.ViewModels.Billing;
 using ClinicManagement.App.ViewModels.Patients;
 using ClinicManagement.App.Views.Admin;
 using ClinicManagement.App.Views.Appointments;
 using ClinicManagement.App.Views.Authentication;
+using ClinicManagement.App.Views.Billing;
 using ClinicManagement.App.Views.Patients;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +31,7 @@ public partial class App : Application
     private readonly IAccountManagementService _accountManagementService;
     private readonly IPatientService _patientService;
     private readonly IAppointmentService _appointmentService;
+    private readonly IBillingService _billingService;
 
     public App()
     {
@@ -43,6 +47,7 @@ public partial class App : Application
             _authorizationService);
         _patientService = new InMemoryPatientService(_authorizationService);
         _appointmentService = new InMemoryAppointmentService(_authorizationService);
+        _billingService = new InMemoryBillingService(_authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -77,6 +82,7 @@ public partial class App : Application
             {
                 var previewPatientService = new InMemoryPatientService(authorizationService: null);
                 var previewAppointmentService = new InMemoryAppointmentService(authorizationService: null);
+                var previewBillingService = new InMemoryBillingService(authorizationService: null);
                 return new MainWindow(new MainViewModel(
                     role,
                     "Tài khoản xem thử",
@@ -89,6 +95,9 @@ public partial class App : Application
                         "appointments" => CreateAppointmentsViewModel(
                             previewAppointmentService,
                             canManageAppointments: role.Value is ShellRole.Admin or ShellRole.Receptionist),
+                        "invoices" => CreateBillingViewModel(
+                            previewBillingService,
+                            "Tài khoản xem thử"),
                         _ => item
                     }));
             }
@@ -199,7 +208,59 @@ public partial class App : Application
                 canManageAppointments: _authorizationService.HasPermission(ClinicPermission.ManageAppointments));
         }
 
+        if (string.Equals(item.Id, "invoices", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ManageInvoices);
+            var cashierName = _sessionContext.CurrentSession?.FullName ?? "Lễ tân thu ngân";
+            return CreateBillingViewModel(_billingService, cashierName);
+        }
+
         return item;
+    }
+
+    private BillingViewModel CreateBillingViewModel(
+        IBillingService billingService,
+        string cashierName) =>
+        new(
+            billingService,
+            cashierName,
+            OpenInvoicePrintPreview,
+            invoice => OpenProposeDiscountDialog(billingService, invoice),
+            ConfirmAction);
+
+    private void OpenInvoicePrintPreview(InvoiceDetail invoice)
+    {
+        var dialog = new InvoicePrintPreviewDialog(invoice)
+        {
+            Owner = MainWindow
+        };
+        dialog.ShowDialog();
+    }
+
+    private string? OpenProposeDiscountDialog(
+        IBillingService billingService,
+        InvoiceDetail invoice)
+    {
+        string? message = null;
+        ProposeDiscountDialog? dialog = null;
+        var viewModel = new ProposeDiscountViewModel(
+            billingService,
+            invoice,
+            resultMessage =>
+            {
+                message = resultMessage;
+                if (dialog is not null)
+                {
+                    dialog.DialogResult = true;
+                }
+            });
+
+        dialog = new ProposeDiscountDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? message : null;
     }
 
     private AppointmentsViewModel CreateAppointmentsViewModel(

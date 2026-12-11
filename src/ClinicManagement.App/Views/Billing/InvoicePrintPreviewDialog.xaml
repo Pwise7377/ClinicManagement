@@ -1,0 +1,42 @@
+<Window x:Class="ClinicManagement.App.Views.Billing.InvoicePrintPreviewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Xem trước &amp; In hóa đơn — MedClinic"
+        Style="{StaticResource Clinic.Window}"
+        Language="vi-VN"
+        Width="860"
+        Height="740"
+        MinWidth="680"
+        MinHeight="520"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        UseLayoutRounding="True"
+        Background="{DynamicResource Clinic.Brush.Surface}">
+    <DockPanel>
+        <!-- Top Print Action Bar -->
+        <Border DockPanel.Dock="Top" Background="#EFF4FF" BorderBrush="#C1C7D3" BorderThickness="0,0,0,1" Padding="14,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Đóng" Style="{StaticResource Clinic.Button.Secondary}" IsCancel="True"
+                            Background="White" Height="32" MinHeight="32" MinWidth="86" Margin="0,0,8,0" />
+                    <Button Content="In / Xuất PDF..." Style="{StaticResource Clinic.Button.Primary}" IsDefault="True"
+                            Height="32" MinHeight="32" MinWidth="148" Click="OnPrintClick" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleHeader" Text="Xem trước bản in hóa đơn"
+                               Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#0B1C30" />
+                    <TextBlock Text="Chọn máy in vật lý hoặc 'Microsoft Print to PDF' để xuất file PDF (NFR-08)."
+                               Style="{StaticResource Clinic.Text.Footer}" Foreground="#414751" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- FlowDocument Preview -->
+        <Border Background="#E2E8F0" Padding="16">
+            <FlowDocumentScrollViewer x:Name="DocumentViewer"
+                                      IsToolBarVisible="True"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Auto" />
+        </Border>
+    </DockPanel>
+</Window>
