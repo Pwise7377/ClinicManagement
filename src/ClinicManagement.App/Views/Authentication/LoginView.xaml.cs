@@ -11,6 +11,26 @@ public partial class LoginView : UserControl
     {
         InitializeComponent();
         Preview.Source = PasswordInput;
+        DataContextChanged += OnDataContextChanged;
+        AttachPasswordProvider(DataContext as LoginViewModel);
+    }
+
+    private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.OldValue is LoginViewModel previousViewModel)
+        {
+            previousViewModel.PasswordProvider = null;
+        }
+
+        AttachPasswordProvider(e.NewValue as LoginViewModel);
+    }
+
+    private void AttachPasswordProvider(LoginViewModel? viewModel)
+    {
+        if (viewModel is not null)
+        {
+            viewModel.PasswordProvider = () => PasswordInput.SecurePassword;
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e) => UsernameInput.Focus();
@@ -18,7 +38,11 @@ public partial class LoginView : UserControl
     private void OnPasswordChanged(object sender, RoutedEventArgs e)
     {
         using var password = PasswordInput.SecurePassword;
-        ((LoginViewModel)DataContext).UpdatePasswordPresence(password.Length > 0);
+        if (DataContext is LoginViewModel viewModel)
+        {
+            viewModel.UpdatePasswordPresence(password.Length > 0);
+        }
+
         Preview.InvalidateVisual();
     }
 
@@ -28,6 +52,10 @@ public partial class LoginView : UserControl
     {
         Reveal.IsChecked = false;
         PasswordInput.Clear();
+        if (DataContext is LoginViewModel viewModel)
+        {
+            viewModel.PasswordProvider = null;
+        }
     }
 
     private void OnTitleBarMouseDown(object sender, MouseButtonEventArgs e)

@@ -1,0 +1,90 @@
+<Window x:Class="ClinicManagement.App.Views.Admin.CreateAccountDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tạo tài khoản mới — MedClinic"
+        Style="{StaticResource Clinic.Window}"
+        Language="vi-VN"
+        Width="460"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        UseLayoutRounding="True"
+        Background="{DynamicResource Clinic.Brush.Surface}"
+        Loaded="OnLoaded"
+        Unloaded="OnUnloaded">
+    <Window.Resources>
+        <Style x:Key="DialogError" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+            <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.Danger}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="{StaticResource Clinic.Space.MD}">
+        <TextBlock Text="Tạo tài khoản mới" Style="{StaticResource Clinic.Text.SectionTitle}" />
+        <TextBlock Text="Nhập thông tin đăng nhập và vai trò cho nhân sự mới."
+                   Margin="0,4,0,0" Style="{StaticResource Clinic.Text.Caption}"
+                   Foreground="{DynamicResource Clinic.Brush.Muted}" TextWrapping="Wrap" />
+
+        <TextBlock Text="Tên đăng nhập" Style="{StaticResource Clinic.Text.BodyStrong}" Margin="0,16,0,4" />
+        <TextBox x:Name="UsernameInput" Style="{StaticResource Clinic.TextBox}"
+                 VerticalContentAlignment="Center" MaxLength="50"
+                 Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="Tên đăng nhập" />
+
+        <TextBlock Text="Họ và tên" Style="{StaticResource Clinic.Text.BodyStrong}" Margin="0,12,0,4" />
+        <TextBox Style="{StaticResource Clinic.TextBox}"
+                 VerticalContentAlignment="Center" MaxLength="100"
+                 Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="Họ và tên" />
+
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Số điện thoại" Style="{StaticResource Clinic.Text.BodyStrong}" Margin="0,0,0,4" />
+                <TextBox Style="{StaticResource Clinic.TextBox}"
+                         VerticalContentAlignment="Center" MaxLength="15"
+                         Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Số điện thoại" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Vai trò" Style="{StaticResource Clinic.Text.BodyStrong}" Margin="0,0,0,4" />
+                <ComboBox Style="{StaticResource Clinic.ComboBox}"
+                          VerticalContentAlignment="Center"
+                          ItemsSource="{Binding AvailableRoles}"
+                          SelectedItem="{Binding SelectedRole}"
+                          DisplayMemberPath="DisplayName"
+                          AutomationProperties.Name="Vai trò" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Mật khẩu ban đầu (tối thiểu 6 ký tự)" Style="{StaticResource Clinic.Text.BodyStrong}" Margin="0,12,0,4" />
+        <PasswordBox x:Name="PasswordInput" Style="{StaticResource Clinic.PasswordBox}"
+                     VerticalContentAlignment="Center" PasswordChanged="OnAnyPasswordChanged"
+                     AutomationProperties.Name="Mật khẩu ban đầu" />
+
+        <TextBlock Text="Xác nhận mật khẩu" Style="{StaticResource Clinic.Text.BodyStrong}" Margin="0,12,0,4" />
+        <PasswordBox x:Name="ConfirmPasswordInput" Style="{StaticResource Clinic.PasswordBox}"
+                     VerticalContentAlignment="Center" PasswordChanged="OnAnyPasswordChanged"
+                     AutomationProperties.Name="Xác nhận mật khẩu" />
+
+        <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource DialogError}" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Hủy" Style="{StaticResource Clinic.Button.Secondary}" IsCancel="True"
+                    MinWidth="96" Margin="0,0,8,0" />
+            <Button Content="Tạo tài khoản" Style="{StaticResource Clinic.Button.Primary}" IsDefault="True"
+                    MinWidth="136" Command="{Binding SubmitCommand}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

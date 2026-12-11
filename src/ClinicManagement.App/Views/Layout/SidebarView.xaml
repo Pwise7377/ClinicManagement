@@ -6,6 +6,7 @@
         <ImageBrush x:Key="SignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/SignOut.png" Stretch="Uniform" />
         <ImageBrush x:Key="DoctorSignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/DoctorSignOut.png" Stretch="Uniform" />
         <ImageBrush x:Key="ReceptionSignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/ReceptionSignOut.png" Stretch="Uniform" />
+        <ImageBrush x:Key="ChangePasswordMask" ImageSource="/ClinicManagement.App;component/Assets/Login/Key.png" Stretch="Uniform" />
         <ImageBrush x:Key="DoctorAvatarMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/DoctorAvatar.png" Stretch="Uniform" />
         <ImageBrush x:Key="ReceptionAvatarMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/ReceptionAvatar.png" Stretch="Uniform" />
 
@@ -72,26 +73,48 @@
         <Border DockPanel.Dock="Bottom" Style="{StaticResource Clinic.Card}" Margin="{StaticResource Clinic.Space.XXS}"
                 Background="{DynamicResource Shell.Panel}" BorderBrush="{DynamicResource Shell.Divider}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource Clinic.Button}" IsEnabled="False"
-                        Padding="0" BorderThickness="0" Width="{StaticResource Clinic.Size.ControlMinHeight}"
-                        AutomationProperties.Name="Đăng xuất">
-                    <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
-                               Fill="{DynamicResource Clinic.Brush.Muted}">
-                        <Rectangle.Style>
-                            <Style TargetType="Rectangle">
-                                <Setter Property="OpacityMask" Value="{StaticResource SignOutMask}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Role}" Value="Doctor">
-                                        <Setter Property="OpacityMask" Value="{StaticResource DoctorSignOutMask}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Role}" Value="Receptionist">
-                                        <Setter Property="OpacityMask" Value="{StaticResource ReceptionSignOutMask}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Rectangle.Style>
-                    </Rectangle>
-                </Button>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource Clinic.Button}" Command="{Binding ChangePasswordCommand}"
+                            Padding="0" BorderThickness="0" Width="32" MinHeight="32" Background="Transparent"
+                            ToolTip="Đổi mật khẩu" AutomationProperties.Name="Đổi mật khẩu">
+                        <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
+                                   OpacityMask="{StaticResource ChangePasswordMask}">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Setter Property="Fill" Value="{DynamicResource Shell.Text}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Button}}" Value="False">
+                                            <Setter Property="Fill" Value="{DynamicResource Clinic.Brush.Muted}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Rectangle.Style>
+                        </Rectangle>
+                    </Button>
+                    <Button Style="{StaticResource Clinic.Button}" Command="{Binding LogoutCommand}"
+                            Padding="0" BorderThickness="0" Width="32" MinHeight="32" Background="Transparent"
+                            ToolTip="Đăng xuất" AutomationProperties.Name="Đăng xuất">
+                        <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Setter Property="Fill" Value="{DynamicResource Shell.Text}" />
+                                    <Setter Property="OpacityMask" Value="{StaticResource SignOutMask}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Button}}" Value="False">
+                                            <Setter Property="Fill" Value="{DynamicResource Clinic.Brush.Muted}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Role}" Value="Doctor">
+                                            <Setter Property="OpacityMask" Value="{StaticResource DoctorSignOutMask}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Role}" Value="Receptionist">
+                                            <Setter Property="OpacityMask" Value="{StaticResource ReceptionSignOutMask}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Rectangle.Style>
+                        </Rectangle>
+                    </Button>
+                </StackPanel>
                 <Border Width="{StaticResource Clinic.Size.Avatar}" Height="{StaticResource Clinic.Size.Avatar}"
                         VerticalAlignment="Center" CornerRadius="12" Margin="0,0,8,0" Background="{DynamicResource Shell.Active}">
                     <Grid>

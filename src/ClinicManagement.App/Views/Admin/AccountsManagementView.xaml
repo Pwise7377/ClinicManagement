@@ -1,0 +1,180 @@
+<UserControl x:Class="ClinicManagement.App.Views.Admin.AccountsManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Language="vi-VN"
+             Loaded="OnLoaded"
+             Focusable="False">
+    <UserControl.Resources>
+        <Style x:Key="StatusFeedback" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource Shell.BadgeInk}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsError}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.Danger}" />
+                </DataTrigger>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CellText" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.TableBody}">
+            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="CenteredCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="{StaticResource Clinic.Space.MD}">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Làm mới" Style="{StaticResource Clinic.Button.Secondary}"
+                        Margin="0,0,8,0" MinWidth="96" Command="{Binding LoadAccountsCommand}" />
+                <Button Content="+ Tạo tài khoản" Style="{StaticResource Clinic.Button.Primary}"
+                        MinWidth="140" Command="{Binding CreateAccountCommand}" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Quản lý tài khoản" Style="{StaticResource Clinic.Text.PageTitle}"
+                           Foreground="{DynamicResource Shell.Ink}" />
+                <TextBlock Text="Tạo mới, tìm kiếm và khóa/mở khóa tài khoản truy cập hệ thống."
+                           Margin="0,4,0,0" Style="{StaticResource Clinic.Text.Caption}"
+                           Foreground="{DynamicResource Shell.Text}" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Clinic.Card}" Padding="{StaticResource Clinic.Space.SM}"
+                Margin="0,0,0,12" Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="220" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Style="{StaticResource Clinic.TextBox}"
+                             VerticalContentAlignment="Center"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Tìm theo tên đăng nhập, họ tên hoặc số điện thoại"
+                             AutomationProperties.Name="Tìm kiếm tài khoản">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding LoadAccountsCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <ComboBox Grid.Column="2" Style="{StaticResource Clinic.ComboBox}"
+                              VerticalContentAlignment="Center"
+                              ItemsSource="{Binding RoleFilterOptions}"
+                              SelectedItem="{Binding SelectedRoleFilter}"
+                              DisplayMemberPath="DisplayName"
+                              AutomationProperties.Name="Lọc theo vai trò" />
+                    <Button Grid.Column="4" Content="Tìm kiếm" Style="{StaticResource Clinic.Button.Secondary}"
+                            MinWidth="104" Command="{Binding LoadAccountsCommand}" />
+                </Grid>
+
+                <DockPanel Margin="0,8,0,0">
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Clinic.Text.Caption}"
+                               Foreground="{DynamicResource Shell.Text}">
+                        <Run Text="Tổng cộng: " />
+                        <Run Text="{Binding TotalCount, Mode=OneWay}" FontWeight="SemiBold" />
+                        <Run Text=" tài khoản" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusFeedback}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Clinic.Card}" Padding="0" Background="{DynamicResource Shell.Surface}"
+                BorderBrush="{DynamicResource Shell.Divider}">
+            <DataGrid ItemsSource="{Binding Accounts}"
+                      Style="{StaticResource Clinic.DataGrid}"
+                      CellStyle="{StaticResource CenteredCell}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      SelectionMode="Single"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      BorderThickness="0"
+                      RowHeight="44">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Tên đăng nhập" Binding="{Binding Username}" ElementStyle="{StaticResource CellText}" Width="1.2*" />
+                    <DataGridTextColumn Header="Họ và tên" Binding="{Binding FullName}" ElementStyle="{StaticResource CellText}" Width="1.6*" />
+                    <DataGridTextColumn Header="Số điện thoại" Binding="{Binding Phone}" ElementStyle="{StaticResource CellText}" Width="1*" />
+                    <DataGridTextColumn Header="Vai trò" Binding="{Binding RoleDisplay}" ElementStyle="{StaticResource CellText}" Width="1*" />
+                    <DataGridTemplateColumn Header="Trạng thái" Width="1.1*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0"
+                                        CornerRadius="{StaticResource Clinic.Radius.Control}" Padding="8,2">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource Shell.Badge}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                    <Setter Property="Background" Value="{DynamicResource Shell.Panel}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding StatusDisplay}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+                                                <Setter Property="Foreground" Value="{DynamicResource Shell.BadgeInk}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.Danger}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Ngày tạo" Binding="{Binding CreatedAtDisplay}" ElementStyle="{StaticResource CellText}" Width="1.1*" />
+                    <DataGridTemplateColumn Header="Thao tác" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding ToggleActionLabel}"
+                                        Command="{Binding DataContext.ToggleAccountStatusCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}"
+                                        IsEnabled="{Binding CanToggleActive}"
+                                        MinHeight="28" Padding="10,2" Margin="4,2"
+                                        VerticalAlignment="Center">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource Clinic.Button.Danger}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                    <Setter Property="Background" Value="{DynamicResource Clinic.Brush.Active}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.OnActive}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</UserControl>
