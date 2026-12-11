@@ -1,0 +1,1140 @@
+<UserControl x:Class="ClinicManagement.App.Views.Appointments.AppointmentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Language="vi-VN"
+             Loaded="OnLoaded"
+             Focusable="False">
+    <UserControl.InputBindings>
+        <KeyBinding Key="F3" Command="{Binding CheckInCommand}" />
+        <KeyBinding Key="F4" Command="{Binding RescheduleCommand}" />
+        <KeyBinding Key="F5" Command="{Binding LoadCommand}" />
+        <KeyBinding Key="F8" Command="{Binding CancelAppointmentCommand}" />
+    </UserControl.InputBindings>
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+
+        <Style x:Key="StatusFeedback" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="#006C4C" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsError}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Clinic.Brush.Danger}" />
+                </DataTrigger>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CellText" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.TableBody}">
+            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <Style x:Key="CenteredCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Appointment Status Pill -->
+        <Style x:Key="StatusPillBorder" TargetType="Border">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="#DBEAFE" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCheckedIn}" Value="True">
+                    <Setter Property="Background" Value="#D1FAE5" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsExamined}" Value="True">
+                    <Setter Property="Background" Value="#E5EEFF" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCancelled}" Value="True">
+                    <Setter Property="Background" Value="#FEE2E2" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsNoShow}" Value="True">
+                    <Setter Property="Background" Value="#E2E8F0" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StatusPillText" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#004882" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCheckedIn}" Value="True">
+                    <Setter Property="Foreground" Value="#006C4C" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsExamined}" Value="True">
+                    <Setter Property="Foreground" Value="#334155" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCancelled}" Value="True">
+                    <Setter Property="Foreground" Value="#BA1A1A" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsNoShow}" Value="True">
+                    <Setter Property="Foreground" Value="#475569" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Green Check-in Action Button (matching Figma #006C4C) -->
+        <Style x:Key="CheckInButton" TargetType="Button" BasedOn="{StaticResource Clinic.Button.Primary}">
+            <Setter Property="Background" Value="#006C4C" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#006C4C" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Weekly Grid Appointment Block Button -->
+        <Style x:Key="GridEventButton" TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Background="{DynamicResource Shell.Canvas}">
+        <!-- 1. TOP SUB-HEADER TABS & DATE CONTEXT (Figma 12:8071 / 12:7352 refined) -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Panel}"
+                BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1" Padding="12,6,12,0">
+            <DockPanel>
+                <!-- Right: Uniform Compact Date Navigator (locked Height=30 across both tabs) -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                    <Button Content="{Binding PreviousButtonLabel}" Style="{StaticResource Clinic.Button.Secondary}"
+                            Height="30" MinHeight="30" MinWidth="104" Padding="10,0" Margin="0,0,4,0"
+                            VerticalAlignment="Center" Command="{Binding PreviousPeriodCommand}" />
+                    <Button Content="Hôm nay" Style="{StaticResource Clinic.Button.Primary}"
+                            Height="30" MinHeight="30" MinWidth="78" Padding="10,0" Margin="0,0,4,0"
+                            VerticalAlignment="Center" Command="{Binding GoToTodayCommand}" />
+                    <Button Content="{Binding NextButtonLabel}" Style="{StaticResource Clinic.Button.Secondary}"
+                            Height="30" MinHeight="30" MinWidth="104" Padding="10,0" Margin="0,0,8,0"
+                            VerticalAlignment="Center" Command="{Binding NextPeriodCommand}" />
+                    <DatePicker Style="{StaticResource Clinic.DatePicker}" Width="132" Height="30" MinHeight="30"
+                                Padding="6,2" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,10,0"
+                                SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
+                                AutomationProperties.Name="Chọn ngày lịch hẹn" />
+                    <TextBlock Text="{Binding PeriodHeading}" VerticalAlignment="Center"
+                               Style="{StaticResource Clinic.Text.TableHeader}" Foreground="{DynamicResource Shell.Ink}" />
+                    <Border Margin="8,0,0,0" Padding="6,2" CornerRadius="4" VerticalAlignment="Center"
+                            Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="1"
+                            Visibility="{Binding IsMockDataSource, Converter={StaticResource WhenTrue}}">
+                        <TextBlock Text="Dữ liệu mẫu UI" Style="{StaticResource Clinic.Text.Footer}"
+                                   Foreground="{DynamicResource Shell.Text}" />
+                    </Border>
+                </StackPanel>
+
+                <!-- Left: Clean Tab Switcher (flush bottom edge on active tab) -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button Command="{Binding SwitchToWeekViewCommand}" BorderThickness="1,1,1,0"
+                            Height="34" MinHeight="34" Padding="14,4" Margin="0,0,4,-1" Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderBrush" Value="Transparent" />
+                                <Setter Property="Foreground" Value="{DynamicResource Shell.Text}" />
+                                <Setter Property="Panel.ZIndex" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsWeekView}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Shell.Surface}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Shell.Divider}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Shell.Brand}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Panel.ZIndex" Value="1" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <TextBlock Text="Lịch tuần (Grid)" VerticalAlignment="Center"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+
+                    <Button Command="{Binding SwitchToDayViewCommand}" BorderThickness="1,1,1,0"
+                            Height="34" MinHeight="34" Padding="14,4" Margin="0,0,0,-1" Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderBrush" Value="Transparent" />
+                                <Setter Property="Foreground" Value="{DynamicResource Shell.Text}" />
+                                <Setter Property="Panel.ZIndex" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDayView}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Shell.Surface}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Shell.Divider}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Shell.Brand}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Panel.ZIndex" Value="1" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Danh sách hôm nay" VerticalAlignment="Center"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <Border Margin="8,0,0,0" Padding="7,1" CornerRadius="10" Background="{DynamicResource Shell.Active}"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding TodayBadgeCount}" Style="{StaticResource Clinic.Text.Footer}"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource Shell.OnActive}" />
+                            </Border>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 2. MAIN WORKSPACE CONTENT -->
+        <Grid>
+            <!-- ======================================================================= -->
+            <!-- VIEW A: DANH SÁCH HÔM NAY / THEO NGÀY (Figma 12:8068 refined)           -->
+            <!-- ======================================================================= -->
+            <DockPanel Visibility="{Binding IsDayView, Converter={StaticResource WhenTrue}}">
+                <!-- A1. KPI / Metric Badges Bar + Reception Progress -->
+                <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Surface}"
+                        BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1" Padding="12,8">
+                    <DockPanel>
+                        <!-- Right: Reception Progress Bar -->
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Margin="0,0,10,0" HorizontalAlignment="Right">
+                                <TextBlock Text="Tiến độ tiếp nhận" HorizontalAlignment="Right"
+                                           Style="{StaticResource Clinic.Text.Footer}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Shell.Text}" />
+                                <TextBlock Text="{Binding ReceptionProgressText}" HorizontalAlignment="Right"
+                                           Style="{StaticResource Clinic.Text.Caption}" FontWeight="SemiBold"
+                                           Foreground="#006C4C" />
+                            </StackPanel>
+                            <Border Width="120" Height="10" CornerRadius="5" Background="#DCE9FF" ClipToBounds="True"
+                                    VerticalAlignment="Center">
+                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding ReceptionProgressPercent, Mode=OneWay}"
+                                             Background="Transparent" BorderThickness="0" Foreground="#006C4C" />
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Left: 6 KPI Chips -->
+                        <WrapPanel VerticalAlignment="Center">
+                            <Border Background="#EFF4FF" CornerRadius="4" Padding="10,4" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Tổng hẹn: " Style="{StaticResource Clinic.Text.Caption}" Foreground="#414751" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding TotalCount}" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#00589E" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#D1FAE5" CornerRadius="4" Padding="10,4" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="#006C4C" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Đã đến: " Style="{StaticResource Clinic.Text.Caption}" Foreground="#006C4C" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding CheckedInCount}" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#006C4C" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#DBEAFE" CornerRadius="4" Padding="10,4" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="#00589E" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Chờ đến (Đã đặt): " Style="{StaticResource Clinic.Text.Caption}" Foreground="#004882" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ScheduledCount}" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#004882" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#E5EEFF" CornerRadius="4" Padding="10,4" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="#0060AA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Đã khám: " Style="{StaticResource Clinic.Text.Caption}" Foreground="#414751" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ExaminedCount}" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#0B1C30" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#F1F5F9" CornerRadius="4" Padding="10,4" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="#64748B" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Vắng mặt: " Style="{StaticResource Clinic.Text.Caption}" Foreground="#475569" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding NoShowCount}" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#475569" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#FEE2E2" CornerRadius="4" Padding="10,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="#BA1A1A" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Đã hủy: " Style="{StaticResource Clinic.Text.Caption}" Foreground="#93000A" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding CancelledCount}" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#93000A" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- A2. Ribbon Action Bar (Figma #E5EEFF with working shortcuts) -->
+                <Border DockPanel.Dock="Top" Background="#E5EEFF" BorderBrush="{DynamicResource Shell.Divider}"
+                        BorderThickness="0,0,0,1" Padding="12,6">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding StatusMessage}" VerticalAlignment="Center"
+                                   Margin="12,0,0,0" Style="{StaticResource StatusFeedback}" />
+                        <WrapPanel VerticalAlignment="Center">
+                            <Button Content="Tiếp nhận [F3]" Style="{StaticResource CheckInButton}"
+                                    MinHeight="30" Padding="12,2" Margin="0,0,8,0"
+                                    Command="{Binding CheckInCommand}" />
+                            <Border Width="1" Height="18" Background="#C1C7D3" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <Button Content="Đổi lịch [F4]" Style="{StaticResource Clinic.Button.Secondary}"
+                                    Background="White" MinHeight="30" Padding="12,2" Margin="0,0,6,0"
+                                    Command="{Binding RescheduleCommand}" />
+                            <Button Content="Hủy lịch [F8]" Style="{StaticResource Clinic.Button.Secondary}"
+                                    Background="White" Foreground="#BA1A1A" MinHeight="30" Padding="12,2" Margin="0,0,6,0"
+                                    Command="{Binding CancelAppointmentCommand}" />
+                            <Button Content="Đánh dấu vắng mặt" Style="{StaticResource Clinic.Button.Secondary}"
+                                    Background="White" Foreground="#414751" MinHeight="30" Padding="12,2" Margin="0,0,6,0"
+                                    Command="{Binding MarkNoShowCommand}" />
+                            <Button Content="Làm mới [F5]" Style="{StaticResource Clinic.Button.Secondary}"
+                                    Background="White" MinHeight="30" Padding="12,2"
+                                    Command="{Binding LoadCommand}" />
+                        </WrapPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- A3. Search & Filters Strip -->
+                <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Surface}"
+                        BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1" Padding="12,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.6*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="175" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="155" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0" Style="{StaticResource Clinic.TextBox}" MinHeight="32"
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Tìm theo Mã BN, Họ tên, SĐT hoặc lý do khám"
+                                 AutomationProperties.Name="Tìm kiếm lịch hẹn">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <ComboBox Grid.Column="2" Style="{StaticResource Clinic.ComboBox}" MinHeight="32"
+                                  VerticalContentAlignment="Center"
+                                  ItemsSource="{Binding SpecialtyFilterOptions}"
+                                  SelectedItem="{Binding SelectedSpecialtyFilter}"
+                                  DisplayMemberPath="DisplayName"
+                                  AutomationProperties.Name="Lọc theo chuyên khoa" />
+
+                        <ComboBox Grid.Column="4" Style="{StaticResource Clinic.ComboBox}" MinHeight="32"
+                                  VerticalContentAlignment="Center"
+                                  ItemsSource="{Binding DoctorFilterOptions}"
+                                  SelectedItem="{Binding SelectedDoctorFilter}"
+                                  DisplayMemberPath="DisplayName"
+                                  AutomationProperties.Name="Lọc theo bác sĩ" />
+
+                        <ComboBox Grid.Column="6" Style="{StaticResource Clinic.ComboBox}" MinHeight="32"
+                                  VerticalContentAlignment="Center"
+                                  ItemsSource="{Binding StatusFilterOptions}"
+                                  SelectedItem="{Binding SelectedStatusFilter}"
+                                  DisplayMemberPath="DisplayName"
+                                  AutomationProperties.Name="Lọc theo trạng thái" />
+
+                        <Button Grid.Column="8" Content="Tìm kiếm" Style="{StaticResource Clinic.Button.Primary}"
+                                MinHeight="32" MinWidth="88" Command="{Binding SearchCommand}" />
+
+                        <Button Grid.Column="10" Content="Xóa lọc" Style="{StaticResource Clinic.Button.Secondary}"
+                                MinHeight="32" MinWidth="78" Command="{Binding ClearFiltersCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- A4. Bottom Context Bar + Color Legend (Figma 12:8068 bottom bar) -->
+                <Border DockPanel.Dock="Bottom" Background="{DynamicResource Shell.Panel}"
+                        BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,1,0,0" Padding="12,6">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="CHÚ GIẢI:" Style="{StaticResource Clinic.Text.Footer}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Shell.Text}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <Ellipse Width="7" Height="7" Fill="#00589E" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Đã đặt" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,10,0" />
+                            <Ellipse Width="7" Height="7" Fill="#006C4C" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Đã đến" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,10,0" />
+                            <Ellipse Width="7" Height="7" Fill="#0060AA" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Đã khám" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,10,0" />
+                            <Ellipse Width="7" Height="7" Fill="#64748B" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Vắng mặt" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,10,0" />
+                            <Ellipse Width="7" Height="7" Fill="#BA1A1A" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Đã hủy" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Text}" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Ink}" FontWeight="SemiBold">
+                                <Run Text="Hiển thị " />
+                                <Run Text="{Binding TotalCount, Mode=OneWay}" />
+                                <Run Text=" cuộc hẹn" />
+                            </TextBlock>
+                            <TextBlock Text="  |  Đang chọn: " Style="{StaticResource Clinic.Text.Caption}"
+                                       Foreground="{DynamicResource Shell.Text}"
+                                       Visibility="{Binding HasSelectedAppointment, Converter={StaticResource WhenTrue}}" />
+                            <TextBlock Text="{Binding SelectedAppointment.SelectedFooterSummary}"
+                                       Style="{StaticResource Clinic.Text.Caption}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Shell.Brand}"
+                                       Visibility="{Binding HasSelectedAppointment, Converter={StaticResource WhenTrue}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- A5. Appointments Table -->
+                <Grid Background="{DynamicResource Shell.Surface}">
+                    <DataGrid ItemsSource="{Binding DayAppointments}"
+                              SelectedItem="{Binding SelectedAppointment, Mode=TwoWay}"
+                              Style="{StaticResource Clinic.DataGrid}"
+                              CellStyle="{StaticResource CenteredCell}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal"
+                              HeadersVisibility="Column"
+                              BorderThickness="0"
+                              RowHeight="56">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="GIỜ" Width="96">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center" Margin="8,0">
+                                            <TextBlock Text="{Binding StartTimeShort}" Style="{StaticResource Clinic.Text.BodyStrong}"
+                                                       Foreground="{DynamicResource Shell.Brand}" />
+                                            <TextBlock Text="{Binding DurationDisplay}" Style="{StaticResource Clinic.Text.Footer}"
+                                                       Foreground="{DynamicResource Shell.Text}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="MÃ BN" Width="88">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding PatientCode}" Margin="8,0" VerticalAlignment="Center"
+                                                   Style="{StaticResource Clinic.Text.TableBody}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Shell.Active}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="HỌ VÀ TÊN BỆNH NHÂN" Width="1.6*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center" Margin="8,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding PatientName}" Style="{StaticResource Clinic.Text.BodyStrong}"
+                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <Border Margin="6,0,0,0" Padding="6,1" CornerRadius="3" Background="#DCE9FF"
+                                                        Visibility="{Binding IsVipPatient, Converter={StaticResource WhenTrue}}">
+                                                    <TextBlock Text="{Binding PatientTierBadge}" Style="{StaticResource Clinic.Text.Footer}"
+                                                               FontWeight="SemiBold" Foreground="#004882" />
+                                                </Border>
+                                            </StackPanel>
+                                            <Border HorizontalAlignment="Left" Margin="0,3,0,0" Padding="6,1" CornerRadius="3"
+                                                    Background="#FEF3C7"
+                                                    Visibility="{Binding IsFollowUp, Converter={StaticResource WhenTrue}}">
+                                                <TextBlock Text="{Binding FollowUpBadge}" Style="{StaticResource Clinic.Text.Footer}"
+                                                           FontWeight="SemiBold" Foreground="#92400E" />
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="SĐT" Binding="{Binding PatientPhone}" ElementStyle="{StaticResource CellText}" Width="112" />
+                            <DataGridTextColumn Header="CHUYÊN KHOA" Binding="{Binding SpecialtyName}" ElementStyle="{StaticResource CellText}" Width="120" />
+                            <DataGridTextColumn Header="BÁC SĨ PHỤ TRÁCH" Binding="{Binding DoctorName}" ElementStyle="{StaticResource CellText}" Width="1.15*" />
+                            <DataGridTextColumn Header="LÝ DO KHÁM" Binding="{Binding Reason}" ElementStyle="{StaticResource CellText}" Width="1.35*" />
+
+                            <DataGridTemplateColumn Header="TRẠNG THÁI" Width="104">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource StatusPillBorder}" Margin="8,0" ToolTip="{Binding StatusTooltip}">
+                                            <TextBlock Text="{Binding Status}" Style="{StaticResource StatusPillText}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="THAO TÁC" Width="212">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
+                                            <Button Content="Tiếp nhận" Style="{StaticResource CheckInButton}"
+                                                    MinHeight="28" Padding="8,2" FontSize="12" Margin="0,0,5,0"
+                                                    Visibility="{Binding CanCheckIn, Converter={StaticResource WhenTrue}}"
+                                                    Command="{Binding DataContext.CheckInCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Content="Đổi lịch" Style="{StaticResource Clinic.Button.Secondary}"
+                                                    MinHeight="28" Padding="8,2" FontSize="12" Margin="0,0,5,0"
+                                                    IsEnabled="{Binding CanReschedule}"
+                                                    Command="{Binding DataContext.RescheduleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Content="Hủy" Style="{StaticResource Clinic.Button.Danger}"
+                                                    MinHeight="28" Padding="8,2" FontSize="12"
+                                                    IsEnabled="{Binding CanCancel}"
+                                                    Command="{Binding DataContext.CancelAppointmentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Empty Day State -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding IsDayEmpty, Converter={StaticResource WhenTrue}}">
+                        <TextBlock Text="Không có lịch hẹn nào trong ngày đã chọn."
+                                   HorizontalAlignment="Center" Style="{StaticResource Clinic.Text.CardTitle}"
+                                   Foreground="{DynamicResource Shell.Ink}" />
+                        <TextBlock Text="Hãy chọn ngày khác, chuyển sang tab Lịch tuần (Grid) hoặc bấm Xóa lọc."
+                                   Margin="0,4,0,0" HorizontalAlignment="Center" Style="{StaticResource Clinic.Text.Caption}"
+                                   Foreground="{DynamicResource Shell.Text}" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+
+            <!-- ======================================================================= -->
+            <!-- VIEW B: LỊCH TUẦN (GRID) + SIDE INSPECTOR PANEL (Figma 12:7349 refined) -->
+            <!-- ======================================================================= -->
+            <Grid Visibility="{Binding IsWeekView, Converter={StaticResource WhenTrue}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="336" />
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT: Weekly Time-Slot Grid -->
+                <DockPanel Grid.Column="0" Margin="8,8,6,8">
+                    <!-- B1. Grid Filter & Legend Bar -->
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Surface}"
+                            BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="1,1,1,0"
+                            CornerRadius="4,4,0,0" Padding="10,8">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <!-- Status Legend -->
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="9" Height="9" CornerRadius="2" Background="#1971C2" Margin="0,0,4,0" />
+                                    <TextBlock Text="Đã đặt" Style="{StaticResource Clinic.Text.Footer}" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" CornerRadius="2" Background="#006C4C" Margin="0,0,4,0" />
+                                    <TextBlock Text="Đã đến" Style="{StaticResource Clinic.Text.Footer}" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" CornerRadius="2" Background="#B45309" Margin="0,0,4,0" />
+                                    <TextBlock Text="Đã khám" Style="{StaticResource Clinic.Text.Footer}" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" CornerRadius="2" Background="#BA1A1A" Margin="0,0,4,0" />
+                                    <TextBlock Text="Đã hủy" Style="{StaticResource Clinic.Text.Footer}" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" CornerRadius="2" Background="#64748B" Margin="0,0,4,0" />
+                                    <TextBlock Text="Vắng mặt" Style="{StaticResource Clinic.Text.Footer}" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding WeekTitleHeading}" Style="{StaticResource Clinic.Text.BodyStrong}"
+                                               Foreground="{DynamicResource Shell.Ink}" />
+                                    <TextBlock Text="{Binding WeekDateRangeText}" Margin="6,0,0,0"
+                                               Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- Specialty / Doctor Filters -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="Chuyên khoa:" VerticalAlignment="Center" Margin="0,0,6,0"
+                                           Style="{StaticResource Clinic.Text.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Shell.Text}" />
+                                <ComboBox Grid.Column="1" Style="{StaticResource Clinic.ComboBox}" MinHeight="30"
+                                          VerticalContentAlignment="Center"
+                                          ItemsSource="{Binding SpecialtyFilterOptions}"
+                                          SelectedItem="{Binding SelectedSpecialtyFilter}"
+                                          DisplayMemberPath="DisplayName" />
+
+                                <TextBlock Grid.Column="3" Text="Bác sĩ:" VerticalAlignment="Center" Margin="0,0,6,0"
+                                           Style="{StaticResource Clinic.Text.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Shell.Text}" />
+                                <ComboBox Grid.Column="4" Style="{StaticResource Clinic.ComboBox}" MinHeight="30"
+                                          VerticalContentAlignment="Center"
+                                          ItemsSource="{Binding DoctorFilterOptions}"
+                                          SelectedItem="{Binding SelectedDoctorFilter}"
+                                          DisplayMemberPath="DisplayName" />
+
+                                <Button Grid.Column="6" Content="Xóa lọc" Style="{StaticResource Clinic.Button.Secondary}"
+                                        MinHeight="30" Padding="10,2" Command="{Binding ClearFiltersCommand}" />
+                                <Button Grid.Column="8" Content="Làm mới [F5]" Style="{StaticResource Clinic.Button.Secondary}"
+                                        MinHeight="30" Padding="10,2" Command="{Binding LoadCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- B2. Free Slots Strip (KHUNG TRỐNG HÔM NAY — Figma 12:7454) -->
+                    <Border DockPanel.Dock="Top" Background="#F0FDF4" BorderBrush="{DynamicResource Shell.Divider}"
+                            BorderThickness="1,1,1,0" Padding="10,6">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding AvailableSlotsHeading}" VerticalAlignment="Center"
+                                       Margin="0,0,8,0" Style="{StaticResource Clinic.Text.Footer}" FontWeight="Bold"
+                                       Foreground="#047857" />
+                            <TextBlock DockPanel.Dock="Left" Text="Không có khung giờ trống (Chủ Nhật hoặc đã kín lịch)"
+                                       VerticalAlignment="Center" Style="{StaticResource Clinic.Text.Footer}" FontStyle="Italic"
+                                       Foreground="#64748B"
+                                       Visibility="{Binding HasNoFreeSlots, Converter={StaticResource WhenTrue}}" />
+                            <ItemsControl ItemsSource="{Binding AvailableSlotsForSelectedDay}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding ChipLabel}" Height="24" MinHeight="24" Padding="8,0" Margin="0,0,6,0"
+                                                FontSize="11" FontWeight="SemiBold" Cursor="Hand"
+                                                Background="#DCFCE7" Foreground="#047857" BorderBrush="#86EFAC" BorderThickness="1"
+                                                Command="{Binding DataContext.RescheduleToFreeSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="Nhấp để đổi lịch hẹn đang chọn sang khung giờ trống này" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- B3. Bottom Info Strip under Grid -->
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Shell.Panel}"
+                            BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="1,0,1,1"
+                            CornerRadius="0,0,4,4" Padding="10,6">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="Nhấp vào thẻ hẹn để xem/xử lý • Nhấp Ô TRỐNG để đổi nhanh giờ hẹn"
+                                       Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Brand}" />
+                            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusFeedback}" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- B4. Weekly Time-Slot Grid Body (Pixel-aligned header + scrollbar compensation) -->
+                    <Border Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}"
+                            BorderThickness="1" UseLayoutRounding="True" SnapsToDevicePixels="True">
+                        <DockPanel>
+                            <!-- Sticky Column Headers (GIỜ + Thứ 2..Chủ Nhật + ScrollBar Spacer) -->
+                            <Grid DockPanel.Dock="Top" Background="{DynamicResource Shell.Panel}" SnapsToDevicePixels="True">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="78" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,1,1"
+                                        Padding="4,8" SnapsToDevicePixels="True">
+                                    <TextBlock Text="GIỜ" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Style="{StaticResource Clinic.Text.Footer}" FontWeight="Bold"
+                                               Foreground="{DynamicResource Shell.Text}" />
+                                </Border>
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekDayHeaders}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1" Columns="7" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border SnapsToDevicePixels="True" BorderBrush="{DynamicResource Shell.Divider}">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                                        <Setter Property="Background" Value="{DynamicResource Shell.Panel}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSunday}" Value="True">
+                                                                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource Shell.Active}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Button Style="{StaticResource GridEventButton}" MinHeight="44" Padding="4,6"
+                                                        Command="{Binding DataContext.OpenDayFromHeaderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Nhấp để mở chi tiết lịch hẹn của ngày này">
+                                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding DayOfWeekLabel}" HorizontalAlignment="Center"
+                                                                   FontWeight="Bold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Shell.Ink}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSunday}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#BA1A1A" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Shell.OnActive}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding DateShortLabel}" HorizontalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Footer}">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Shell.Text}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSunday}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#BA1A1A" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Shell.OnActive}" />
+                                                                            <Setter Property="Opacity" Value="0.92" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Button>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <!-- Scrollbar width compensator so header & body vertical gridlines align to 0px -->
+                                <Border Grid.Column="2" Background="{DynamicResource Shell.Panel}"
+                                        BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="1,0,0,1"
+                                        SnapsToDevicePixels="True">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Width" Value="0" />
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, ElementName=WeekGridScroller}" Value="Visible">
+                                                    <Setter Property="Width" Value="{x:Static SystemParameters.VerticalScrollBarWidth}" />
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                            </Grid>
+
+                            <!-- Scrollable Time Band Rows -->
+                            <ScrollViewer x:Name="WeekGridScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding WeekTimeRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid SnapsToDevicePixels="True">
+                                                <!-- Lunch Break Row -->
+                                                <Border Background="#E5EEFF" BorderBrush="{DynamicResource Shell.Divider}"
+                                                        BorderThickness="0,0,0,1" SnapsToDevicePixels="True"
+                                                        Visibility="{Binding IsLunchBreak, Converter={StaticResource WhenTrue}}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="78" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Grid.Column="0" BorderBrush="{DynamicResource Shell.Divider}"
+                                                                BorderThickness="0,0,1,0" Padding="4,7" SnapsToDevicePixels="True">
+                                                            <TextBlock Text="{Binding TimeLabel}"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                       Style="{StaticResource Clinic.Text.Footer}" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource Shell.Text}" />
+                                                        </Border>
+                                                        <TextBlock Grid.Column="1" Text="{Binding BreakCaption}" Padding="10,7"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Style="{StaticResource Clinic.Text.Caption}" FontStyle="Italic"
+                                                                   FontWeight="Medium" Foreground="{DynamicResource Shell.Brand}" />
+                                                    </Grid>
+                                                </Border>
+
+                                                <!-- Normal Time Band Row -->
+                                                <Grid Visibility="{Binding IsSlotRow, Converter={StaticResource WhenTrue}}" MinHeight="78"
+                                                      SnapsToDevicePixels="True">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="78" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Left Time Label -->
+                                                    <Border Grid.Column="0" Background="#F8FAFC" BorderBrush="{DynamicResource Shell.Divider}"
+                                                            BorderThickness="0,0,1,1" Padding="4,8" SnapsToDevicePixels="True">
+                                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                            <TextBlock Text="{Binding TimeLabel}" HorizontalAlignment="Center"
+                                                                       Style="{StaticResource Clinic.Text.Caption}" FontWeight="Bold"
+                                                                       Foreground="{DynamicResource Shell.Ink}" />
+                                                            <TextBlock Text="{Binding DurationLabel}" HorizontalAlignment="Center"
+                                                                       Style="{StaticResource Clinic.Text.Footer}"
+                                                                       Foreground="{DynamicResource Clinic.Brush.Muted}" />
+                                                        </StackPanel>
+                                                    </Border>
+
+                                                    <!-- 7 Day Cells -->
+                                                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <UniformGrid Rows="1" Columns="7" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border BorderBrush="{DynamicResource Shell.Divider}" Padding="4" SnapsToDevicePixels="True">
+                                                                    <Border.Style>
+                                                                        <Style TargetType="Border">
+                                                                            <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                                                            <Setter Property="Background" Value="{DynamicResource Shell.Surface}" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsSundayColumn}" Value="True">
+                                                                                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                                                                </DataTrigger>
+                                                                                <DataTrigger Binding="{Binding IsTodayColumn}" Value="True">
+                                                                                    <Setter Property="Background" Value="#F5F9FF" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Border.Style>
+                                                                    <Grid>
+                                                                        <!-- Free Slot Dashed Card (Ô TRỐNG) -->
+                                                                        <Button Style="{StaticResource GridEventButton}"
+                                                                                Visibility="{Binding ShowFreeSlot, Converter={StaticResource WhenTrue}}"
+                                                                                Command="{Binding DataContext.RescheduleToFreeSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                CommandParameter="{Binding FreeSlot}"
+                                                                                ToolTip="Nhấp để đổi lịch hẹn đang chọn vào ô trống này">
+                                                                            <Border Background="#F0FDF4" BorderBrush="#34D399" BorderThickness="1"
+                                                                                    CornerRadius="4" Padding="6,6">
+                                                                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                                    <TextBlock Text="{Binding FreeSlot.CardTitle}" HorizontalAlignment="Center"
+                                                                                               Style="{StaticResource Clinic.Text.Footer}" FontWeight="Bold"
+                                                                                               Foreground="#047857" TextTrimming="CharacterEllipsis" />
+                                                                                    <TextBlock Text="{Binding FreeSlot.CardSubtitle}" HorizontalAlignment="Center"
+                                                                                               Margin="0,2,0,0" Style="{StaticResource Clinic.Text.Footer}"
+                                                                                               Foreground="#059669" TextTrimming="CharacterEllipsis" />
+                                                                                </StackPanel>
+                                                                            </Border>
+                                                                        </Button>
+
+                                                                        <!-- Scheduled Appointment Cards -->
+                                                                        <ItemsControl ItemsSource="{Binding Appointments}"
+                                                                                      Visibility="{Binding HasAppointments, Converter={StaticResource WhenTrue}}">
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate>
+                                                                                    <Button Style="{StaticResource GridEventButton}" Margin="0,0,0,4"
+                                                                                            Command="{Binding DataContext.SelectAppointmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                            CommandParameter="{Binding}"
+                                                                                            ToolTip="{Binding StatusTooltip}">
+                                                                                        <Border CornerRadius="4" Padding="6,5" BorderThickness="1">
+                                                                                            <Border.Style>
+                                                                                                <Style TargetType="Border">
+                                                                                                    <Setter Property="Background" Value="#1971C2" />
+                                                                                                    <Setter Property="BorderBrush" Value="#145CA0" />
+                                                                                                    <Style.Triggers>
+                                                                                                        <DataTrigger Binding="{Binding IsCheckedIn}" Value="True">
+                                                                                                            <Setter Property="Background" Value="#006C4C" />
+                                                                                                            <Setter Property="BorderBrush" Value="#00563C" />
+                                                                                                        </DataTrigger>
+                                                                                                        <DataTrigger Binding="{Binding IsExamined}" Value="True">
+                                                                                                            <Setter Property="Background" Value="#B45309" />
+                                                                                                            <Setter Property="BorderBrush" Value="#92400E" />
+                                                                                                        </DataTrigger>
+                                                                                                        <DataTrigger Binding="{Binding IsCancelled}" Value="True">
+                                                                                                            <Setter Property="Background" Value="#FEE2E2" />
+                                                                                                            <Setter Property="BorderBrush" Value="#FCA5A5" />
+                                                                                                        </DataTrigger>
+                                                                                                        <DataTrigger Binding="{Binding IsNoShow}" Value="True">
+                                                                                                            <Setter Property="Background" Value="#E2E8F0" />
+                                                                                                            <Setter Property="BorderBrush" Value="#CBD5E1" />
+                                                                                                        </DataTrigger>
+                                                                                                    </Style.Triggers>
+                                                                                                </Style>
+                                                                                            </Border.Style>
+                                                                                            <StackPanel>
+                                                                                                <DockPanel Margin="0,0,0,2">
+                                                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Status}"
+                                                                                                               FontSize="10" FontWeight="SemiBold">
+                                                                                                        <TextBlock.Style>
+                                                                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Footer}">
+                                                                                                                <Setter Property="Foreground" Value="#E0F2FE" />
+                                                                                                                <Style.Triggers>
+                                                                                                                    <DataTrigger Binding="{Binding IsCancelled}" Value="True">
+                                                                                                                        <Setter Property="Foreground" Value="#BA1A1A" />
+                                                                                                                    </DataTrigger>
+                                                                                                                    <DataTrigger Binding="{Binding IsNoShow}" Value="True">
+                                                                                                                        <Setter Property="Foreground" Value="#475569" />
+                                                                                                                    </DataTrigger>
+                                                                                                                </Style.Triggers>
+                                                                                                            </Style>
+                                                                                                        </TextBlock.Style>
+                                                                                                    </TextBlock>
+                                                                                                    <TextBlock Text="{Binding StartTimeShort}" FontSize="10" FontWeight="Bold">
+                                                                                                        <TextBlock.Style>
+                                                                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Footer}">
+                                                                                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                                                                                                <Style.Triggers>
+                                                                                                                    <DataTrigger Binding="{Binding IsCancelled}" Value="True">
+                                                                                                                        <Setter Property="Foreground" Value="#991B1B" />
+                                                                                                                    </DataTrigger>
+                                                                                                                    <DataTrigger Binding="{Binding IsNoShow}" Value="True">
+                                                                                                                        <Setter Property="Foreground" Value="#1E293B" />
+                                                                                                                    </DataTrigger>
+                                                                                                                </Style.Triggers>
+                                                                                                            </Style>
+                                                                                                        </TextBlock.Style>
+                                                                                                    </TextBlock>
+                                                                                                </DockPanel>
+                                                                                                <TextBlock Text="{Binding PatientName}" FontSize="11.5" FontWeight="SemiBold"
+                                                                                                           TextTrimming="CharacterEllipsis">
+                                                                                                    <TextBlock.Style>
+                                                                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Footer}">
+                                                                                                            <Setter Property="Foreground" Value="#FFFFFF" />
+                                                                                                            <Style.Triggers>
+                                                                                                                <DataTrigger Binding="{Binding IsCancelled}" Value="True">
+                                                                                                                    <Setter Property="Foreground" Value="#991B1B" />
+                                                                                                                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                                                                                </DataTrigger>
+                                                                                                                <DataTrigger Binding="{Binding IsNoShow}" Value="True">
+                                                                                                                    <Setter Property="Foreground" Value="#0F172A" />
+                                                                                                                </DataTrigger>
+                                                                                                            </Style.Triggers>
+                                                                                                        </Style>
+                                                                                                    </TextBlock.Style>
+                                                                                                </TextBlock>
+                                                                                                <TextBlock Text="{Binding Reason}" FontSize="10" TextTrimming="CharacterEllipsis" Margin="0,1,0,0">
+                                                                                                    <TextBlock.Style>
+                                                                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Footer}">
+                                                                                                            <Setter Property="Foreground" Value="#E0F2FE" />
+                                                                                                            <Style.Triggers>
+                                                                                                                <DataTrigger Binding="{Binding IsCancelled}" Value="True">
+                                                                                                                    <Setter Property="Foreground" Value="#B91C1C" />
+                                                                                                                </DataTrigger>
+                                                                                                                <DataTrigger Binding="{Binding IsNoShow}" Value="True">
+                                                                                                                    <Setter Property="Foreground" Value="#475569" />
+                                                                                                                </DataTrigger>
+                                                                                                            </Style.Triggers>
+                                                                                                        </Style>
+                                                                                                    </TextBlock.Style>
+                                                                                                </TextBlock>
+                                                                                            </StackPanel>
+                                                                                        </Border>
+                                                                                    </Button>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </Grid>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </DockPanel>
+
+                <!-- RIGHT: Inspector & Quick Action Panel (Figma 12:7349 right panel refined) -->
+                <Border Grid.Column="1" Margin="0,8,8,8" Padding="0" Style="{StaticResource Clinic.Card}"
+                        Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}"
+                        CornerRadius="4">
+                    <DockPanel>
+                        <!-- Panel Header (#00589E matching Figma) -->
+                        <Border DockPanel.Dock="Top" Background="#00589E" Padding="12,10" CornerRadius="3,3,0,0">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Background="#1971C2" CornerRadius="3" Padding="6,2"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding HasSelectedAppointment, Converter={StaticResource WhenTrue}}">
+                                    <TextBlock Text="{Binding SelectedAppointment.AppointmentCode}"
+                                               Style="{StaticResource Clinic.Text.Footer}" FontWeight="SemiBold"
+                                               Foreground="White" />
+                                </Border>
+                                <TextBlock Text="Chi tiết &amp; Xử lý lịch hẹn" VerticalAlignment="Center"
+                                           Style="{StaticResource Clinic.Text.CardTitle}" FontWeight="SemiBold"
+                                           Foreground="White" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Fixed Bottom Action Footer (matching Figma bottom bar) -->
+                        <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="{DynamicResource Shell.Divider}"
+                                BorderThickness="0,1,0,0" Padding="10"
+                                Visibility="{Binding HasSelectedAppointment, Converter={StaticResource WhenTrue}}">
+                            <StackPanel>
+                                <Button Content="Tiếp nhận bệnh nhân [F3]" Style="{StaticResource CheckInButton}"
+                                        MinHeight="34" Margin="0,0,0,8"
+                                        Command="{Binding CheckInCommand}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="6" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="6" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Content="Đổi lịch [F4]" Style="{StaticResource Clinic.Button.Primary}"
+                                            MinHeight="32" Command="{Binding RescheduleCommand}" />
+                                    <Button Grid.Column="2" Content="Hủy lịch [F8]" Style="{StaticResource Clinic.Button.Danger}"
+                                            MinHeight="32" Command="{Binding CancelAppointmentCommand}" />
+                                    <Button Grid.Column="4" Content="Vắng mặt" Style="{StaticResource Clinic.Button.Secondary}"
+                                            MinHeight="32" Padding="8,2" Command="{Binding MarkNoShowCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Panel Scrollable Body -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <Grid Margin="12">
+                                <!-- No selection state -->
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,36"
+                                            Visibility="{Binding HasNoSelectedAppointment, Converter={StaticResource WhenTrue}}">
+                                    <TextBlock Text="Chưa chọn lịch hẹn" HorizontalAlignment="Center"
+                                               Style="{StaticResource Clinic.Text.CardTitle}" Foreground="{DynamicResource Shell.Ink}" />
+                                    <TextBlock Text="Nhấp vào một thẻ lịch hẹn bất kỳ trên lưới tuần để xem thông tin bệnh nhân và thực hiện Tiếp nhận, Đổi lịch hoặc Hủy lịch."
+                                               Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                                               Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <!-- Selected Appointment Inspector -->
+                                <StackPanel DataContext="{Binding SelectedAppointment}"
+                                            Visibility="{Binding DataContext.HasSelectedAppointment, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WhenTrue}}">
+                                    <!-- Section 1: Patient Info -->
+                                    <TextBlock Text="1. THÔNG TIN NGƯỜI BỆNH" Style="{StaticResource Clinic.Text.Footer}"
+                                               FontWeight="Bold" Foreground="{DynamicResource Shell.Brand}" Margin="0,0,0,8" />
+
+                                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4"
+                                            Padding="10" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,6">
+                                                <Border DockPanel.Dock="Right" Style="{StaticResource StatusPillBorder}">
+                                                    <TextBlock Text="{Binding Status}" Style="{StaticResource StatusPillText}" />
+                                                </Border>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding PatientName}" Style="{StaticResource Clinic.Text.BodyStrong}"
+                                                               Foreground="{DynamicResource Shell.Ink}" TextWrapping="Wrap" />
+                                                    <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Text}">
+                                                        <Run Text="{Binding PatientCode, Mode=OneWay}" FontWeight="SemiBold" />
+                                                        <Run Text=" • " />
+                                                        <Run Text="{Binding PatientAgeGenderDisplay, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DockPanel>
+
+                                            <WrapPanel Margin="0,0,0,8">
+                                                <Border Background="#D1FAE5" CornerRadius="3" Padding="6,2" Margin="0,0,6,4">
+                                                    <TextBlock Text="{Binding PatientTypeBadge}" Style="{StaticResource Clinic.Text.Footer}"
+                                                               FontWeight="SemiBold" Foreground="#006C4C" />
+                                                </Border>
+                                                <Border Background="#DCE9FF" CornerRadius="3" Padding="6,2" Margin="0,0,6,4"
+                                                        Visibility="{Binding IsVipPatient, Converter={StaticResource WhenTrue}}">
+                                                    <TextBlock Text="{Binding PatientTierBadge}" Style="{StaticResource Clinic.Text.Footer}"
+                                                               FontWeight="SemiBold" Foreground="#004882" />
+                                                </Border>
+                                                <Border Background="#FEF3C7" CornerRadius="3" Padding="6,2" Margin="0,0,0,4"
+                                                        Visibility="{Binding IsFollowUp, Converter={StaticResource WhenTrue}}">
+                                                    <TextBlock Text="{Binding FollowUpBadge}" Style="{StaticResource Clinic.Text.Footer}"
+                                                               FontWeight="SemiBold" Foreground="#92400E" />
+                                                </Border>
+                                            </WrapPanel>
+
+                                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,0,3">
+                                                <Run Text="Số điện thoại: " />
+                                                <Run Text="{Binding PatientPhone, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Shell.Ink}" />
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}"
+                                                       TextWrapping="Wrap" Margin="0,0,0,6">
+                                                <Run Text="Địa chỉ: " />
+                                                <Run Text="{Binding PatientAddress, Mode=OneWay}" Foreground="{DynamicResource Shell.Ink}" />
+                                            </TextBlock>
+                                            <Border Background="#EFF4FF" BorderBrush="#D3E3FF" BorderThickness="1" CornerRadius="3" Padding="8,5">
+                                                <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="#004882" TextWrapping="Wrap">
+                                                    <Run Text="BHYT: " FontWeight="SemiBold" />
+                                                    <Run Text="{Binding InsuranceDisplay, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Section 2: Appointment Details -->
+                                    <TextBlock Text="2. THÔNG TIN CUỘC HẸN KHÁM" Style="{StaticResource Clinic.Text.Footer}"
+                                               FontWeight="Bold" Foreground="{DynamicResource Shell.Brand}" Margin="0,0,0,8" />
+
+                                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,0,4">
+                                                <Run Text="Chuyên khoa: " />
+                                                <Run Text="{Binding SpecialtyName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Shell.Ink}" />
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,0,4">
+                                                <Run Text="Bác sĩ phụ trách: " />
+                                                <Run Text="{Binding DoctorName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Shell.Ink}" />
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,0,4">
+                                                <Run Text="Ngày hẹn: " />
+                                                <Run Text="{Binding DateDisplay, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Shell.Ink}" />
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}" Margin="0,0,0,8">
+                                                <Run Text="Khung giờ: " />
+                                                <Run Text="{Binding TimeRange, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Shell.Brand}" />
+                                                <Run Text=" (" />
+                                                <Run Text="{Binding DurationDisplay, Mode=OneWay}" />
+                                                <Run Text=")" />
+                                            </TextBlock>
+
+                                            <TextBlock Text="Lý do khám:" Style="{StaticResource Clinic.Text.Footer}"
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource Shell.Text}" />
+                                            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="3"
+                                                    Padding="8,6" Margin="0,4,0,0">
+                                                <TextBlock Text="{Binding Reason}" Style="{StaticResource Clinic.Text.Caption}"
+                                                           Foreground="{DynamicResource Shell.Ink}" TextWrapping="Wrap" />
+                                            </Border>
+
+                                            <!-- Cancel Reason Box if Cancelled -->
+                                            <Border Background="#FEE2E2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="3"
+                                                    Padding="8,6" Margin="0,8,0,0"
+                                                    Visibility="{Binding HasCancelReason, Converter={StaticResource WhenTrue}}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Lý do hủy lịch:" Style="{StaticResource Clinic.Text.Footer}"
+                                                               FontWeight="Bold" Foreground="#991B1B" />
+                                                    <TextBlock Text="{Binding CancelReason}" Margin="0,2,0,0"
+                                                               Style="{StaticResource Clinic.Text.Caption}" Foreground="#7F1D1D"
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>
