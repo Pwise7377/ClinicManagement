@@ -17,5 +17,5 @@
         <CommandBinding Command="{x:Static SystemCommands.MaximizeWindowCommand}" Executed="ToggleMaximize" />
         <CommandBinding Command="{x:Static SystemCommands.CloseWindowCommand}" Executed="CloseWindow" />
     </Window.CommandBindings>
-    <auth:LoginView />
+    <auth:LoginView x:Name="LoginContent" />
 </Window>

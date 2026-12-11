@@ -2,6 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:ClinicManagement.App.ViewModels"
+        xmlns:adminVm="clr-namespace:ClinicManagement.App.ViewModels.Admin"
+        xmlns:adminViews="clr-namespace:ClinicManagement.App.Views.Admin"
         xmlns:layout="clr-namespace:ClinicManagement.App.Views.Layout"
         Title="{Binding CurrentPageTitle, StringFormat='MedClinic — {0}'}" Language="vi-VN"
         Style="{StaticResource Clinic.Window}" Width="1280" Height="800" MinWidth="640" MinHeight="320"
@@ -15,6 +17,7 @@
                 <ResourceDictionary Source="Views/Layout/Palette.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <DataTemplate DataType="{x:Type vm:NavigationItem}"><layout:ModulePlaceholderView /></DataTemplate>
+            <DataTemplate DataType="{x:Type adminVm:AccountsManagementViewModel}"><adminViews:AccountsManagementView /></DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
     <Window.CommandBindings>

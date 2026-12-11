@@ -1,19 +1,31 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ClinicManagement.App.ViewModels;
 
 public sealed class MainViewModel : ObservableObject
 {
     private readonly Func<NavigationItem, object> _resolveContent;
+    private readonly Action? _onLogout;
+    private readonly Action? _onChangePassword;
     private NavigationItem? _selectedItem;
     private object? _currentViewModel;
 
     public MainViewModel() : this(null, string.Empty) { }
 
-    public MainViewModel(ShellRole? role, string displayName, Func<NavigationItem, object>? resolveContent = null)
+    public MainViewModel(
+        ShellRole? role,
+        string displayName,
+        Func<NavigationItem, object>? resolveContent = null,
+        Action? onLogout = null,
+        Action? onChangePassword = null)
     {
         Role = role;
         DisplayName = displayName;
+        _onLogout = onLogout;
+        _onChangePassword = onChangePassword;
+        LogoutCommand = new RelayCommand(ExecuteLogout, () => _onLogout is not null);
+        ChangePasswordCommand = new RelayCommand(ExecuteChangePassword, () => _onChangePassword is not null);
         var words = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         Initials = (words.Length switch
         {
@@ -43,6 +55,11 @@ public sealed class MainViewModel : ObservableObject
 
     public ShellRole? Role { get; }
     public string DisplayName { get; }
+    public IRelayCommand LogoutCommand { get; }
+    public IRelayCommand ChangePasswordCommand { get; }
+
+    private void ExecuteLogout() => _onLogout?.Invoke();
+    private void ExecuteChangePassword() => _onChangePassword?.Invoke();
     private string Initials { get; }
     public string AvatarInitials => Role == ShellRole.Admin ? Initials : string.Empty;
     public string RoleName => Role switch
