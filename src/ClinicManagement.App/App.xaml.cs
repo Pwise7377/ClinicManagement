@@ -1,13 +1,16 @@
 using System.Windows;
 using ClinicManagement.App.Data;
+using ClinicManagement.App.Services.Appointments;
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.ViewModels;
 using ClinicManagement.App.ViewModels.Admin;
+using ClinicManagement.App.ViewModels.Appointments;
 using ClinicManagement.App.ViewModels.Authentication;
 using ClinicManagement.App.ViewModels.Patients;
 using ClinicManagement.App.Views.Admin;
+using ClinicManagement.App.Views.Appointments;
 using ClinicManagement.App.Views.Authentication;
 using ClinicManagement.App.Views.Patients;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +27,7 @@ public partial class App : Application
     private readonly IAuthorizationService _authorizationService;
     private readonly IAccountManagementService _accountManagementService;
     private readonly IPatientService _patientService;
+    private readonly IAppointmentService _appointmentService;
 
     public App()
     {
@@ -38,6 +42,7 @@ public partial class App : Application
             _sessionContext,
             _authorizationService);
         _patientService = new InMemoryPatientService(_authorizationService);
+        _appointmentService = new InMemoryAppointmentService(_authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -71,15 +76,21 @@ public partial class App : Application
             if (role.HasValue)
             {
                 var previewPatientService = new InMemoryPatientService(authorizationService: null);
+                var previewAppointmentService = new InMemoryAppointmentService(authorizationService: null);
                 return new MainWindow(new MainViewModel(
                     role,
                     "Tài khoản xem thử",
-                    item => string.Equals(item.Id, "patients", StringComparison.Ordinal)
-                        ? CreatePatientsViewModel(
+                    item => item.Id switch
+                    {
+                        "patients" => CreatePatientsViewModel(
                             previewPatientService,
                             canManagePatients: role.Value is ShellRole.Admin or ShellRole.Receptionist,
-                            canEditTier: role.Value == ShellRole.Admin)
-                        : item));
+                            canEditTier: role.Value == ShellRole.Admin),
+                        "appointments" => CreateAppointmentsViewModel(
+                            previewAppointmentService,
+                            canManageAppointments: role.Value is ShellRole.Admin or ShellRole.Receptionist),
+                        _ => item
+                    }));
             }
         }
 #endif
@@ -180,7 +191,86 @@ public partial class App : Application
                 canEditTier: _authorizationService.HasPermission(ClinicPermission.ManagePatientTiers));
         }
 
+        if (string.Equals(item.Id, "appointments", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ManageAppointments);
+            return CreateAppointmentsViewModel(
+                _appointmentService,
+                canManageAppointments: _authorizationService.HasPermission(ClinicPermission.ManageAppointments));
+        }
+
         return item;
+    }
+
+    private AppointmentsViewModel CreateAppointmentsViewModel(
+        IAppointmentService appointmentService,
+        bool canManageAppointments) =>
+        new(
+            appointmentService,
+            canManageAppointments,
+            (existing, lookups, suggestedStartTime) => OpenRescheduleAppointmentDialog(appointmentService, existing, lookups, suggestedStartTime),
+            existing => OpenCancelAppointmentDialog(appointmentService, existing));
+
+    private string? OpenRescheduleAppointmentDialog(
+        IAppointmentService appointmentService,
+        AppointmentListItem existing,
+        AppointmentLookups lookups,
+        DateTime? suggestedStartTime)
+    {
+        string? message = null;
+        RescheduleAppointmentDialog? dialog = null;
+        var viewModel = new RescheduleAppointmentViewModel(
+            appointmentService,
+            existing,
+            lookups,
+            suggestedStartTime,
+            resultMessage =>
+            {
+                message = resultMessage;
+                if (dialog is not null)
+                {
+                    dialog.DialogResult = true;
+                }
+            });
+
+        dialog = new RescheduleAppointmentDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? message : null;
+    }
+
+    private string? OpenCancelAppointmentDialog(
+        IAppointmentService appointmentService,
+        AppointmentListItem existing)
+    {
+        var session = _sessionContext.CurrentSession;
+        var recordedBy = session is not null
+            ? $"{session.FullName} ({session.Role})"
+            : "Tài khoản xem thử (Lễ tân)";
+
+        string? message = null;
+        CancelAppointmentDialog? dialog = null;
+        var viewModel = new CancelAppointmentViewModel(
+            appointmentService,
+            existing,
+            recordedBy,
+            resultMessage =>
+            {
+                message = resultMessage;
+                if (dialog is not null)
+                {
+                    dialog.DialogResult = true;
+                }
+            });
+
+        dialog = new CancelAppointmentDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? message : null;
     }
 
     private PatientsViewModel CreatePatientsViewModel(

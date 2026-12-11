@@ -36,24 +36,43 @@ public sealed class ComboBoxOutline : Adorner
         var control = (ComboBox)sender;
         if ((bool)args.NewValue)
         {
-            control.Loaded += Attach;
-            control.Unloaded += Detach;
-            if (control.IsLoaded)
-            {
-                Attach(control, args: null);
-            }
+            control.Loaded += OnControlLoaded;
+            control.Unloaded += OnControlUnloaded;
+            control.IsVisibleChanged += OnControlIsVisibleChanged;
+            SyncOutline(control);
         }
         else
         {
-            control.Loaded -= Attach;
-            control.Unloaded -= Detach;
-            Detach(control, args: null);
+            control.Loaded -= OnControlLoaded;
+            control.Unloaded -= OnControlUnloaded;
+            control.IsVisibleChanged -= OnControlIsVisibleChanged;
+            Detach(control);
         }
     }
 
-    private static void Attach(object sender, RoutedEventArgs? args)
+    private static void OnControlLoaded(object sender, RoutedEventArgs e) =>
+        SyncOutline((ComboBox)sender);
+
+    private static void OnControlUnloaded(object sender, RoutedEventArgs e) =>
+        Detach((ComboBox)sender);
+
+    private static void OnControlIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) =>
+        SyncOutline((ComboBox)sender);
+
+    private static void SyncOutline(ComboBox control)
     {
-        var control = (ComboBox)sender;
+        if (control.IsLoaded && control.IsVisible)
+        {
+            Attach(control);
+        }
+        else
+        {
+            Detach(control);
+        }
+    }
+
+    private static void Attach(ComboBox control)
+    {
         if (control.GetValue(OutlineProperty) == null && AdornerLayer.GetAdornerLayer(control) is { } layer)
         {
             var outline = new ComboBoxOutline(control);
@@ -62,9 +81,8 @@ public sealed class ComboBoxOutline : Adorner
         }
     }
 
-    private static void Detach(object sender, RoutedEventArgs? args)
+    private static void Detach(ComboBox control)
     {
-        var control = (ComboBox)sender;
         if (control.GetValue(OutlineProperty) is ComboBoxOutline outline)
         {
             (VisualTreeHelper.GetParent(outline) as AdornerLayer)?.Remove(outline);
