@@ -14,9 +14,23 @@ public sealed record InsuranceLevelOption(int LevelId, string Name, decimal Cove
 
 public sealed record PatientAllergyInput(string ActiveIngredient, string Note);
 
+/// <summary>
+/// Administrative visit summary for receptionists & admins (REC-06, BR-13: strictly excludes diagnosis, symptoms, and prescription details).
+/// </summary>
+public sealed record PatientVisitSummary(
+    int VisitId,
+    DateOnly VisitDate,
+    string DoctorName,
+    string SpecialtyName,
+    DateOnly? FollowUpDate);
+
 public sealed record PatientLookups(
     IReadOnlyList<PatientTierOption> Tiers,
     IReadOnlyList<InsuranceLevelOption> InsuranceLevels);
+
+public sealed record PatientOverviewStats(
+    int TotalActivePatients,
+    int FollowUpDueCount);
 
 public sealed record PatientListItem(
     int PatientId,
@@ -37,14 +51,30 @@ public sealed record PatientListItem(
     decimal? InsuranceCoveragePercent,
     DateOnly? InsuranceExpiryDate,
     IReadOnlyList<PatientAllergyInput> Allergies,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    DateOnly? LastVisitDate = null,
+    DateOnly? NextFollowUpDate = null,
+    IReadOnlyList<PatientVisitSummary>? RecentVisits = null,
+    DateTime? LastUpdatedAt = null,
+    string? LastUpdatedBy = null)
+{
+    public IReadOnlyList<PatientVisitSummary> Visits => RecentVisits ?? [];
+    public DateTime EffectiveLastUpdatedAt => LastUpdatedAt ?? CreatedAt;
+    public string EffectiveLastUpdatedBy => string.IsNullOrWhiteSpace(LastUpdatedBy)
+        ? "Hệ thống tiếp đón"
+        : LastUpdatedBy;
+}
 
 public sealed record PatientQuery(
     string? SearchTerm = null,
     int? TierId = null,
     bool? IsReturning = null,
     int PageNumber = 1,
-    int PageSize = 8);
+    int PageSize = 10,
+    string? Gender = null,
+    int? BirthYearFrom = null,
+    int? BirthYearTo = null,
+    bool OnlyFollowUpDue = false);
 
 public sealed record PagedResult<T>(
     IReadOnlyList<T> Items,
@@ -68,4 +98,5 @@ public sealed record PatientSaveRequest(
     string? InsuranceCardNumber,
     int? InsuranceLevelId,
     DateOnly? InsuranceExpiryDate,
-    IReadOnlyList<PatientAllergyInput> Allergies);
+    IReadOnlyList<PatientAllergyInput> Allergies,
+    string? UpdatedBy = null);

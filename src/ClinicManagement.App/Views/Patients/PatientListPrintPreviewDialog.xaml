@@ -1,0 +1,39 @@
+<Window x:Class="ClinicManagement.App.Views.Patients.PatientListPrintPreviewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Xem trước &amp; In danh sách bệnh nhân — MedClinic"
+        Style="{StaticResource Clinic.Window}"
+        Language="vi-VN"
+        Width="860"
+        Height="740"
+        MinWidth="680"
+        MinHeight="520"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        UseLayoutRounding="True"
+        Background="#F1F5F9">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="16,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Đóng" Style="{StaticResource Clinic.Button.Secondary}"
+                            Height="32" MinHeight="32" MinWidth="84" Margin="0,0,8,0" IsCancel="True" />
+                    <Button Content="In / Xuất PDF..." Style="{StaticResource Clinic.Button.Primary}"
+                            Height="32" MinHeight="32" MinWidth="136" Click="OnPrintClicked" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="PreviewTitleText" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#0B1C30" />
+                    <TextBlock Text="Chọn máy in vật lý hoặc 'Microsoft Print to PDF' để xuất file PDF (NFR-08)."
+                               Style="{StaticResource Clinic.Text.Caption}" Foreground="#475569" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <FlowDocumentScrollViewer x:Name="DocumentViewer"
+                                  Margin="16"
+                                  IsToolBarVisible="True"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  Background="#E2E8F0" />
+    </DockPanel>
+</Window>

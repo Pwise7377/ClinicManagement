@@ -8,6 +8,8 @@ namespace ClinicManagement.App.Services.Patients;
 /// </summary>
 public sealed class InMemoryPatientService : IPatientService
 {
+    private const int FollowUpHorizonDays = 7;
+
     private readonly IAuthorizationService? _authorizationService;
     private readonly object _sync = new();
     private readonly List<PatientTierOption> _tiers;
@@ -45,6 +47,19 @@ public sealed class InMemoryPatientService : IPatientService
         return Task.FromResult(new PatientLookups(_tiers.ToList(), _insuranceLevels.ToList()));
     }
 
+    public Task<PatientOverviewStats> GetOverviewStatsAsync(CancellationToken cancellationToken = default)
+    {
+        _authorizationService?.EnsureAuthorized(ClinicPermission.ViewPatientSummary);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        lock (_sync)
+        {
+            var active = _records.Where(r => !r.IsDeleted).ToList();
+            var followUpDue = active.Count(r => IsFollowUpDue(r, today));
+            return Task.FromResult(new PatientOverviewStats(active.Count, followUpDue));
+        }
+    }
+
     public Task<PagedResult<PatientListItem>> SearchAsync(
         PatientQuery query,
         CancellationToken cancellationToken = default)
@@ -57,31 +72,7 @@ public sealed class InMemoryPatientService : IPatientService
 
         lock (_sync)
         {
-            IEnumerable<PatientRecord> filtered = _records.Where(r => !r.IsDeleted);
-
-            if (!string.IsNullOrWhiteSpace(query.SearchTerm))
-            {
-                var keyword = query.SearchTerm.Trim();
-                filtered = filtered.Where(r =>
-                    FormatCode(r.PatientId).Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                    r.FullName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                    r.Phone.Contains(keyword, StringComparison.OrdinalIgnoreCase));
-            }
-
-            if (query.TierId.HasValue)
-            {
-                filtered = filtered.Where(r => r.TierId == query.TierId.Value);
-            }
-
-            if (query.IsReturning.HasValue)
-            {
-                filtered = filtered.Where(r => (r.VisitCount > 0) == query.IsReturning.Value);
-            }
-
-            var ordered = filtered
-                .OrderByDescending(r => r.CreatedAt)
-                .ThenByDescending(r => r.PatientId)
-                .ToList();
+            var ordered = ApplyFilters(query);
 
             var totalCount = ordered.Count;
             var totalPages = totalCount == 0 ? 1 : (int)Math.Ceiling((double)totalCount / pageSize);
@@ -94,6 +85,22 @@ public sealed class InMemoryPatientService : IPatientService
                 .ToList();
 
             return Task.FromResult(new PagedResult<PatientListItem>(pageItems, totalCount, safePage, pageSize));
+        }
+    }
+
+    public Task<IReadOnlyList<PatientListItem>> ExportAsync(
+        PatientQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        _authorizationService?.EnsureAuthorized(ClinicPermission.ViewPatientSummary);
+        ArgumentNullException.ThrowIfNull(query);
+
+        lock (_sync)
+        {
+            IReadOnlyList<PatientListItem> items = ApplyFilters(query)
+                .Select(ToListItem)
+                .ToList();
+            return Task.FromResult(items);
         }
     }
 
@@ -117,11 +124,11 @@ public sealed class InMemoryPatientService : IPatientService
 
         var fullName = request.FullName?.Trim() ?? string.Empty;
         var gender = request.Gender?.Trim() ?? string.Empty;
-        var phone = request.Phone?.Trim() ?? string.Empty;
+        var phone = (request.Phone ?? string.Empty).Trim().Replace(".", string.Empty).Replace(" ", string.Empty);
         var address = request.Address?.Trim() ?? string.Empty;
         var cardNumber = string.IsNullOrWhiteSpace(request.InsuranceCardNumber)
             ? null
-            : request.InsuranceCardNumber.Trim().ToUpperInvariant();
+            : request.InsuranceCardNumber.Trim().Replace(" ", string.Empty).ToUpperInvariant();
 
         if (fullName.Length == 0 || fullName.Length > 100)
         {
@@ -180,6 +187,10 @@ public sealed class InMemoryPatientService : IPatientService
                 (a.Note ?? string.Empty).Trim()))
             .ToList();
 
+        var updatedBy = string.IsNullOrWhiteSpace(request.UpdatedBy)
+            ? "Nhân viên tiếp đón"
+            : request.UpdatedBy.Trim();
+
         lock (_sync)
         {
             if (cardNumber is not null &&
@@ -196,6 +207,7 @@ public sealed class InMemoryPatientService : IPatientService
             if (request.PatientId is null)
             {
                 var effectiveTierId = canEditTier ? tier.TierId : 1;
+                var now = DateTime.Now;
                 var created = new PatientRecord
                 {
                     PatientId = _nextId++,
@@ -210,7 +222,10 @@ public sealed class InMemoryPatientService : IPatientService
                     InsuranceLevelId = cardNumber is null ? null : request.InsuranceLevelId,
                     InsuranceExpiryDate = cardNumber is null ? null : request.InsuranceExpiryDate,
                     Allergies = cleanedAllergies,
-                    CreatedAt = DateTime.UtcNow
+                    RecentVisits = [],
+                    CreatedAt = now,
+                    LastUpdatedAt = now,
+                    LastUpdatedBy = updatedBy
                 };
 
                 _records.Add(created);
@@ -238,9 +253,11 @@ public sealed class InMemoryPatientService : IPatientService
             existing.InsuranceLevelId = cardNumber is null ? null : request.InsuranceLevelId;
             existing.InsuranceExpiryDate = cardNumber is null ? null : request.InsuranceExpiryDate;
             existing.Allergies = cleanedAllergies;
+            existing.LastUpdatedAt = DateTime.Now;
+            existing.LastUpdatedBy = updatedBy;
 
             return Task.FromResult(OperationResult.Success(
-                $"Đã cập nhật thông tin bệnh nhân \"{existing.FullName}\" ({FormatCode(existing.PatientId)})."));
+                $"Đã lưu thay đổi hồ sơ bệnh nhân \"{existing.FullName}\" ({FormatCode(existing.PatientId)})."));
         }
     }
 
@@ -262,12 +279,85 @@ public sealed class InMemoryPatientService : IPatientService
         }
     }
 
+    private List<PatientRecord> ApplyFilters(PatientQuery query)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        IEnumerable<PatientRecord> filtered = _records.Where(r => !r.IsDeleted);
+
+        if (!string.IsNullOrWhiteSpace(query.SearchTerm))
+        {
+            var keyword = query.SearchTerm.Trim();
+            var digitsOnly = keyword.Replace(".", string.Empty).Replace(" ", string.Empty);
+            filtered = filtered.Where(r =>
+                FormatCode(r.PatientId).Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                r.FullName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                r.Phone.Contains(digitsOnly, StringComparison.OrdinalIgnoreCase) ||
+                (r.InsuranceCardNumber?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        if (query.TierId.HasValue)
+        {
+            filtered = filtered.Where(r => r.TierId == query.TierId.Value);
+        }
+
+        if (query.IsReturning.HasValue)
+        {
+            filtered = filtered.Where(r => (r.VisitCount > 0) == query.IsReturning.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Gender))
+        {
+            filtered = filtered.Where(r => string.Equals(r.Gender, query.Gender, StringComparison.Ordinal));
+        }
+
+        if (query.BirthYearFrom.HasValue)
+        {
+            filtered = filtered.Where(r => r.DateOfBirth.Year >= query.BirthYearFrom.Value);
+        }
+
+        if (query.BirthYearTo.HasValue)
+        {
+            filtered = filtered.Where(r => r.DateOfBirth.Year <= query.BirthYearTo.Value);
+        }
+
+        if (query.OnlyFollowUpDue)
+        {
+            filtered = filtered.Where(r => IsFollowUpDue(r, today));
+        }
+
+        return filtered
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.PatientId)
+            .ToList();
+    }
+
+    private static bool IsFollowUpDue(PatientRecord record, DateOnly today)
+    {
+        var next = GetNextFollowUpDate(record);
+        return next.HasValue && next.Value <= today.AddDays(FollowUpHorizonDays) && next.Value >= today.AddDays(-7);
+    }
+
+    private static DateOnly? GetLastVisitDate(PatientRecord record) =>
+        record.RecentVisits.Count == 0 ? null : record.RecentVisits.Max(v => v.VisitDate);
+
+    private static DateOnly? GetNextFollowUpDate(PatientRecord record)
+    {
+        var latestVisit = record.RecentVisits
+            .OrderByDescending(v => v.VisitDate)
+            .FirstOrDefault();
+        return latestVisit?.FollowUpDate;
+    }
+
     private PatientListItem ToListItem(PatientRecord r)
     {
         var tier = _tiers.First(t => t.TierId == r.TierId);
         var level = r.InsuranceLevelId.HasValue
             ? _insuranceLevels.FirstOrDefault(l => l.LevelId == r.InsuranceLevelId.Value)
             : null;
+
+        var orderedVisits = r.RecentVisits
+            .OrderByDescending(v => v.VisitDate)
+            .ToList();
 
         return new PatientListItem(
             r.PatientId,
@@ -288,16 +378,22 @@ public sealed class InMemoryPatientService : IPatientService
             level?.CoveragePercent,
             r.InsuranceExpiryDate,
             r.Allergies.ToList(),
-            r.CreatedAt);
+            r.CreatedAt,
+            GetLastVisitDate(r),
+            GetNextFollowUpDate(r),
+            orderedVisits,
+            r.LastUpdatedAt,
+            r.LastUpdatedBy);
     }
 
     private static string FormatCode(int id) => $"BN{id:D4}";
 
     private static List<PatientRecord> CreateSamplePatients()
     {
-        var now = DateTime.UtcNow;
-        var nextYear = DateOnly.FromDateTime(DateTime.Today.AddMonths(10));
-        var expired = DateOnly.FromDateTime(DateTime.Today.AddMonths(-2));
+        var now = DateTime.Now;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var nextYear = today.AddMonths(10);
+        var expired = today.AddMonths(-2);
 
         return
         [
@@ -307,8 +403,21 @@ public sealed class InMemoryPatientService : IPatientService
                 Gender = "Nam", Phone = "0912345678", Address = "128 Nguyễn Thị Minh Khai, Quận 3, TP.HCM",
                 TierId = 2, VisitCount = 4, InsuranceCardNumber = "DN4791234567890", InsuranceLevelId = 2,
                 InsuranceExpiryDate = nextYear,
-                Allergies = [new PatientAllergyInput("Penicillin", "Nổi mẩn đỏ nhẹ")],
-                CreatedAt = now.AddDays(-1)
+                Allergies =
+                [
+                    new PatientAllergyInput("Penicillin", "Nổi mẩn đỏ nhẹ, nhóm Beta-lactam"),
+                    new PatientAllergyInput("NSAID (Aspirin, Ibuprofen)", "Đau thượng vị nhẹ")
+                ],
+                RecentVisits =
+                [
+                    new PatientVisitSummary(101, today, "BS. Nguyễn Văn An", "Nội tổng quát", today.AddDays(5)),
+                    new PatientVisitSummary(96, today.AddDays(-35), "BS. Nguyễn Văn An", "Nội tổng quát", today),
+                    new PatientVisitSummary(82, today.AddDays(-94), "BS. Trần Minh Châu", "Tai Mũi Họng", null),
+                    new PatientVisitSummary(65, today.AddDays(-180), "BS. Lê Quốc Khánh", "Tim mạch", today.AddDays(-166))
+                ],
+                CreatedAt = now.AddDays(-1),
+                LastUpdatedAt = now.AddHours(-2),
+                LastUpdatedBy = "Lễ tân Trần Thị Bình"
             },
             new PatientRecord
             {
@@ -317,7 +426,15 @@ public sealed class InMemoryPatientService : IPatientService
                 TierId = 3, VisitCount = 9, InsuranceCardNumber = "GD4799876543210", InsuranceLevelId = 1,
                 InsuranceExpiryDate = nextYear,
                 Allergies = [],
-                CreatedAt = now.AddDays(-2)
+                RecentVisits =
+                [
+                    new PatientVisitSummary(102, today, "BS. Lê Quốc Khánh", "Tim mạch", today.AddDays(3)),
+                    new PatientVisitSummary(89, today.AddDays(-28), "BS. Lê Quốc Khánh", "Tim mạch", today),
+                    new PatientVisitSummary(73, today.AddDays(-70), "BS. Nguyễn Văn An", "Nội tổng quát", null)
+                ],
+                CreatedAt = now.AddDays(-2),
+                LastUpdatedAt = now.AddHours(-3),
+                LastUpdatedBy = "Quản trị viên hệ thống"
             },
             new PatientRecord
             {
@@ -325,7 +442,10 @@ public sealed class InMemoryPatientService : IPatientService
                 Gender = "Nam", Phone = "0903112233", Address = "19 Lý Thường Kiệt, Quận 10, TP.HCM",
                 TierId = 1, VisitCount = 0, InsuranceCardNumber = null,
                 Allergies = [],
-                CreatedAt = now.AddDays(-3)
+                RecentVisits = [],
+                CreatedAt = now.AddDays(-3),
+                LastUpdatedAt = now.AddDays(-1),
+                LastUpdatedBy = "Lễ tân Trần Thị Bình"
             },
             new PatientRecord
             {
@@ -333,8 +453,16 @@ public sealed class InMemoryPatientService : IPatientService
                 Gender = "Nữ", Phone = "0934556677", Address = "72 Phan Xích Long, Phú Nhuận, TP.HCM",
                 TierId = 2, VisitCount = 3, InsuranceCardNumber = "HS4790011223344", InsuranceLevelId = 2,
                 InsuranceExpiryDate = expired,
-                Allergies = [new PatientAllergyInput("Aspirin", "Khó thở nhẹ")],
-                CreatedAt = now.AddDays(-4)
+                Allergies = [new PatientAllergyInput("Aspirin", "Khó thở nhẹ, co thắt phế quản")],
+                RecentVisits =
+                [
+                    new PatientVisitSummary(103, today.AddDays(-14), "BS. Võ Hoàng Nam", "Mắt", today),
+                    new PatientVisitSummary(78, today.AddDays(-62), "BS. Võ Hoàng Nam", "Mắt", today.AddDays(-48)),
+                    new PatientVisitSummary(54, today.AddDays(-140), "BS. Nguyễn Văn An", "Nội tổng quát", null)
+                ],
+                CreatedAt = now.AddDays(-4),
+                LastUpdatedAt = now.AddDays(-2),
+                LastUpdatedBy = "Lễ tân Trần Thị Bình"
             },
             new PatientRecord
             {
@@ -343,7 +471,14 @@ public sealed class InMemoryPatientService : IPatientService
                 TierId = 1, VisitCount = 2, InsuranceCardNumber = "TE1795566778899", InsuranceLevelId = 3,
                 InsuranceExpiryDate = nextYear,
                 Allergies = [],
-                CreatedAt = now.AddDays(-5)
+                RecentVisits =
+                [
+                    new PatientVisitSummary(91, today.AddDays(-22), "BS. Nguyễn Văn An", "Nội tổng quát", today.AddDays(18)),
+                    new PatientVisitSummary(61, today.AddDays(-110), "BS. Phạm Thu Trang", "Răng-Hàm-Mặt", null)
+                ],
+                CreatedAt = now.AddDays(-5),
+                LastUpdatedAt = now.AddDays(-5),
+                LastUpdatedBy = "Lễ tân Trần Thị Bình"
             },
             new PatientRecord
             {
@@ -351,7 +486,10 @@ public sealed class InMemoryPatientService : IPatientService
                 Gender = "Nữ", Phone = "0909887766", Address = "14 Nguyễn Huệ, Quận 1, TP.HCM",
                 TierId = 1, VisitCount = 0, InsuranceCardNumber = null,
                 Allergies = [],
-                CreatedAt = now.AddDays(-6)
+                RecentVisits = [],
+                CreatedAt = now.AddDays(-6),
+                LastUpdatedAt = now.AddDays(-6),
+                LastUpdatedBy = "Lễ tân Trần Thị Bình"
             },
             new PatientRecord
             {
@@ -359,8 +497,16 @@ public sealed class InMemoryPatientService : IPatientService
                 Gender = "Nam", Phone = "0918776655", Address = "88 Hoàng Diệu 2, TP. Thủ Đức, TP.HCM",
                 TierId = 2, VisitCount = 6, InsuranceCardNumber = "DN4793344556677", InsuranceLevelId = 2,
                 InsuranceExpiryDate = nextYear,
-                Allergies = [new PatientAllergyInput("Amoxicillin", "Ngứa da")],
-                CreatedAt = now.AddDays(-7)
+                Allergies = [new PatientAllergyInput("Amoxicillin", "Ngứa da, nổi ban nhẹ")],
+                RecentVisits =
+                [
+                    new PatientVisitSummary(98, today.AddDays(-10), "BS. Nguyễn Văn An", "Nội tổng quát", today.AddDays(2)),
+                    new PatientVisitSummary(81, today.AddDays(-45), "BS. Lê Quốc Khánh", "Tim mạch", today.AddDays(-15)),
+                    new PatientVisitSummary(59, today.AddDays(-120), "BS. Nguyễn Văn An", "Nội tổng quát", null)
+                ],
+                CreatedAt = now.AddDays(-7),
+                LastUpdatedAt = now.AddDays(-3),
+                LastUpdatedBy = "Lễ tân Trần Thị Bình"
             },
             new PatientRecord
             {
@@ -368,7 +514,13 @@ public sealed class InMemoryPatientService : IPatientService
                 Gender = "Nữ", Phone = "0961239876", Address = "52 Lê Văn Sỹ, Tân Bình, TP.HCM",
                 TierId = 1, VisitCount = 1, InsuranceCardNumber = null,
                 Allergies = [],
-                CreatedAt = now.AddDays(-8)
+                RecentVisits =
+                [
+                    new PatientVisitSummary(87, today.AddDays(-40), "BS. Phạm Thu Trang", "Răng-Hàm-Mặt", null)
+                ],
+                CreatedAt = now.AddDays(-8),
+                LastUpdatedAt = now.AddDays(-8),
+                LastUpdatedBy = "Lễ tân Trần Thị Bình"
             },
             new PatientRecord
             {
@@ -377,7 +529,15 @@ public sealed class InMemoryPatientService : IPatientService
                 TierId = 3, VisitCount = 11, InsuranceCardNumber = "CC1798899001122", InsuranceLevelId = 1,
                 InsuranceExpiryDate = nextYear,
                 Allergies = [],
-                CreatedAt = now.AddDays(-9)
+                RecentVisits =
+                [
+                    new PatientVisitSummary(95, today.AddDays(-18), "BS. Lê Quốc Khánh", "Tim mạch", today.AddDays(24)),
+                    new PatientVisitSummary(74, today.AddDays(-58), "BS. Lê Quốc Khánh", "Tim mạch", today.AddDays(-20)),
+                    new PatientVisitSummary(52, today.AddDays(-132), "BS. Võ Hoàng Nam", "Mắt", null)
+                ],
+                CreatedAt = now.AddDays(-9),
+                LastUpdatedAt = now.AddDays(-4),
+                LastUpdatedBy = "Quản trị viên hệ thống"
             },
             new PatientRecord
             {
@@ -385,7 +545,10 @@ public sealed class InMemoryPatientService : IPatientService
                 Gender = "Nữ", Phone = "0945667788", Address = "99 Pasteur, Quận 1, TP.HCM",
                 TierId = 1, VisitCount = 0, InsuranceCardNumber = null,
                 Allergies = [new PatientAllergyInput("Ibuprofen", "Đau dạ dày")],
-                CreatedAt = now.AddDays(-10)
+                RecentVisits = [],
+                CreatedAt = now.AddDays(-10),
+                LastUpdatedAt = now.AddDays(-10),
+                LastUpdatedBy = "Lễ tân Trần Thị Bình"
             }
         ];
     }
@@ -404,7 +567,10 @@ public sealed class InMemoryPatientService : IPatientService
         public int? InsuranceLevelId { get; set; }
         public DateOnly? InsuranceExpiryDate { get; set; }
         public List<PatientAllergyInput> Allergies { get; set; } = [];
+        public List<PatientVisitSummary> RecentVisits { get; set; } = [];
         public bool IsDeleted { get; set; }
         public DateTime CreatedAt { get; init; }
+        public DateTime LastUpdatedAt { get; set; }
+        public string LastUpdatedBy { get; set; } = string.Empty;
     }
 }
