@@ -12,6 +12,8 @@
         xmlns:billingViews="clr-namespace:ClinicManagement.App.Views.Billing"
         xmlns:medicalVm="clr-namespace:ClinicManagement.App.ViewModels.MedicalRecords"
         xmlns:medicalViews="clr-namespace:ClinicManagement.App.Views.MedicalRecords"
+        xmlns:dashboardVm="clr-namespace:ClinicManagement.App.ViewModels.Dashboard"
+        xmlns:dashboardViews="clr-namespace:ClinicManagement.App.Views.Dashboard"
         xmlns:layout="clr-namespace:ClinicManagement.App.Views.Layout"
         Title="{Binding CurrentPageTitle, StringFormat='MedClinic — {0}'}" Language="vi-VN"
         Style="{StaticResource Clinic.Window}" Width="1280" Height="800" MinWidth="640" MinHeight="320"
@@ -30,6 +32,7 @@
             <DataTemplate DataType="{x:Type appointmentVm:AppointmentsViewModel}"><appointmentViews:AppointmentsView /></DataTemplate>
             <DataTemplate DataType="{x:Type billingVm:BillingViewModel}"><billingViews:BillingView /></DataTemplate>
             <DataTemplate DataType="{x:Type medicalVm:ExaminationViewModel}"><medicalViews:ExaminationView /></DataTemplate>
+            <DataTemplate DataType="{x:Type dashboardVm:DashboardViewModel}"><dashboardViews:DashboardView /></DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
     <Window.CommandBindings>

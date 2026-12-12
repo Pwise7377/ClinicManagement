@@ -6,6 +6,7 @@ using ClinicManagement.App.Services.Appointments;
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
 using ClinicManagement.App.Services.Billing;
+using ClinicManagement.App.Services.Dashboard;
 using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.Services.Prescriptions;
@@ -14,12 +15,14 @@ using ClinicManagement.App.ViewModels.Admin;
 using ClinicManagement.App.ViewModels.Appointments;
 using ClinicManagement.App.ViewModels.Authentication;
 using ClinicManagement.App.ViewModels.Billing;
+using ClinicManagement.App.ViewModels.Dashboard;
 using ClinicManagement.App.ViewModels.MedicalRecords;
 using ClinicManagement.App.ViewModels.Patients;
 using ClinicManagement.App.Views.Admin;
 using ClinicManagement.App.Views.Appointments;
 using ClinicManagement.App.Views.Authentication;
 using ClinicManagement.App.Views.Billing;
+using ClinicManagement.App.Views.Dashboard;
 using ClinicManagement.App.Views.MedicalRecords;
 using ClinicManagement.App.Views.Patients;
 using ClinicManagement.App.Views.Prescriptions;
@@ -43,6 +46,7 @@ public partial class App : Application
     private readonly IBillingService _billingService;
     private readonly IMedicalRecordService _medicalRecordService;
     private readonly IPrescriptionService _prescriptionService;
+    private readonly IDashboardService _dashboardService;
     private MainViewModel? _activeShellViewModel;
 
     public App()
@@ -67,6 +71,7 @@ public partial class App : Application
         _prescriptionService = new SmartPrescriptionService(
             new EfCorePrescriptionService(CreateDbContext, _sessionContext, _authorizationService),
             new InMemoryPrescriptionService(_authorizationService));
+        _dashboardService = new InMemoryDashboardService(_authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -117,6 +122,7 @@ public partial class App : Application
             var previewBillingService = new InMemoryBillingService(authorizationService: null);
             var previewMedicalRecordService = new InMemoryMedicalRecordService(sessionContext: null, authorizationService: null);
             var previewPrescriptionService = new InMemoryPrescriptionService(authorizationService: null);
+            var previewDashboardService = new InMemoryDashboardService(authorizationService: null);
             var previewUserName = role switch
             {
                 ShellRole.Admin => "Quản trị viên (Xem thử)",
@@ -130,6 +136,7 @@ public partial class App : Application
                 previewUserName,
                 item => item.Id switch
                 {
+                    "overview" when role == ShellRole.Admin => CreateDashboardViewModel(previewDashboardService, previewUserName),
                     "patients" => CreatePatientsViewModel(
                         previewPatientService,
                         previewInsuranceService,
@@ -242,6 +249,13 @@ public partial class App : Application
             throw new UnauthorizedAccessException("Bạn không có quyền truy cập phân hệ này.");
         }
 
+        if (string.Equals(item.Id, "overview", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ViewDashboard);
+            var currentUserName = _sessionContext.CurrentSession?.FullName ?? "Quản trị viên hệ thống";
+            return CreateDashboardViewModel(_dashboardService, currentUserName);
+        }
+
         if (string.Equals(item.Id, "accounts", StringComparison.Ordinal))
         {
             _authorizationService.EnsureAuthorized(ClinicPermission.ManageAccounts);
@@ -298,6 +312,87 @@ public partial class App : Application
         }
 
         return item;
+    }
+
+    private DashboardViewModel CreateDashboardViewModel(
+        IDashboardService dashboardService,
+        string currentUserDisplayName) =>
+        new(
+            dashboardService,
+            currentUserDisplayName,
+            OpenDashboardPrintPreview,
+            ExportDashboardToCsv);
+
+    private void OpenDashboardPrintPreview(DashboardSnapshot snapshot, string preparedBy)
+    {
+        var dialog = new DashboardPrintPreviewDialog(snapshot, preparedBy)
+        {
+            Owner = MainWindow
+        };
+        dialog.ShowDialog();
+    }
+
+    private string? ExportDashboardToCsv(DashboardSnapshot snapshot)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất báo cáo tổng quan phòng khám",
+            Filter = "Excel CSV (*.csv)|*.csv",
+            FileName = $"BaoCaoTongQuan_{DateTime.Now:yyyyMMdd_HHmm}.csv",
+            DefaultExt = ".csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("BÁO CÁO TỔNG QUAN HOẠT ĐỘNG PHÒNG KHÁM MEDCLINIC");
+        sb.AppendLine($"Kỳ thống kê,{EscapeCsv(snapshot.PeriodDisplayLabel)}");
+        sb.AppendLine($"Xuất lúc,{snapshot.GeneratedAt:dd/MM/yyyy HH:mm:ss}");
+        sb.AppendLine();
+
+        sb.AppendLine("CHỈ SỐ TỔNG QUAN");
+        sb.AppendLine("Lượt khám hôm nay,Hoàn tất hôm nay,Đang khám/chờ,Doanh thu hôm nay (VNĐ),Lịch hẹn sắp tới,Tổng doanh thu kỳ (VNĐ),Tổng lượt khám kỳ");
+        var k = snapshot.Kpis;
+        sb.AppendLine($"{k.TodayVisitsTotal},{k.TodayVisitsCompleted},{k.TodayVisitsInProgress},{k.TodayRevenue:0},{k.UpcomingAppointmentsCount},{k.PeriodTotalRevenue:0},{k.PeriodTotalVisits}");
+        sb.AppendLine();
+
+        sb.AppendLine("XU HƯỚNG DOANH THU & LƯỢT KHÁM");
+        sb.AppendLine("Mốc thời gian,Số lượt khám,Doanh thu (VNĐ)");
+        foreach (var t in snapshot.TrendPoints)
+        {
+            sb.AppendLine($"{EscapeCsv(t.FullPeriodLabel)},{t.VisitCount},{t.Revenue:0}");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("THỐNG KÊ THEO CHUYÊN KHOA");
+        sb.AppendLine("Chuyên khoa,Số lượt khám,Tỷ trọng (%),Doanh thu (VNĐ)");
+        foreach (var s in snapshot.SpecialtyStats)
+        {
+            sb.AppendLine($"{EscapeCsv(s.SpecialtyName)},{s.VisitCount},{s.SharePercent:0.0},{s.Revenue:0}");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("THỐNG KÊ THEO BÁC SĨ");
+        sb.AppendLine("Bác sĩ,Chuyên khoa,Số lượt khám,Tỷ lệ hoàn thành (%),Doanh thu (VNĐ),Trạng thái ca");
+        foreach (var d in snapshot.DoctorStats)
+        {
+            var rate = d.TotalScheduledAppointments > 0 ? (double)d.CompletedAppointments / d.TotalScheduledAppointments * 100.0 : 100.0;
+            sb.AppendLine($"{EscapeCsv(d.DoctorName)},{EscapeCsv(d.SpecialtyName)},{d.VisitCount},{rate:0},{d.Revenue:0},{EscapeCsv(d.ShiftStatus)}");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("TOP THUỐC KÊ NHIỀU NHẤT");
+        sb.AppendLine("Hạng,Tên thuốc,Hoạt chất,Đơn vị,Số lượng kê,Số đơn,Thành tiền (VNĐ),Tồn kho hiện tại");
+        foreach (var m in snapshot.TopMedicines)
+        {
+            sb.AppendLine($"{m.Rank},{EscapeCsv(m.MedicineName)},{EscapeCsv(m.ActiveIngredient)},{EscapeCsv(m.Unit)},{m.TotalQuantityPrescribed},{m.PrescriptionCount},{m.TotalRevenue:0},{m.CurrentStock}");
+        }
+
+        File.WriteAllText(dialog.FileName, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return $"Đã xuất báo cáo tổng quan ra file \"{Path.GetFileName(dialog.FileName)}\".";
     }
 
     private ExaminationViewModel CreateExaminationViewModel(
