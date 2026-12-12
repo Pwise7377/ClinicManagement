@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text;
 using System.Windows;
 using ClinicManagement.App.Data;
 using ClinicManagement.App.Services.Appointments;
@@ -18,6 +20,7 @@ using ClinicManagement.App.Views.Billing;
 using ClinicManagement.App.Views.Patients;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Win32;
 
 namespace ClinicManagement.App;
 
@@ -30,8 +33,10 @@ public partial class App : Application
     private readonly IAuthorizationService _authorizationService;
     private readonly IAccountManagementService _accountManagementService;
     private readonly IPatientService _patientService;
+    private readonly IInsuranceLookupService _insuranceLookupService;
     private readonly IAppointmentService _appointmentService;
     private readonly IBillingService _billingService;
+    private MainViewModel? _activeShellViewModel;
 
     public App()
     {
@@ -46,6 +51,7 @@ public partial class App : Application
             _sessionContext,
             _authorizationService);
         _patientService = new InMemoryPatientService(_authorizationService);
+        _insuranceLookupService = new MockInsuranceLookupService();
         _appointmentService = new InMemoryAppointmentService(_authorizationService);
         _billingService = new InMemoryBillingService(_authorizationService);
     }
@@ -69,38 +75,72 @@ public partial class App : Application
     private Window CreateStartupWindow(string[] args)
     {
 #if DEBUG
+        ShellRole? previewRole = null;
+        string? initialModuleId = null;
+
         foreach (var argument in args)
         {
-            ShellRole? role = argument switch
+            if (argument.StartsWith("--module=", StringComparison.OrdinalIgnoreCase))
+            {
+                initialModuleId = argument["--module=".Length..].Trim();
+                continue;
+            }
+
+            previewRole ??= argument switch
             {
                 "--preview=Admin" => ShellRole.Admin,
                 "--preview=Doctor" => ShellRole.Doctor,
                 "--preview=Receptionist" => ShellRole.Receptionist,
                 _ => null
             };
-            if (role.HasValue)
+        }
+
+        if (previewRole.HasValue)
+        {
+            var role = previewRole.Value;
+            var previewPatientService = new InMemoryPatientService(authorizationService: null);
+            var previewInsuranceService = new MockInsuranceLookupService();
+            var previewAppointmentService = new InMemoryAppointmentService(authorizationService: null);
+            var previewBillingService = new InMemoryBillingService(authorizationService: null);
+            var previewUserName = role switch
             {
-                var previewPatientService = new InMemoryPatientService(authorizationService: null);
-                var previewAppointmentService = new InMemoryAppointmentService(authorizationService: null);
-                var previewBillingService = new InMemoryBillingService(authorizationService: null);
-                return new MainWindow(new MainViewModel(
-                    role,
-                    "Tài khoản xem thử",
-                    item => item.Id switch
-                    {
-                        "patients" => CreatePatientsViewModel(
-                            previewPatientService,
-                            canManagePatients: role.Value is ShellRole.Admin or ShellRole.Receptionist,
-                            canEditTier: role.Value == ShellRole.Admin),
-                        "appointments" => CreateAppointmentsViewModel(
-                            previewAppointmentService,
-                            canManageAppointments: role.Value is ShellRole.Admin or ShellRole.Receptionist),
-                        "invoices" => CreateBillingViewModel(
-                            previewBillingService,
-                            "Tài khoản xem thử"),
-                        _ => item
-                    }));
+                ShellRole.Admin => "Quản trị viên (Xem thử)",
+                ShellRole.Doctor => "Bác sĩ (Xem thử)",
+                _ => "Lễ tân (Xem thử)"
+            };
+
+            MainViewModel? previewShell = null;
+            previewShell = new MainViewModel(
+                role,
+                previewUserName,
+                item => item.Id switch
+                {
+                    "patients" => CreatePatientsViewModel(
+                        previewPatientService,
+                        previewInsuranceService,
+                        canManagePatients: role is ShellRole.Admin or ShellRole.Receptionist,
+                        canEditTier: role == ShellRole.Admin,
+                        canViewClinicalDetails: role is ShellRole.Admin or ShellRole.Doctor,
+                        currentUserDisplayName: previewUserName,
+                        bookAppointmentForPatient: role == ShellRole.Receptionist
+                            ? _ => NavigateToModule(previewShell, "appointments")
+                            : null),
+                    "appointments" => CreateAppointmentsViewModel(
+                        previewAppointmentService,
+                        canManageAppointments: role is ShellRole.Admin or ShellRole.Receptionist),
+                    "invoices" => CreateBillingViewModel(
+                        previewBillingService,
+                        previewUserName),
+                    _ => item
+                });
+
+            _activeShellViewModel = previewShell;
+            if (!string.IsNullOrWhiteSpace(initialModuleId))
+            {
+                NavigateToModule(previewShell, initialModuleId);
             }
+
+            return new MainWindow(previewShell);
         }
 #endif
         return CreateLoginWindow();
@@ -122,6 +162,7 @@ public partial class App : Application
             HandleLogout,
             HandleChangePassword);
 
+        _activeShellViewModel = shellViewModel;
         var shellWindow = new MainWindow(shellViewModel);
         MainWindow = shellWindow;
         shellWindow.Show();
@@ -131,6 +172,7 @@ public partial class App : Application
     private void HandleLogout()
     {
         var previousWindow = MainWindow;
+        _activeShellViewModel = null;
         _authService.Logout();
 
         var loginWindow = CreateLoginWindow();
@@ -194,10 +236,20 @@ public partial class App : Application
         if (string.Equals(item.Id, "patients", StringComparison.Ordinal))
         {
             _authorizationService.EnsureAuthorized(ClinicPermission.ViewPatientSummary);
+            var currentUserName = _sessionContext.CurrentSession?.FullName ?? "Nhân viên tiếp đón";
+            var canNavigateAppointments = _activeShellViewModel?.NavigationItems
+                .Any(nav => string.Equals(nav.Id, "appointments", StringComparison.Ordinal)) == true;
+
             return CreatePatientsViewModel(
                 _patientService,
+                _insuranceLookupService,
                 canManagePatients: _authorizationService.HasPermission(ClinicPermission.ManagePatients),
-                canEditTier: _authorizationService.HasPermission(ClinicPermission.ManagePatientTiers));
+                canEditTier: _authorizationService.HasPermission(ClinicPermission.ManagePatientTiers),
+                canViewClinicalDetails: _authorizationService.HasPermission(ClinicPermission.ViewClinicalDetails),
+                currentUserDisplayName: currentUserName,
+                bookAppointmentForPatient: canNavigateAppointments
+                    ? _ => NavigateToModule(_activeShellViewModel, "appointments")
+                    : null);
         }
 
         if (string.Equals(item.Id, "appointments", StringComparison.Ordinal))
@@ -336,19 +388,110 @@ public partial class App : Application
 
     private PatientsViewModel CreatePatientsViewModel(
         IPatientService patientService,
+        IInsuranceLookupService insuranceLookupService,
         bool canManagePatients,
-        bool canEditTier) =>
+        bool canEditTier,
+        bool canViewClinicalDetails,
+        string currentUserDisplayName,
+        Action<PatientListItem>? bookAppointmentForPatient) =>
         new(
             patientService,
+            insuranceLookupService,
             canManagePatients,
-            (existing, lookups) => OpenPatientFormDialog(patientService, lookups, canEditTier, existing),
-            ConfirmAction);
+            canEditTier,
+            canViewClinicalDetails,
+            currentUserDisplayName,
+            (existing, lookups) => OpenPatientFormDialog(patientService, lookups, canEditTier, existing, currentUserDisplayName),
+            ConfirmAction,
+            OpenPatientListPrintPreview,
+            ExportPatientListToCsv,
+            bookAppointmentForPatient);
+
+    private static void NavigateToModule(MainViewModel? shellViewModel, string moduleId)
+    {
+        if (shellViewModel is null)
+        {
+            return;
+        }
+
+        var target = shellViewModel.NavigationItems.FirstOrDefault(
+            nav => string.Equals(nav.Id, moduleId, StringComparison.OrdinalIgnoreCase));
+        if (target is not null)
+        {
+            shellViewModel.SelectedItem = target;
+        }
+    }
+
+    private void OpenPatientListPrintPreview(IReadOnlyList<PatientListItem> patients, string filterDescription)
+    {
+        var dialog = new PatientListPrintPreviewDialog(patients, filterDescription)
+        {
+            Owner = MainWindow
+        };
+        dialog.ShowDialog();
+    }
+
+    private string? ExportPatientListToCsv(IReadOnlyList<PatientListItem> patients)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất danh sách bệnh nhân",
+            Filter = "Excel CSV (*.csv)|*.csv",
+            FileName = $"DanhSachBenhNhan_{DateTime.Now:yyyyMMdd_HHmm}.csv",
+            DefaultExt = ".csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("MaBN,HoVaTen,NgaySinh,GioiTinh,SoDienThoai,DiaChi,HangKhachHang,PhanLoai,SoLuotKham,MaTheBHYT,HanBHYT,KhamGanNhat,NgayTaiKham");
+
+        foreach (var p in patients)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(p.PatientCode),
+                EscapeCsv(p.FullName),
+                EscapeCsv(p.DateOfBirth.ToString("dd/MM/yyyy")),
+                EscapeCsv(p.Gender),
+                EscapeCsv(p.Phone),
+                EscapeCsv(p.Address),
+                EscapeCsv(p.TierName),
+                EscapeCsv(p.IsReturningPatient ? "Bệnh nhân cũ" : "Bệnh nhân mới"),
+                p.VisitCount.ToString(),
+                EscapeCsv(p.InsuranceCardNumber ?? string.Empty),
+                EscapeCsv(p.InsuranceExpiryDate?.ToString("dd/MM/yyyy") ?? string.Empty),
+                EscapeCsv(p.LastVisitDate?.ToString("dd/MM/yyyy") ?? string.Empty),
+                EscapeCsv(p.NextFollowUpDate?.ToString("dd/MM/yyyy") ?? string.Empty)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return $"Đã xuất {patients.Count} hồ sơ bệnh nhân ra file \"{Path.GetFileName(dialog.FileName)}\".";
+    }
+
+    private static string EscapeCsv(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+        {
+            return $"\"{value.Replace("\"", "\"\"")}\"";
+        }
+
+        return value;
+    }
 
     private string? OpenPatientFormDialog(
         IPatientService patientService,
         PatientLookups lookups,
         bool canEditTier,
-        PatientListItem? existing)
+        PatientListItem? existing,
+        string? updatedBy = null)
     {
         string? savedMessage = null;
         PatientFormDialog? dialog = null;
@@ -359,7 +502,7 @@ public partial class App : Application
             {
                 dialog.DialogResult = true;
             }
-        });
+        }, updatedBy);
 
         dialog = new PatientFormDialog(viewModel)
         {

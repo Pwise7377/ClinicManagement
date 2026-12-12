@@ -12,6 +12,7 @@ public partial class PatientFormViewModel : ObservableObject, INotifyDataErrorIn
     private readonly IPatientService _patientService;
     private readonly Action<string>? _onSaved;
     private readonly int? _patientId;
+    private readonly string? _updatedBy;
     private readonly Dictionary<string, string> _errors = new(StringComparer.Ordinal);
 
     public PatientFormViewModel(
@@ -19,13 +20,15 @@ public partial class PatientFormViewModel : ObservableObject, INotifyDataErrorIn
         PatientLookups lookups,
         bool canEditTier,
         PatientListItem? existing = null,
-        Action<string>? onSaved = null)
+        Action<string>? onSaved = null,
+        string? updatedBy = null)
     {
         _patientService = patientService ?? throw new ArgumentNullException(nameof(patientService));
         ArgumentNullException.ThrowIfNull(lookups);
 
         _onSaved = onSaved;
         _patientId = existing?.PatientId;
+        _updatedBy = updatedBy;
         IsEditMode = existing is not null;
         CanEditTier = canEditTier;
         PatientCodeDisplay = existing?.PatientCode ?? "Tự sinh sau khi lưu";
@@ -248,7 +251,8 @@ public partial class PatientFormViewModel : ObservableObject, INotifyDataErrorIn
                 HasInsuranceCard && InsuranceExpiryDate.HasValue
                     ? DateOnly.FromDateTime(InsuranceExpiryDate.Value)
                     : null,
-                Allergies.Select(a => new PatientAllergyInput(a.ActiveIngredient, a.Note)).ToList());
+                Allergies.Select(a => new PatientAllergyInput(a.ActiveIngredient, a.Note)).ToList(),
+                _updatedBy);
 
             var result = await _patientService.SaveAsync(request);
             if (result.Succeeded)

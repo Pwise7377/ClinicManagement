@@ -20,13 +20,51 @@ public partial class PatientsView : UserControl
         }
     }
 
-    private async void OnRowDoubleClick(object sender, MouseButtonEventArgs e)
+    private void OnRowDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (DataContext is PatientsViewModel viewModel &&
-            PatientsGrid.SelectedItem is PatientRowViewModel row &&
-            viewModel.EditPatientCommand.CanExecute(row))
+        if (PatientsGrid.SelectedItem is PatientRowViewModel && DetailFullNameInput.IsVisible && DetailFullNameInput.IsEnabled)
         {
-            await viewModel.EditPatientCommand.ExecuteAsync(row);
+            DetailFullNameInput.Focus();
+            DetailFullNameInput.SelectAll();
+        }
+    }
+
+    private void OnShortcutHelpClicked(object sender, RoutedEventArgs e)
+    {
+        ShortcutHelpPopup.IsOpen = !ShortcutHelpPopup.IsOpen;
+    }
+
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F1)
+        {
+            ShortcutHelpPopup.IsOpen = !ShortcutHelpPopup.IsOpen;
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Escape && ShortcutHelpPopup.IsOpen)
+        {
+            ShortcutHelpPopup.IsOpen = false;
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F3)
+        {
+            SearchInput.Focus();
+            SearchInput.SelectAll();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            if (DataContext is PatientsViewModel viewModel && viewModel.Detail.SaveCommand.CanExecute(null))
+            {
+                _ = viewModel.Detail.SaveCommand.ExecuteAsync(null);
+                e.Handled = true;
+            }
         }
     }
 }
