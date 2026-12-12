@@ -1319,15 +1319,19 @@
                                                 <Border Background="#EFF4FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="10,6">
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="76" />
-                                                            <ColumnDefinition Width="1.18*" />
-                                                            <ColumnDefinition Width="0.92*" />
-                                                            <ColumnDefinition Width="1.38*" />
+                                                            <ColumnDefinition Width="72" />
+                                                            <ColumnDefinition Width="1.12*" />
+                                                            <ColumnDefinition Width="0.86*" />
+                                                            <ColumnDefinition Width="1.56*" />
+                                                            <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Grid.Column="0" Text="NGÀY KHÁM" FontSize="10.5" FontWeight="Bold" Foreground="#475569" />
                                                         <TextBlock Grid.Column="1" Text="BÁC SĨ PHỤ TRÁCH" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="4,0,0,0" />
                                                         <TextBlock Grid.Column="2" Text="CHUYÊN KHOA" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="4,0,0,0" />
                                                         <TextBlock Grid.Column="3" Text="NGÀY TÁI KHÁM" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="4,0,0,0" />
+                                                        <TextBlock Grid.Column="4" Text="BỆNH ÁN" FontSize="10.5" FontWeight="Bold" Foreground="#475569"
+                                                                   Margin="6,0,0,0" Width="46" TextAlignment="Center"
+                                                                   Visibility="{Binding Detail.CanInspectClinicalVisits, Converter={StaticResource WhenTrue}}" />
                                                     </Grid>
                                                 </Border>
 
@@ -1347,10 +1351,11 @@
                                                                 </Border.Style>
                                                                 <Grid>
                                                                     <Grid.ColumnDefinitions>
-                                                                        <ColumnDefinition Width="76" />
-                                                                        <ColumnDefinition Width="1.18*" />
-                                                                        <ColumnDefinition Width="0.92*" />
-                                                                        <ColumnDefinition Width="1.38*" />
+                                                                        <ColumnDefinition Width="72" />
+                                                                        <ColumnDefinition Width="1.12*" />
+                                                                        <ColumnDefinition Width="0.86*" />
+                                                                        <ColumnDefinition Width="1.56*" />
+                                                                        <ColumnDefinition Width="Auto" />
                                                                     </Grid.ColumnDefinitions>
                                                                     <TextBlock Grid.Column="0" Text="{Binding VisitDateDisplay}" FontSize="11.5"
                                                                                FontWeight="SemiBold" Foreground="#0B1C30" VerticalAlignment="Center" />
@@ -1385,6 +1390,14 @@
                                                                             </Style>
                                                                         </TextBlock.Style>
                                                                     </TextBlock>
+                                                                    <Button Grid.Column="4" Content="Xem"
+                                                                            Width="46" Height="22" MinHeight="22" Padding="4,0"
+                                                                            FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                                            Style="{StaticResource Clinic.Button.Secondary}"
+                                                                            ToolTip="Xem chi tiết hồ sơ bệnh án lâm sàng của lượt khám này"
+                                                                            Visibility="{Binding DataContext.Detail.CanInspectClinicalVisits, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WhenTrue}}"
+                                                                            Command="{Binding DataContext.Detail.ViewClinicalVisitCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                            CommandParameter="{Binding}" />
                                                                 </Grid>
                                                             </Border>
                                                         </DataTemplate>

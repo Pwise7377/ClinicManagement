@@ -21,6 +21,7 @@ public partial class PatientDetailViewModel : ObservableObject, INotifyDataError
     private readonly IInsuranceLookupService _insuranceLookupService;
     private readonly string _currentUserDisplayName;
     private readonly Func<int, string, Task> _onSavedAsync;
+    private readonly Func<int, Task>? _onViewClinicalVisitAsync;
     private readonly Dictionary<string, string> _errors = new(StringComparer.Ordinal);
 
     private PatientListItem? _loadedPatient;
@@ -33,7 +34,8 @@ public partial class PatientDetailViewModel : ObservableObject, INotifyDataError
         bool canEditTier,
         bool canViewClinicalDetails,
         string currentUserDisplayName,
-        Func<int, string, Task> onSavedAsync)
+        Func<int, string, Task> onSavedAsync,
+        Func<int, Task>? onViewClinicalVisitAsync = null)
     {
         _patientService = patientService ?? throw new ArgumentNullException(nameof(patientService));
         _insuranceLookupService = insuranceLookupService ?? throw new ArgumentNullException(nameof(insuranceLookupService));
@@ -44,6 +46,7 @@ public partial class PatientDetailViewModel : ObservableObject, INotifyDataError
             ? "Nhân viên tiếp đón"
             : currentUserDisplayName;
         _onSavedAsync = onSavedAsync ?? throw new ArgumentNullException(nameof(onSavedAsync));
+        _onViewClinicalVisitAsync = canViewClinicalDetails ? onViewClinicalVisitAsync : null;
 
         Genders = ["Nam", "Nữ", "Khác"];
     }
@@ -52,6 +55,7 @@ public partial class PatientDetailViewModel : ObservableObject, INotifyDataError
     public bool IsReadOnlyMode => !CanManagePatients;
     public bool CanEditTier { get; }
     public bool CanViewClinicalDetails { get; }
+    public bool CanInspectClinicalVisits => CanViewClinicalDetails && _onViewClinicalVisitAsync is not null;
     public bool IsReceptionistPrivacyMode => !CanViewClinicalDetails;
 
     public IReadOnlyList<string> Genders { get; }
@@ -218,7 +222,9 @@ public partial class PatientDetailViewModel : ObservableObject, INotifyDataError
 
     public string VisitSectionNote => IsReceptionistPrivacyMode
         ? "* Tóm tắt lượt khám hành chính phục vụ tiếp đón & hỗ trợ hẹn tái khám (không hiển thị chẩn đoán, triệu chứng và đơn thuốc — BR-13)."
-        : "* Lịch sử các lượt khám và lịch tái khám dự kiến của bệnh nhân (REC-02, REC-06).";
+        : CanInspectClinicalVisits
+            ? "* Lịch sử các lượt khám của bệnh nhân — nhấn \"Xem\" để tra cứu chi tiết hồ sơ bệnh án lâm sàng (REC-02, REC-06)."
+            : "* Lịch sử các lượt khám và lịch tái khám dự kiến của bệnh nhân (REC-02, REC-06).";
 
     public bool HasErrors => _errors.Count > 0;
     public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
@@ -614,6 +620,26 @@ public partial class PatientDetailViewModel : ObservableObject, INotifyDataError
         {
             AllergyCount = Allergies.Count;
             MarkDirtyIfUserEdit();
+        }
+    }
+
+    [RelayCommand]
+    private async Task ViewClinicalVisitAsync(PatientVisitRowViewModel? row)
+    {
+        if (!CanInspectClinicalVisits || row is null || _onViewClinicalVisitAsync is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _onViewClinicalVisitAsync(row.VisitId);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            IsFooterError = true;
+            IsFooterSuccess = false;
+            FooterMessage = ex.Message;
         }
     }
 

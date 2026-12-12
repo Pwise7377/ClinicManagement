@@ -6,17 +6,20 @@ using ClinicManagement.App.Services.Appointments;
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
 using ClinicManagement.App.Services.Billing;
+using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.ViewModels;
 using ClinicManagement.App.ViewModels.Admin;
 using ClinicManagement.App.ViewModels.Appointments;
 using ClinicManagement.App.ViewModels.Authentication;
 using ClinicManagement.App.ViewModels.Billing;
+using ClinicManagement.App.ViewModels.MedicalRecords;
 using ClinicManagement.App.ViewModels.Patients;
 using ClinicManagement.App.Views.Admin;
 using ClinicManagement.App.Views.Appointments;
 using ClinicManagement.App.Views.Authentication;
 using ClinicManagement.App.Views.Billing;
+using ClinicManagement.App.Views.MedicalRecords;
 using ClinicManagement.App.Views.Patients;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -36,6 +39,7 @@ public partial class App : Application
     private readonly IInsuranceLookupService _insuranceLookupService;
     private readonly IAppointmentService _appointmentService;
     private readonly IBillingService _billingService;
+    private readonly IMedicalRecordService _medicalRecordService;
     private MainViewModel? _activeShellViewModel;
 
     public App()
@@ -54,6 +58,9 @@ public partial class App : Application
         _insuranceLookupService = new MockInsuranceLookupService();
         _appointmentService = new InMemoryAppointmentService(_authorizationService);
         _billingService = new InMemoryBillingService(_authorizationService);
+        _medicalRecordService = new SmartMedicalRecordService(
+            new EfCoreMedicalRecordService(CreateDbContext, _sessionContext, _authorizationService),
+            new InMemoryMedicalRecordService(_sessionContext, _authorizationService));
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -102,6 +109,7 @@ public partial class App : Application
             var previewInsuranceService = new MockInsuranceLookupService();
             var previewAppointmentService = new InMemoryAppointmentService(authorizationService: null);
             var previewBillingService = new InMemoryBillingService(authorizationService: null);
+            var previewMedicalRecordService = new InMemoryMedicalRecordService(sessionContext: null, authorizationService: null);
             var previewUserName = role switch
             {
                 ShellRole.Admin => "Quản trị viên (Xem thử)",
@@ -124,6 +132,9 @@ public partial class App : Application
                         currentUserDisplayName: previewUserName,
                         bookAppointmentForPatient: role == ShellRole.Receptionist
                             ? _ => NavigateToModule(previewShell, "appointments")
+                            : null,
+                        openClinicalVisitAsync: role is ShellRole.Admin or ShellRole.Doctor
+                            ? visitId => OpenClinicalVisitDetailAsync(previewMedicalRecordService, visitId)
                             : null),
                     "appointments" => CreateAppointmentsViewModel(
                         previewAppointmentService,
@@ -131,6 +142,7 @@ public partial class App : Application
                     "invoices" => CreateBillingViewModel(
                         previewBillingService,
                         previewUserName),
+                    "examination" => CreateExaminationViewModel(previewMedicalRecordService),
                     _ => item
                 });
 
@@ -239,17 +251,28 @@ public partial class App : Application
             var currentUserName = _sessionContext.CurrentSession?.FullName ?? "Nhân viên tiếp đón";
             var canNavigateAppointments = _activeShellViewModel?.NavigationItems
                 .Any(nav => string.Equals(nav.Id, "appointments", StringComparison.Ordinal)) == true;
+            var canViewClinicalDetails = _authorizationService.HasPermission(ClinicPermission.ViewClinicalDetails);
 
             return CreatePatientsViewModel(
                 _patientService,
                 _insuranceLookupService,
                 canManagePatients: _authorizationService.HasPermission(ClinicPermission.ManagePatients),
                 canEditTier: _authorizationService.HasPermission(ClinicPermission.ManagePatientTiers),
-                canViewClinicalDetails: _authorizationService.HasPermission(ClinicPermission.ViewClinicalDetails),
+                canViewClinicalDetails: canViewClinicalDetails,
                 currentUserDisplayName: currentUserName,
                 bookAppointmentForPatient: canNavigateAppointments
                     ? _ => NavigateToModule(_activeShellViewModel, "appointments")
+                    : null,
+                openClinicalVisitAsync: canViewClinicalDetails
+                    ? visitId => OpenClinicalVisitDetailAsync(_medicalRecordService, visitId)
                     : null);
+        }
+
+        if (string.Equals(item.Id, "examination", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ViewOwnAppointments);
+            _authorizationService.EnsureAuthorized(ClinicPermission.ViewClinicalDetails);
+            return CreateExaminationViewModel(_medicalRecordService);
         }
 
         if (string.Equals(item.Id, "appointments", StringComparison.Ordinal))
@@ -268,6 +291,52 @@ public partial class App : Application
         }
 
         return item;
+    }
+
+    private ExaminationViewModel CreateExaminationViewModel(IMedicalRecordService medicalRecordService) =>
+        new(
+            medicalRecordService,
+            OpenVisitRecordDetailDialog,
+            OpenFollowUpPrintPreview,
+            ConfirmAction);
+
+    private void OpenVisitRecordDetailDialog(VisitRecordDetail visit)
+    {
+        var dialog = new VisitRecordDetailDialog(visit)
+        {
+            Owner = MainWindow
+        };
+        dialog.ShowDialog();
+    }
+
+    private void OpenFollowUpPrintPreview(
+        ExaminationSessionDetail session,
+        string diagnosis,
+        string note,
+        DateOnly followUpDate)
+    {
+        var dialog = new FollowUpPrintPreviewDialog(session, diagnosis, note, followUpDate)
+        {
+            Owner = MainWindow
+        };
+        dialog.ShowDialog();
+    }
+
+    private async Task OpenClinicalVisitDetailAsync(IMedicalRecordService medicalRecordService, int visitId)
+    {
+        var visit = await medicalRecordService.GetVisitDetailAsync(visitId);
+        if (visit is null)
+        {
+            MessageBox.Show(
+                MainWindow,
+                $"Chưa có chi tiết hồ sơ bệnh án lâm sàng cho lượt khám #{visitId}.",
+                "Chi tiết hồ sơ bệnh án",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        OpenVisitRecordDetailDialog(visit);
     }
 
     private BillingViewModel CreateBillingViewModel(
@@ -393,7 +462,8 @@ public partial class App : Application
         bool canEditTier,
         bool canViewClinicalDetails,
         string currentUserDisplayName,
-        Action<PatientListItem>? bookAppointmentForPatient) =>
+        Action<PatientListItem>? bookAppointmentForPatient,
+        Func<int, Task>? openClinicalVisitAsync = null) =>
         new(
             patientService,
             insuranceLookupService,
@@ -405,7 +475,8 @@ public partial class App : Application
             ConfirmAction,
             OpenPatientListPrintPreview,
             ExportPatientListToCsv,
-            bookAppointmentForPatient);
+            bookAppointmentForPatient,
+            openClinicalVisitAsync);
 
     private static void NavigateToModule(MainViewModel? shellViewModel, string moduleId)
     {

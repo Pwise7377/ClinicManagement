@@ -7,6 +7,7 @@ public sealed class PatientVisitRowViewModel
     public PatientVisitRowViewModel(PatientVisitSummary summary, bool isLatest)
     {
         ArgumentNullException.ThrowIfNull(summary);
+        VisitId = summary.VisitId;
         IsLatest = isLatest;
         VisitDateDisplay = summary.VisitDate.ToString("dd/MM/yyyy");
         DoctorName = summary.DoctorName;
@@ -33,6 +34,7 @@ public sealed class PatientVisitRowViewModel
         }
     }
 
+    public int VisitId { get; }
     public bool IsLatest { get; }
     public string VisitDateDisplay { get; }
     public string DoctorName { get; }
