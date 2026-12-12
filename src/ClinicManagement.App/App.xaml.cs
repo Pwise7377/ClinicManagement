@@ -8,6 +8,7 @@ using ClinicManagement.App.Services.Authorization;
 using ClinicManagement.App.Services.Billing;
 using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
+using ClinicManagement.App.Services.Prescriptions;
 using ClinicManagement.App.ViewModels;
 using ClinicManagement.App.ViewModels.Admin;
 using ClinicManagement.App.ViewModels.Appointments;
@@ -21,6 +22,7 @@ using ClinicManagement.App.Views.Authentication;
 using ClinicManagement.App.Views.Billing;
 using ClinicManagement.App.Views.MedicalRecords;
 using ClinicManagement.App.Views.Patients;
+using ClinicManagement.App.Views.Prescriptions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Win32;
@@ -40,6 +42,7 @@ public partial class App : Application
     private readonly IAppointmentService _appointmentService;
     private readonly IBillingService _billingService;
     private readonly IMedicalRecordService _medicalRecordService;
+    private readonly IPrescriptionService _prescriptionService;
     private MainViewModel? _activeShellViewModel;
 
     public App()
@@ -61,6 +64,7 @@ public partial class App : Application
         _medicalRecordService = new SmartMedicalRecordService(
             new EfCoreMedicalRecordService(CreateDbContext, _sessionContext, _authorizationService),
             new InMemoryMedicalRecordService(_sessionContext, _authorizationService));
+        _prescriptionService = new InMemoryPrescriptionService(_authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -110,6 +114,7 @@ public partial class App : Application
             var previewAppointmentService = new InMemoryAppointmentService(authorizationService: null);
             var previewBillingService = new InMemoryBillingService(authorizationService: null);
             var previewMedicalRecordService = new InMemoryMedicalRecordService(sessionContext: null, authorizationService: null);
+            var previewPrescriptionService = new InMemoryPrescriptionService(authorizationService: null);
             var previewUserName = role switch
             {
                 ShellRole.Admin => "Quản trị viên (Xem thử)",
@@ -142,7 +147,7 @@ public partial class App : Application
                     "invoices" => CreateBillingViewModel(
                         previewBillingService,
                         previewUserName),
-                    "examination" => CreateExaminationViewModel(previewMedicalRecordService),
+                    "examination" => CreateExaminationViewModel(previewMedicalRecordService, previewPrescriptionService),
                     _ => item
                 });
 
@@ -272,7 +277,7 @@ public partial class App : Application
         {
             _authorizationService.EnsureAuthorized(ClinicPermission.ViewOwnAppointments);
             _authorizationService.EnsureAuthorized(ClinicPermission.ViewClinicalDetails);
-            return CreateExaminationViewModel(_medicalRecordService);
+            return CreateExaminationViewModel(_medicalRecordService, _prescriptionService);
         }
 
         if (string.Equals(item.Id, "appointments", StringComparison.Ordinal))
@@ -293,12 +298,37 @@ public partial class App : Application
         return item;
     }
 
-    private ExaminationViewModel CreateExaminationViewModel(IMedicalRecordService medicalRecordService) =>
+    private ExaminationViewModel CreateExaminationViewModel(
+        IMedicalRecordService medicalRecordService,
+        IPrescriptionService prescriptionService) =>
         new(
             medicalRecordService,
+            prescriptionService,
             OpenVisitRecordDetailDialog,
             OpenFollowUpPrintPreview,
+            OpenPrescriptionPrintPreview,
             ConfirmAction);
+
+    private void OpenPrescriptionPrintPreview(
+        ExaminationSessionDetail session,
+        int? prescriptionId,
+        string diagnosis,
+        string doctorNote,
+        DateOnly? followUpDate,
+        IReadOnlyList<PrescriptionPrintDocumentBuilder.PrintablePrescriptionLine> lines)
+    {
+        var dialog = new PrescriptionPrintPreviewDialog(
+            session,
+            prescriptionId,
+            diagnosis,
+            doctorNote,
+            followUpDate,
+            lines)
+        {
+            Owner = MainWindow
+        };
+        dialog.ShowDialog();
+    }
 
     private void OpenVisitRecordDetailDialog(VisitRecordDetail visit)
     {
