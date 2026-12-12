@@ -64,7 +64,9 @@ public partial class App : Application
         _medicalRecordService = new SmartMedicalRecordService(
             new EfCoreMedicalRecordService(CreateDbContext, _sessionContext, _authorizationService),
             new InMemoryMedicalRecordService(_sessionContext, _authorizationService));
-        _prescriptionService = new InMemoryPrescriptionService(_authorizationService);
+        _prescriptionService = new SmartPrescriptionService(
+            new EfCorePrescriptionService(CreateDbContext, _sessionContext, _authorizationService),
+            new InMemoryPrescriptionService(_authorizationService));
     }
 
     internal ISessionContext SessionContext => _sessionContext;
