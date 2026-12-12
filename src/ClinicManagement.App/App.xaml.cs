@@ -71,7 +71,9 @@ public partial class App : Application
         _prescriptionService = new SmartPrescriptionService(
             new EfCorePrescriptionService(CreateDbContext, _sessionContext, _authorizationService),
             new InMemoryPrescriptionService(_authorizationService));
-        _dashboardService = new InMemoryDashboardService(_authorizationService);
+        _dashboardService = new SmartDashboardService(
+            new EfCoreDashboardService(CreateDbContext, _authorizationService),
+            new InMemoryDashboardService(_authorizationService));
     }
 
     internal ISessionContext SessionContext => _sessionContext;
