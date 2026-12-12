@@ -1,8 +1,10 @@
 <UserControl x:Class="ClinicManagement.App.Views.Appointments.AppointmentsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClinicManagement.App.Controls"
              Language="vi-VN"
              Loaded="OnLoaded"
+             PreviewKeyDown="OnPreviewKeyDown"
              Focusable="False">
     <UserControl.InputBindings>
         <KeyBinding Key="F3" Command="{Binding CheckInCommand}" />
@@ -151,6 +153,18 @@
                         <TextBlock Text="Dữ liệu mẫu UI" Style="{StaticResource Clinic.Text.Footer}"
                                    Foreground="{DynamicResource Shell.Text}" />
                     </Border>
+                    <controls:ShortcutHelpButton x:Name="ShortcutHelp"
+                                                 Margin="8,0,0,0"
+                                                 VerticalAlignment="Center"
+                                                 HeaderTitle="Phím tắt màn hình Lịch hẹn">
+                        <controls:ShortcutHelpButton.Shortcuts>
+                            <controls:ShortcutHelpItem KeyGesture="F3" Description="Tiếp nhận bệnh nhân đã đến" />
+                            <controls:ShortcutHelpItem KeyGesture="F4" Description="Đổi lịch hẹn đang chọn" />
+                            <controls:ShortcutHelpItem KeyGesture="F8" Description="Hủy lịch hẹn đang chọn" />
+                            <controls:ShortcutHelpItem KeyGesture="F5" Description="Làm mới dữ liệu lịch hẹn" />
+                            <controls:ShortcutHelpItem KeyGesture="Enter" Description="Tìm kiếm ngay khi đang nhập" />
+                        </controls:ShortcutHelpButton.Shortcuts>
+                    </controls:ShortcutHelpButton>
                 </StackPanel>
 
                 <!-- Left: Clean Tab Switcher (flush bottom edge on active tab) -->
@@ -292,21 +306,25 @@
                         <TextBlock DockPanel.Dock="Right" Text="{Binding StatusMessage}" VerticalAlignment="Center"
                                    Margin="12,0,0,0" Style="{StaticResource StatusFeedback}" />
                         <WrapPanel VerticalAlignment="Center">
-                            <Button Content="Tiếp nhận [F3]" Style="{StaticResource CheckInButton}"
+                            <Button Content="Tiếp nhận" Style="{StaticResource CheckInButton}"
                                     MinHeight="30" Padding="12,2" Margin="0,0,8,0"
+                                    ToolTip="Tiếp nhận bệnh nhân đã đến (F3)"
                                     Command="{Binding CheckInCommand}" />
                             <Border Width="1" Height="18" Background="#C1C7D3" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <Button Content="Đổi lịch [F4]" Style="{StaticResource Clinic.Button.Secondary}"
+                            <Button Content="Đổi lịch" Style="{StaticResource Clinic.Button.Secondary}"
                                     Background="White" MinHeight="30" Padding="12,2" Margin="0,0,6,0"
+                                    ToolTip="Đổi lịch hẹn đang chọn (F4)"
                                     Command="{Binding RescheduleCommand}" />
-                            <Button Content="Hủy lịch [F8]" Style="{StaticResource Clinic.Button.Secondary}"
+                            <Button Content="Hủy lịch" Style="{StaticResource Clinic.Button.Secondary}"
                                     Background="White" Foreground="#BA1A1A" MinHeight="30" Padding="12,2" Margin="0,0,6,0"
+                                    ToolTip="Hủy lịch hẹn đang chọn (F8)"
                                     Command="{Binding CancelAppointmentCommand}" />
                             <Button Content="Đánh dấu vắng mặt" Style="{StaticResource Clinic.Button.Secondary}"
                                     Background="White" Foreground="#414751" MinHeight="30" Padding="12,2" Margin="0,0,6,0"
                                     Command="{Binding MarkNoShowCommand}" />
-                            <Button Content="Làm mới [F5]" Style="{StaticResource Clinic.Button.Secondary}"
+                            <Button Content="Làm mới" Style="{StaticResource Clinic.Button.Secondary}"
                                     Background="White" MinHeight="30" Padding="12,2"
+                                    ToolTip="Làm mới danh sách lịch hẹn (F5)"
                                     Command="{Binding LoadCommand}" />
                         </WrapPanel>
                     </DockPanel>
@@ -595,8 +613,10 @@
 
                                 <Button Grid.Column="6" Content="Xóa lọc" Style="{StaticResource Clinic.Button.Secondary}"
                                         MinHeight="30" Padding="10,2" Command="{Binding ClearFiltersCommand}" />
-                                <Button Grid.Column="8" Content="Làm mới [F5]" Style="{StaticResource Clinic.Button.Secondary}"
-                                        MinHeight="30" Padding="10,2" Command="{Binding LoadCommand}" />
+                                <Button Grid.Column="8" Content="Làm mới" Style="{StaticResource Clinic.Button.Secondary}"
+                                        MinHeight="30" Padding="10,2"
+                                        ToolTip="Làm mới lịch tuần (F5)"
+                                        Command="{Binding LoadCommand}" />
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -986,8 +1006,9 @@
                                 BorderThickness="0,1,0,0" Padding="10"
                                 Visibility="{Binding HasSelectedAppointment, Converter={StaticResource WhenTrue}}">
                             <StackPanel>
-                                <Button Content="Tiếp nhận bệnh nhân [F3]" Style="{StaticResource CheckInButton}"
+                                <Button Content="Tiếp nhận bệnh nhân" Style="{StaticResource CheckInButton}"
                                         MinHeight="34" Margin="0,0,0,8"
+                                        ToolTip="Tiếp nhận bệnh nhân đã đến (F3)"
                                         Command="{Binding CheckInCommand}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -997,10 +1018,10 @@
                                         <ColumnDefinition Width="6" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Content="Đổi lịch [F4]" Style="{StaticResource Clinic.Button.Primary}"
-                                            MinHeight="32" Command="{Binding RescheduleCommand}" />
-                                    <Button Grid.Column="2" Content="Hủy lịch [F8]" Style="{StaticResource Clinic.Button.Danger}"
-                                            MinHeight="32" Command="{Binding CancelAppointmentCommand}" />
+                                    <Button Grid.Column="0" Content="Đổi lịch" Style="{StaticResource Clinic.Button.Primary}"
+                                            MinHeight="32" ToolTip="Đổi lịch hẹn đang chọn (F4)" Command="{Binding RescheduleCommand}" />
+                                    <Button Grid.Column="2" Content="Hủy lịch" Style="{StaticResource Clinic.Button.Danger}"
+                                            MinHeight="32" ToolTip="Hủy lịch hẹn đang chọn (F8)" Command="{Binding CancelAppointmentCommand}" />
                                     <Button Grid.Column="4" Content="Vắng mặt" Style="{StaticResource Clinic.Button.Secondary}"
                                             MinHeight="32" Padding="8,2" Command="{Binding MarkNoShowCommand}" />
                                 </Grid>

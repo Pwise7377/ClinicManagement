@@ -29,23 +29,18 @@ public partial class PatientsView : UserControl
         }
     }
 
-    private void OnShortcutHelpClicked(object sender, RoutedEventArgs e)
-    {
-        ShortcutHelpPopup.IsOpen = !ShortcutHelpPopup.IsOpen;
-    }
-
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.F1)
         {
-            ShortcutHelpPopup.IsOpen = !ShortcutHelpPopup.IsOpen;
+            ShortcutHelp.Toggle();
             e.Handled = true;
             return;
         }
 
-        if (e.Key == Key.Escape && ShortcutHelpPopup.IsOpen)
+        if (e.Key == Key.Escape && ShortcutHelp.IsPopupOpen)
         {
-            ShortcutHelpPopup.IsOpen = false;
+            ShortcutHelp.Close();
             e.Handled = true;
             return;
         }

@@ -29,4 +29,20 @@ public partial class BillingView : UserControl
             viewModel.OpenInvoiceInCashierCommand.Execute(row);
         }
     }
+
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F1)
+        {
+            ShortcutHelp.Toggle();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Escape && ShortcutHelp.IsPopupOpen)
+        {
+            ShortcutHelp.Close();
+            e.Handled = true;
+        }
+    }
 }

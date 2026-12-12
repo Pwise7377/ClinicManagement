@@ -1,9 +1,15 @@
 <UserControl x:Class="ClinicManagement.App.Views.Admin.AccountsManagementView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClinicManagement.App.Controls"
              Language="vi-VN"
              Loaded="OnLoaded"
+             PreviewKeyDown="OnPreviewKeyDown"
              Focusable="False">
+    <UserControl.InputBindings>
+        <KeyBinding Key="F2" Command="{Binding CreateAccountCommand}" />
+        <KeyBinding Key="F5" Command="{Binding LoadAccountsCommand}" />
+    </UserControl.InputBindings>
     <UserControl.Resources>
         <Style x:Key="StatusFeedback" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
             <Setter Property="TextWrapping" Value="Wrap" />
@@ -43,10 +49,25 @@
     <DockPanel Margin="{StaticResource Clinic.Space.MD}">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <controls:ShortcutHelpButton x:Name="ShortcutHelp"
+                                             Margin="0,0,8,0"
+                                             VerticalAlignment="Center"
+                                             HeaderTitle="Phím tắt màn hình Tài khoản">
+                    <controls:ShortcutHelpButton.Shortcuts>
+                        <controls:ShortcutHelpItem KeyGesture="F2" Description="Tạo tài khoản truy cập mới" />
+                        <controls:ShortcutHelpItem KeyGesture="F3" Description="Chuyển nhanh tới ô tìm kiếm" />
+                        <controls:ShortcutHelpItem KeyGesture="F5" Description="Làm mới danh sách tài khoản" />
+                        <controls:ShortcutHelpItem KeyGesture="Enter" Description="Tìm kiếm ngay khi đang nhập" />
+                    </controls:ShortcutHelpButton.Shortcuts>
+                </controls:ShortcutHelpButton>
                 <Button Content="Làm mới" Style="{StaticResource Clinic.Button.Secondary}"
-                        Margin="0,0,8,0" MinWidth="96" Command="{Binding LoadAccountsCommand}" />
+                        Margin="0,0,8,0" MinWidth="96"
+                        ToolTip="Làm mới danh sách tài khoản (F5)"
+                        Command="{Binding LoadAccountsCommand}" />
                 <Button Content="+ Tạo tài khoản" Style="{StaticResource Clinic.Button.Primary}"
-                        MinWidth="140" Command="{Binding CreateAccountCommand}" />
+                        MinWidth="140"
+                        ToolTip="Mở form tạo tài khoản mới (F2)"
+                        Command="{Binding CreateAccountCommand}" />
             </StackPanel>
             <StackPanel>
                 <TextBlock Text="Quản lý tài khoản" Style="{StaticResource Clinic.Text.PageTitle}"
@@ -68,10 +89,10 @@
                         <ColumnDefinition Width="12" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" Style="{StaticResource Clinic.TextBox}"
+                    <TextBox x:Name="SearchInput" Grid.Column="0" Style="{StaticResource Clinic.TextBox}"
                              VerticalContentAlignment="Center"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                             ToolTip="Tìm theo tên đăng nhập, họ tên hoặc số điện thoại"
+                             ToolTip="Tìm theo tên đăng nhập, họ tên hoặc số điện thoại (F3)"
                              AutomationProperties.Name="Tìm kiếm tài khoản">
                         <TextBox.InputBindings>
                             <KeyBinding Key="Return" Command="{Binding LoadAccountsCommand}" />
