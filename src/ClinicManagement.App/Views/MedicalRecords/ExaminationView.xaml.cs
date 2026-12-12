@@ -77,11 +77,20 @@ public partial class ExaminationView : UserControl
             return;
         }
 
-        if (e.Key == Key.F3 && vm.IsQueueView)
+        if (e.Key == Key.F3)
         {
-            QueueSearchInput.Focus();
-            QueueSearchInput.SelectAll();
-            e.Handled = true;
+            if (vm.IsQueueView)
+            {
+                QueueSearchInput.Focus();
+                QueueSearchInput.SelectAll();
+                e.Handled = true;
+            }
+            else if (vm.IsExamView && vm.IsPrescriptionTab)
+            {
+                PrescriptionTab.FocusMedicineSearch();
+                e.Handled = true;
+            }
+
             return;
         }
 
@@ -108,6 +117,17 @@ public partial class ExaminationView : UserControl
             return;
         }
 
+        if (e.Key == Key.S && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && vm.IsExamView)
+        {
+            if (vm.Prescription.SavePrescriptionCommand.CanExecute(null))
+            {
+                _ = vm.Prescription.SavePrescriptionCommand.ExecuteAsync(null);
+                e.Handled = true;
+            }
+
+            return;
+        }
+
         if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control && vm.IsExamView)
         {
             if (vm.SaveDraftCommand.CanExecute(null))
@@ -121,7 +141,12 @@ public partial class ExaminationView : UserControl
 
         if (e.Key == Key.P && Keyboard.Modifiers == ModifierKeys.Control && vm.IsExamView)
         {
-            if (vm.PrintFollowUpSlipCommand.CanExecute(null))
+            if (vm.IsPrescriptionTab && vm.Prescription.PrintPrescriptionCommand.CanExecute(null))
+            {
+                vm.Prescription.PrintPrescriptionCommand.Execute(null);
+                e.Handled = true;
+            }
+            else if (vm.PrintFollowUpSlipCommand.CanExecute(null))
             {
                 vm.PrintFollowUpSlipCommand.Execute(null);
                 e.Handled = true;

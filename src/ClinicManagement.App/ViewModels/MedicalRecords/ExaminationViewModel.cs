@@ -5,6 +5,8 @@ using System.Data.Common;
 using System.Globalization;
 using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
+using ClinicManagement.App.Services.Prescriptions;
+using ClinicManagement.App.ViewModels.Prescriptions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -24,15 +26,28 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
 
     public ExaminationViewModel(
         IMedicalRecordService medicalRecordService,
+        IPrescriptionService prescriptionService,
         Action<VisitRecordDetail> openVisitDetailDialog,
         Action<ExaminationSessionDetail, string, string, DateOnly> openFollowUpPrintPreview,
+        Action<ExaminationSessionDetail, int?, string, string, DateOnly?, IReadOnlyList<PrescriptionPrintDocumentBuilder.PrintablePrescriptionLine>> openPrescriptionPrintPreview,
         Func<string, string, bool> confirmAction)
     {
         _medicalRecordService = medicalRecordService ?? throw new ArgumentNullException(nameof(medicalRecordService));
+        ArgumentNullException.ThrowIfNull(prescriptionService);
         _openVisitDetailDialog = openVisitDetailDialog ?? throw new ArgumentNullException(nameof(openVisitDetailDialog));
         _openFollowUpPrintPreview = openFollowUpPrintPreview ?? throw new ArgumentNullException(nameof(openFollowUpPrintPreview));
+        ArgumentNullException.ThrowIfNull(openPrescriptionPrintPreview);
         _confirmAction = confirmAction ?? throw new ArgumentNullException(nameof(confirmAction));
+
+        Prescription = new PrescriptionTabViewModel(
+            prescriptionService,
+            openPrescriptionPrintPreview,
+            confirmAction,
+            HandlePrescriptionSaved,
+            HandlePrescriptionDirtyChanged);
     }
+
+    public PrescriptionTabViewModel Prescription { get; }
 
     public bool IsMockDataSource => _medicalRecordService.IsMockDataSource;
 
@@ -144,10 +159,15 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
     private ExaminationSessionDetail? _activeSession;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDiagnosisTab))]
+    [NotifyPropertyChangedFor(nameof(IsPrescriptionTab))]
     [NotifyPropertyChangedFor(nameof(IsFollowUpTab))]
-    private bool _isDiagnosisTab = true;
+    [NotifyPropertyChangedFor(nameof(SessionStateBadge))]
+    private int _activeTabIndex;
 
-    public bool IsFollowUpTab => !IsDiagnosisTab;
+    public bool IsDiagnosisTab => ActiveTabIndex == 0;
+    public bool IsPrescriptionTab => ActiveTabIndex == 1;
+    public bool IsFollowUpTab => ActiveTabIndex == 2;
 
     [ObservableProperty]
     private string _symptoms = string.Empty;
@@ -195,6 +215,8 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
         null => string.Empty,
         { CanCurrentDoctorEdit: false } => "CHỈ XEM (BÁC SĨ KHÁC)",
         { AppointmentStatus: "Đã khám" } => "ĐÃ KHÁM XONG",
+        _ when IsPrescriptionTab => "ĐANG KHÁM (KÊ ĐƠN THUỐC)",
+        _ when IsFollowUpTab => "ĐANG KHÁM (HẸN TÁI KHÁM)",
         _ => "ĐANG KHÁM LÂM SÀNG"
     };
 
@@ -224,6 +246,13 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
     {
         get
         {
+            if (Prescription.HasItems)
+            {
+                return Prescription.HasSavedPrescription && !Prescription.HasUnsavedPrescriptionChanges
+                    ? $"Đã kê {Prescription.ItemCount} thuốc (Đơn #{Prescription.PrescriptionId})"
+                    : $"Đang soạn {Prescription.ItemCount} thuốc (chưa lưu)";
+            }
+
             var visit = ActiveSession?.CurrentVisit;
             if (visit is null || visit.PrescriptionItems.Count == 0)
             {
@@ -347,10 +376,15 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
     partial void OnDiagnosisChanged(string value)
     {
         ClearFieldError(nameof(Diagnosis), nameof(DiagnosisError));
+        Prescription.SyncClinicalContext(value, Note, HasFollowUpDate && FollowUpDate.HasValue ? DateOnly.FromDateTime(FollowUpDate.Value) : null);
         MarkDirtyIfUserEdit();
     }
 
-    partial void OnNoteChanged(string value) => MarkDirtyIfUserEdit();
+    partial void OnNoteChanged(string value)
+    {
+        Prescription.SyncClinicalContext(Diagnosis, value, HasFollowUpDate && FollowUpDate.HasValue ? DateOnly.FromDateTime(FollowUpDate.Value) : null);
+        MarkDirtyIfUserEdit();
+    }
 
     partial void OnHasFollowUpDateChanged(bool value)
     {
@@ -366,6 +400,7 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
                 ClearFieldError(nameof(FollowUpDate), nameof(FollowUpDateError));
             }
 
+            Prescription.SyncClinicalContext(Diagnosis, Note, value && FollowUpDate.HasValue ? DateOnly.FromDateTime(FollowUpDate.Value) : null);
             MarkDirtyIfUserEdit();
         }
     }
@@ -373,6 +408,7 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
     partial void OnFollowUpDateChanged(DateTime? value)
     {
         ClearFieldError(nameof(FollowUpDate), nameof(FollowUpDateError));
+        Prescription.SyncClinicalContext(Diagnosis, Note, HasFollowUpDate && value.HasValue ? DateOnly.FromDateTime(value.Value) : null);
         MarkDirtyIfUserEdit();
     }
 
@@ -491,8 +527,14 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
             }
 
             HydrateSession(session);
+            await Prescription.LoadForSessionAsync(
+                session,
+                Diagnosis,
+                Note,
+                HasFollowUpDate && FollowUpDate.HasValue ? DateOnly.FromDateTime(FollowUpDate.Value) : null);
+            OnPropertyChanged(nameof(PrescriptionLinkSummary));
             IsQueueView = false;
-            IsDiagnosisTab = true;
+            ActiveTabIndex = 0;
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -517,11 +559,11 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
     [RelayCommand]
     private async Task BackToQueueAsync()
     {
-        if (HasUnsavedChanges)
+        if (HasUnsavedChanges || Prescription.HasUnsavedPrescriptionChanges)
         {
             var discard = _confirmAction(
                 "Thay đổi chưa được lưu",
-                "Hồ sơ bệnh án hiện tại có nội dung chưa lưu. Bạn có chắc muốn quay lại danh sách chờ khám và bỏ các thay đổi này?");
+                "Hồ sơ bệnh án hoặc đơn thuốc hiện tại có nội dung chưa lưu. Bạn có chắc muốn quay lại danh sách chờ khám và bỏ các thay đổi này?");
             if (!discard)
             {
                 return;
@@ -529,15 +571,19 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
         }
 
         HasUnsavedChanges = false;
+        Prescription.ClearSession();
         IsQueueView = true;
         await LoadQueueAsync();
     }
 
     [RelayCommand]
-    private void SwitchToDiagnosisTab() => IsDiagnosisTab = true;
+    private void SwitchToDiagnosisTab() => ActiveTabIndex = 0;
 
     [RelayCommand]
-    private void SwitchToFollowUpTab() => IsDiagnosisTab = false;
+    private void SwitchToPrescriptionTab() => ActiveTabIndex = 1;
+
+    [RelayCommand]
+    private void SwitchToFollowUpTab() => ActiveTabIndex = 2;
 
     [RelayCommand]
     private void AppendSymptomTemplate(string? snippet)
@@ -625,9 +671,24 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
 
         if (!ValidateExamFields())
         {
+            ActiveTabIndex = 0;
             IsExamFooterError = true;
             ExamFooterMessage = "Vui lòng nhập đầy đủ triệu chứng, chẩn đoán và kiểm tra ngày tái khám.";
             return;
+        }
+
+        if (completeExamination && Prescription.HasUnsavedPrescriptionChanges && Prescription.HasItems)
+        {
+            var rxSaved = await Prescription.SavePrescriptionAsync();
+            if (!rxSaved)
+            {
+                ActiveTabIndex = 1;
+                IsExamFooterError = true;
+                ExamFooterMessage = string.IsNullOrWhiteSpace(Prescription.StatusMessage)
+                    ? "Vui lòng xử lý cảnh báo đơn thuốc trước khi hoàn tất khám."
+                    : Prescription.StatusMessage;
+                return;
+            }
         }
 
         IsBusy = true;
@@ -730,6 +791,25 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
         finally
         {
             _isHydrating = false;
+        }
+    }
+
+    private void HandlePrescriptionSaved(PrescriptionDetailModel saved)
+    {
+        OnPropertyChanged(nameof(PrescriptionLinkSummary));
+        IsExamFooterError = false;
+        IsExamFooterSuccess = true;
+        ExamFooterMessage = $"Đã lưu đơn thuốc #Đơn {saved.PrescriptionId} ({saved.Items.Count} thuốc) và cập nhật tồn kho.";
+    }
+
+    private void HandlePrescriptionDirtyChanged()
+    {
+        OnPropertyChanged(nameof(PrescriptionLinkSummary));
+        if (Prescription.HasUnsavedPrescriptionChanges)
+        {
+            IsExamFooterError = false;
+            IsExamFooterSuccess = false;
+            ExamFooterMessage = "Đơn thuốc có thay đổi chưa lưu.";
         }
     }
 
