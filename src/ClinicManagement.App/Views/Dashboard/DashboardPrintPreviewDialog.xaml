@@ -1,0 +1,44 @@
+<Window x:Class="ClinicManagement.App.Views.Dashboard.DashboardPrintPreviewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Xem trước &amp; In báo cáo tổng quan — MedClinic"
+        Style="{StaticResource Clinic.Window}"
+        Language="vi-VN"
+        Width="880"
+        Height="760"
+        MinWidth="680"
+        MinHeight="520"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        UseLayoutRounding="True"
+        Background="#E2E8F0">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Panel}"
+                BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1" Padding="14,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Đóng" Style="{StaticResource Clinic.Button.Secondary}"
+                            Height="32" MinHeight="32" MinWidth="82" Margin="0,0,8,0"
+                            IsCancel="True"
+                            ToolTip="Đóng cửa sổ xem trước (Esc)" />
+                    <Button Content="In / Xuất PDF..." Style="{StaticResource Clinic.Button.Primary}"
+                            Height="32" MinHeight="32" MinWidth="136"
+                            Click="OnPrintClicked"
+                            ToolTip="Mở hộp thoại in hoặc chọn Microsoft Print to PDF (NFR-08)" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="PreviewTitleText" Text="Báo cáo tổng quan quản trị phòng khám" FontSize="14.5" FontWeight="Bold" Foreground="#0B1C30" />
+                    <TextBlock Text="Chọn máy in vật lý hoặc 'Microsoft Print to PDF' để xuất file PDF (NFR-08)."
+                               FontSize="11.5" Foreground="#475569" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <FlowDocumentScrollViewer x:Name="DocumentViewer"
+                                  Margin="14"
+                                  Background="#FFFFFF"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  IsToolBarVisible="True" />
+    </DockPanel>
+</Window>
