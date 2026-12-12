@@ -32,7 +32,8 @@ public partial class PatientsViewModel : ObservableObject
         Func<string, string, bool> confirmAction,
         Action<IReadOnlyList<PatientListItem>, string>? printPatientList = null,
         Func<IReadOnlyList<PatientListItem>, string?>? exportPatientCsv = null,
-        Action<PatientListItem>? bookAppointmentForPatient = null)
+        Action<PatientListItem>? bookAppointmentForPatient = null,
+        Func<int, Task>? openClinicalVisitAsync = null)
     {
         _patientService = patientService ?? throw new ArgumentNullException(nameof(patientService));
         ArgumentNullException.ThrowIfNull(insuranceLookupService);
@@ -52,7 +53,8 @@ public partial class PatientsViewModel : ObservableObject
             canEditTier,
             canViewClinicalDetails,
             currentUserDisplayName,
-            HandleDetailSavedAsync);
+            HandleDetailSavedAsync,
+            openClinicalVisitAsync);
 
         TierFilterOptions =
         [
