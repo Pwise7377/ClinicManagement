@@ -55,10 +55,12 @@
         <!-- DIALOG FOOTER -->
         <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Quay lại [Esc]" Style="{StaticResource Clinic.Button.Secondary}" IsCancel="True"
-                        Background="White" MinWidth="124" Margin="0,0,8,0" />
-                <Button Content="Xác nhận đổi lịch [F2]" Style="{StaticResource Clinic.Button.Primary}" IsDefault="True"
-                        MinWidth="178" Command="{Binding SubmitCommand}" />
+                <Button Content="Quay lại" Style="{StaticResource Clinic.Button.Secondary}" IsCancel="True"
+                        Background="White" MinWidth="104" Margin="0,0,8,0"
+                        ToolTip="Đóng hộp thoại (Esc)" />
+                <Button Content="Xác nhận đổi lịch" Style="{StaticResource Clinic.Button.Primary}" IsDefault="True"
+                        MinWidth="156" Command="{Binding SubmitCommand}"
+                        ToolTip="Lưu thời gian lịch hẹn mới (F2)" />
             </StackPanel>
         </Border>
 
