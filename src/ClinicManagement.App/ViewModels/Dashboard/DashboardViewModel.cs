@@ -246,6 +246,7 @@ public partial class DashboardViewModel : ObservableObject
         try
         {
             var snapshot = await _dashboardService.GetDashboardSnapshotAsync(period);
+            OnPropertyChanged(nameof(IsMockDataSource));
             _currentSnapshot = snapshot;
 
             HydrateKpis(snapshot);
@@ -496,13 +497,16 @@ public partial class DashboardViewModel : ObservableObject
         var totalVisits = rows.Sum(r => r.VisitCount);
         var totalRev = rows.Sum(r => r.Revenue);
         var onDuty = rows.Count(r => string.Equals(r.ShiftStatus, "Đang trực", StringComparison.OrdinalIgnoreCase));
-        var doneShift = rows.Count - onDuty;
+        var doneShift = rows.Count(r => string.Equals(r.ShiftStatus, "Hoàn thành ca", StringComparison.OrdinalIgnoreCase));
+        var otherShift = rows.Count - onDuty - doneShift;
 
         DoctorTotalVisitsDisplay = $"{totalVisits:N0} lượt";
         DoctorTotalRevenueDisplay = $"{totalRev:N0} đ";
         DoctorShiftStatusSummary = rows.Count == 0
             ? string.Empty
-            : $"{onDuty} Đang trực • {doneShift} Hoàn thành ca";
+            : otherShift == 0
+                ? $"{onDuty} Đang trực • {doneShift} Hoàn thành ca"
+                : $"{onDuty} Đang trực • {doneShift} Hoàn thành ca • {otherShift} Ngoài ca";
     }
 
     private static (string Badge, bool IsPositive) FormatDelta(decimal current, decimal previous, string suffix)
