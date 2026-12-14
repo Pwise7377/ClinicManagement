@@ -850,7 +850,7 @@
                                                                                     <Setter Property="BorderThickness" Value="0,0,0,1" />
                                                                                 </DataTrigger>
                                                                                 <DataTrigger Binding="{Binding IsTodayColumn}" Value="True">
-                                                                                    <Setter Property="Background" Value="#F5F9FF" />
+                                                                                    <Setter Property="Background" Value="{DynamicResource Theme.SurfaceTinted}" />
                                                                                 </DataTrigger>
                                                                             </Style.Triggers>
                                                                         </Style>

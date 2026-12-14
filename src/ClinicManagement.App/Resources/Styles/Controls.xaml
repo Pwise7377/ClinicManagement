@@ -215,6 +215,13 @@
         <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
         <Setter Property="Padding" Value="8,5" />
     </Style>
+    <Style TargetType="DatePickerTextBox" BasedOn="{StaticResource Clinic.FontDefaults}">
+        <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Theme.TextPrimary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
     <Style TargetType="Label" BasedOn="{StaticResource Clinic.Label}" />
     <Style TargetType="CheckBox" BasedOn="{StaticResource Clinic.CheckBox}" />
     <Style TargetType="RadioButton" BasedOn="{StaticResource Clinic.RadioButton}" />
@@ -222,6 +229,10 @@
     <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource Clinic.FontDefaults}">
         <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size.Compact}" />
         <Setter Property="FontWeight" Value="{DynamicResource Clinic.Font.Weight.SemiBold}" />
+        <Setter Property="Background" Value="{DynamicResource Shell.Panel}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="{StaticResource Clinic.Padding.Control}" />
     </Style>
     <Style TargetType="DataGridCell" BasedOn="{StaticResource Clinic.FontDefaults}">
