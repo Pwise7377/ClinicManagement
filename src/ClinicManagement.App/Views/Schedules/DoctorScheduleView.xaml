@@ -14,22 +14,6 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="WhenTrue" />
 
-        <Style x:Key="CompactTextBox" TargetType="TextBox" BasedOn="{StaticResource Clinic.TextBox}">
-            <Setter Property="Height" Value="30" />
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
-        <Style x:Key="CompactComboBox" TargetType="ComboBox" BasedOn="{StaticResource Clinic.ComboBox}">
-            <Setter Property="Height" Value="30" />
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
         <Style x:Key="ShiftPillButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Padding" Value="0" />
@@ -195,7 +179,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="6" Background="#1971C2" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="6" Background="{DynamicResource Shell.Active}" Margin="0,0,10,0" VerticalAlignment="Center">
                         <TextBlock Text="LV" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -257,7 +241,7 @@
                 <Grid Grid.Column="2">
                     <TextBox x:Name="SearchBox"
                              Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource CompactTextBox}"
+                             Style="{StaticResource Clinic.TextBox.Compact}"
                              KeyDown="OnSearchBoxKeyDown" />
                     <TextBlock Text="Tìm kiếm tên bác sĩ..." IsHitTestVisible="False" VerticalAlignment="Center"
                                Margin="10,0,8,0" FontSize="12" Foreground="#94A3B8">
@@ -278,7 +262,7 @@
                           ItemsSource="{Binding SpecialtyFilters}"
                           SelectedItem="{Binding SelectedSpecialtyFilter}"
                           DisplayMemberPath="Label"
-                          Style="{StaticResource CompactComboBox}" />
+                          Style="{StaticResource Clinic.ComboBox.Compact}" />
 
                 <StackPanel Grid.Column="6" Orientation="Horizontal">
                     <Button Content="Tìm" Command="{Binding LoadCommand}"

@@ -111,19 +111,6 @@
             </Setter>
         </Style>
 
-        <Style x:Key="QueueColumnHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Clinic.FontDefaults}">
-            <Setter Property="Height" Value="34" />
-            <Setter Property="Background" Value="#EFF4FF" />
-            <Setter Property="Foreground" Value="#475569" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="BorderBrush" Value="#CBD5E1" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
         <Style x:Key="QueueRow" TargetType="DataGridRow">
             <Setter Property="Background" Value="#FFFFFF" />
             <Setter Property="Foreground" Value="#0B1C30" />
@@ -141,42 +128,19 @@
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsInProgress}" Value="True">
                                 <Setter TargetName="RowBorder" Property="Background" Value="#F0F7FF" />
-                                <Setter TargetName="Stripe" Property="Background" Value="#1971C2" />
+                                <Setter TargetName="Stripe" Property="Background" Value="{DynamicResource Shell.Active}" />
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="RowBorder" Property="Background" Value="#EDF4FF" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="RowBorder" Property="Background" Value="#DCE9FF" />
-                                <Setter TargetName="Stripe" Property="Background" Value="#00589E" />
+                                <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Shell.Panel}" />
+                                <Setter TargetName="Stripe" Property="Background" Value="{DynamicResource Shell.Brand}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>
-
-        <Style x:Key="CenteredCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="#0B1C30" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="DataGridCell">
-                        <Border Background="Transparent" SnapsToDevicePixels="True">
-                            <ContentPresenter VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="Foreground" Value="#0B1C30" />
-                </Trigger>
-            </Style.Triggers>
         </Style>
 
         <Style x:Key="QueueStatusStrip" TargetType="Border">
@@ -297,7 +261,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="4" Background="#1971C2" BorderBrush="#00589E" BorderThickness="1" CornerRadius="6" Padding="12,9">
+                <Border Grid.Column="4" Background="{DynamicResource Shell.Active}" BorderBrush="{DynamicResource Shell.Brand}" BorderThickness="1" CornerRadius="6" Padding="12,9">
                     <StackPanel>
                         <TextBlock Text="ĐANG KHÁM" FontSize="10" FontWeight="Bold" Foreground="#DCE9FF" />
                         <TextBlock Text="{Binding InProgressCount, StringFormat='{}{0:D2}'}" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,2,0,0" />
@@ -456,9 +420,9 @@
                                   ItemsSource="{Binding QueueItems}"
                                   SelectedItem="{Binding SelectedQueueItem, Mode=TwoWay}"
                                   Style="{StaticResource Clinic.DataGrid}"
-                                  ColumnHeaderStyle="{StaticResource QueueColumnHeader}"
+                                  ColumnHeaderStyle="{StaticResource Clinic.DataGrid.ColumnHeader.Compact}"
                                   RowStyle="{StaticResource QueueRow}"
-                                  CellStyle="{StaticResource CenteredCell}"
+                                  CellStyle="{StaticResource Clinic.DataGrid.Cell.Centered}"
                                   AutoGenerateColumns="False"
                                   IsReadOnly="True"
                                   CanUserAddRows="False"
@@ -855,8 +819,7 @@
                     <ColumnDefinition Width="0.72*" MinWidth="500" />
                 </Grid.ColumnDefinitions>
 
-                <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                              Background="Transparent" ResizeBehavior="PreviousAndNext" Cursor="SizeWE" />
+                <GridSplitter Grid.Column="1" Style="{StaticResource Clinic.GridSplitter.Vertical}" />
 
                 <!-- LEFT COLUMN: CHRONOLOGICAL CLINICAL HISTORY (REC-02) -->
                 <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" ClipToBounds="True">

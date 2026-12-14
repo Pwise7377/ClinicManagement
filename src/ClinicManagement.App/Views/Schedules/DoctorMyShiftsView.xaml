@@ -82,21 +82,6 @@
             </Setter>
         </Style>
 
-        <Style x:Key="StatusToastBar" TargetType="Border">
-            <Setter Property="Background" Value="#ECFDF5" />
-            <Setter Property="BorderBrush" Value="#A7F3D0" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="Padding" Value="14,6" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsError}" Value="True">
-                    <Setter Property="Background" Value="#FEF2F2" />
-                    <Setter Property="BorderBrush" Value="#FECACA" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding StatusMessage}" Value="">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
     </UserControl.Resources>
 
     <DockPanel Background="{DynamicResource Shell.Canvas}">
@@ -131,7 +116,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="6" Background="#1971C2" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="6" Background="{DynamicResource Shell.Active}" Margin="0,0,10,0" VerticalAlignment="Center">
                         <TextBlock Text="LT" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -160,7 +145,7 @@
         </Border>
 
         <!-- STATUS TOAST -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource StatusToastBar}">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Clinic.StatusToastBar}">
             <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
@@ -305,22 +290,12 @@
             </Border>
 
             <!-- SPLITTER -->
-            <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          Background="Transparent" ShowsPreview="False" ResizeBehavior="PreviousAndNext" Cursor="SizeWE">
-                <GridSplitter.Template>
-                    <ControlTemplate TargetType="GridSplitter">
-                        <Border Background="Transparent">
-                            <Border Width="2" Height="36" CornerRadius="1" Background="#CBD5E1"
-                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </GridSplitter.Template>
-            </GridSplitter>
+            <GridSplitter Grid.Column="1" Style="{StaticResource Clinic.GridSplitter.Vertical}" />
 
             <!-- RIGHT: SELECTED DAY DETAIL PANEL -->
             <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Background="#00589E" Padding="12,9" CornerRadius="5,5,0,0">
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Brand}" Padding="12,9" CornerRadius="5,5,0,0">
                         <StackPanel>
                             <TextBlock Text="Chi tiết ca trực trong ngày" FontSize="11" Foreground="#DCE9FF" />
                             <TextBlock Text="{Binding SelectedDateTitle}" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,1,0,0" />

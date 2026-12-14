@@ -15,22 +15,6 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="WhenTrue" />
 
-        <Style x:Key="CompactTextBox" TargetType="TextBox" BasedOn="{StaticResource Clinic.TextBox}">
-            <Setter Property="Height" Value="30" />
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="FontSize" Value="12.5" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
-        <Style x:Key="CompactComboBox" TargetType="ComboBox" BasedOn="{StaticResource Clinic.ComboBox}">
-            <Setter Property="Height" Value="30" />
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
         <Style x:Key="RowActionButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
             <Setter Property="Height" Value="24" />
             <Setter Property="MinHeight" Value="24" />
@@ -66,80 +50,6 @@
             <Setter Property="BorderBrush" Value="#CBD5E1" />
         </Style>
 
-        <Style x:Key="CatalogColumnHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Clinic.FontDefaults}">
-            <Setter Property="Height" Value="34" />
-            <Setter Property="Background" Value="#EFF4FF" />
-            <Setter Property="Foreground" Value="#475569" />
-            <Setter Property="FontSize" Value="10.5" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Padding" Value="10,0" />
-            <Setter Property="BorderBrush" Value="#CBD5E1" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
-        <Style x:Key="CatalogRow" TargetType="DataGridRow">
-            <Setter Property="Background" Value="#FFFFFF" />
-            <Setter Property="Foreground" Value="#0B1C30" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="DataGridRow">
-                        <Border x:Name="RowBorder" Background="{TemplateBinding Background}"
-                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
-                            <DataGridCellsPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="RowBorder" Property="Background" Value="#F8FAFC" />
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="RowBorder" Property="Background" Value="#EFF6FF" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="CenteredCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="#0B1C30" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="DataGridCell">
-                        <Border Background="Transparent" SnapsToDevicePixels="True">
-                            <ContentPresenter VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="Foreground" Value="#0B1C30" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="StatusToastBar" TargetType="Border">
-            <Setter Property="Background" Value="#ECFDF5" />
-            <Setter Property="BorderBrush" Value="#A7F3D0" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="Padding" Value="14,6" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsError}" Value="True">
-                    <Setter Property="Background" Value="#FEF2F2" />
-                    <Setter Property="BorderBrush" Value="#FECACA" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding StatusMessage}" Value="">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
     </UserControl.Resources>
 
     <DockPanel Background="{DynamicResource Shell.Canvas}">
@@ -183,7 +93,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="6" Background="#1971C2" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="6" Background="{DynamicResource Shell.Active}" Margin="0,0,10,0" VerticalAlignment="Center">
                         <TextBlock Text="DV" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -215,7 +125,7 @@
         <!-- =============================================================== -->
         <!-- 2. STATUS TOAST BAR                                             -->
         <!-- =============================================================== -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource StatusToastBar}">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Clinic.StatusToastBar}">
             <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
@@ -288,7 +198,7 @@
                 <Grid Grid.Column="0">
                     <TextBox x:Name="SearchBox"
                              Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource CompactTextBox}"
+                             Style="{StaticResource Clinic.TextBox.Compact}"
                              KeyDown="OnSearchBoxKeyDown"
                              ToolTip="Tìm theo tên dịch vụ, mã dịch vụ (Ctrl+F)" />
                     <TextBlock Text="Tìm theo tên dịch vụ, mã dịch vụ..."
@@ -311,18 +221,18 @@
                           ItemsSource="{Binding InsuranceFilters}"
                           SelectedItem="{Binding SelectedInsuranceFilter}"
                           DisplayMemberPath="Label"
-                          Style="{StaticResource CompactComboBox}" />
+                          Style="{StaticResource Clinic.ComboBox.Compact}" />
 
                 <ComboBox Grid.Column="4"
                           ItemsSource="{Binding CategoryFilters}"
                           SelectedItem="{Binding SelectedCategoryFilter}"
-                          Style="{StaticResource CompactComboBox}" />
+                          Style="{StaticResource Clinic.ComboBox.Compact}" />
 
                 <ComboBox Grid.Column="6"
                           ItemsSource="{Binding StatusFilters}"
                           SelectedItem="{Binding SelectedStatusFilter}"
                           DisplayMemberPath="Label"
-                          Style="{StaticResource CompactComboBox}" />
+                          Style="{StaticResource Clinic.ComboBox.Compact}" />
 
                 <StackPanel Grid.Column="8" Orientation="Horizontal">
                     <Button Content="Tìm"
@@ -371,9 +281,9 @@
                               RowHeight="44"
                               HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto"
-                              ColumnHeaderStyle="{StaticResource CatalogColumnHeader}"
-                              RowStyle="{StaticResource CatalogRow}"
-                              CellStyle="{StaticResource CenteredCell}">
+                              ColumnHeaderStyle="{StaticResource Clinic.DataGrid.ColumnHeader.Compact}"
+                              RowStyle="{StaticResource Clinic.DataGrid.Row.Clean}"
+                              CellStyle="{StaticResource Clinic.DataGrid.Cell.Centered}">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Header="MÃ DV" Width="76" MinWidth="70">
                                 <DataGridTemplateColumn.CellTemplate>
