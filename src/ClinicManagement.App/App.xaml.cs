@@ -519,8 +519,41 @@ public partial class App : Application
         new(
             appointmentService,
             canManageAppointments,
+            (lookups, suggestedStartTime, preferredDoctorId) => OpenCreateAppointmentDialog(appointmentService, lookups, suggestedStartTime, preferredDoctorId),
             (existing, lookups, suggestedStartTime) => OpenRescheduleAppointmentDialog(appointmentService, existing, lookups, suggestedStartTime),
             existing => OpenCancelAppointmentDialog(appointmentService, existing));
+
+    private string? OpenCreateAppointmentDialog(
+        IAppointmentService appointmentService,
+        AppointmentLookups lookups,
+        DateTime? suggestedStartTime,
+        int? preferredDoctorId,
+        int? preselectedPatientId = null)
+    {
+        string? message = null;
+        CreateAppointmentDialog? dialog = null;
+        var viewModel = new CreateAppointmentViewModel(
+            appointmentService,
+            lookups,
+            suggestedStartTime,
+            preferredDoctorId,
+            preselectedPatientId,
+            resultMessage =>
+            {
+                message = resultMessage;
+                if (dialog is not null)
+                {
+                    dialog.DialogResult = true;
+                }
+            });
+
+        dialog = new CreateAppointmentDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? message : null;
+    }
 
     private string? OpenRescheduleAppointmentDialog(
         IAppointmentService appointmentService,

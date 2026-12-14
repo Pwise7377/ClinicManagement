@@ -7,6 +7,7 @@
              PreviewKeyDown="OnPreviewKeyDown"
              Focusable="False">
     <UserControl.InputBindings>
+        <KeyBinding Key="F2" Command="{Binding CreateAppointmentCommand}" />
         <KeyBinding Key="F3" Command="{Binding CheckInCommand}" />
         <KeyBinding Key="F4" Command="{Binding RescheduleCommand}" />
         <KeyBinding Key="F5" Command="{Binding LoadCommand}" />
@@ -158,6 +159,7 @@
                                                  VerticalAlignment="Center"
                                                  HeaderTitle="Phím tắt màn hình Lịch hẹn">
                         <controls:ShortcutHelpButton.Shortcuts>
+                            <controls:ShortcutHelpItem KeyGesture="F2" Description="Đặt lịch hẹn khám mới" />
                             <controls:ShortcutHelpItem KeyGesture="F3" Description="Tiếp nhận bệnh nhân đã đến" />
                             <controls:ShortcutHelpItem KeyGesture="F4" Description="Đổi lịch hẹn đang chọn" />
                             <controls:ShortcutHelpItem KeyGesture="F8" Description="Hủy lịch hẹn đang chọn" />
@@ -306,6 +308,10 @@
                         <TextBlock DockPanel.Dock="Right" Text="{Binding StatusMessage}" VerticalAlignment="Center"
                                    Margin="12,0,0,0" Style="{StaticResource StatusFeedback}" />
                         <WrapPanel VerticalAlignment="Center">
+                            <Button Content="+ Đặt lịch hẹn" Style="{StaticResource Clinic.Button.Primary}"
+                                    MinHeight="30" Padding="12,2" Margin="0,0,8,0"
+                                    ToolTip="Đặt lịch hẹn khám mới (F2)"
+                                    Command="{Binding CreateAppointmentCommand}" />
                             <Button Content="Tiếp nhận" Style="{StaticResource CheckInButton}"
                                     MinHeight="30" Padding="12,2" Margin="0,0,8,0"
                                     ToolTip="Tiếp nhận bệnh nhân đã đến (F3)"
@@ -593,6 +599,8 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="6" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
                                 <TextBlock Grid.Column="0" Text="Chuyên khoa:" VerticalAlignment="Center" Margin="0,0,6,0"
@@ -617,6 +625,10 @@
                                         MinHeight="30" Padding="10,2"
                                         ToolTip="Làm mới lịch tuần (F5)"
                                         Command="{Binding LoadCommand}" />
+                                <Button Grid.Column="10" Content="+ Đặt lịch hẹn" Style="{StaticResource Clinic.Button.Primary}"
+                                        MinHeight="30" Padding="12,2"
+                                        ToolTip="Đặt lịch hẹn khám mới (F2)"
+                                        Command="{Binding CreateAppointmentCommand}" />
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -645,7 +657,7 @@
                                                 Background="#DCFCE7" Foreground="#047857" BorderBrush="#86EFAC" BorderThickness="1"
                                                 Command="{Binding DataContext.RescheduleToFreeSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"
-                                                ToolTip="Nhấp để đổi lịch hẹn đang chọn sang khung giờ trống này" />
+                                                ToolTip="Nhấp để đặt lịch mới (hoặc đổi lịch đang chọn) vào khung giờ trống này" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -657,7 +669,7 @@
                             BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="1,0,1,1"
                             CornerRadius="0,0,4,4" Padding="10,6">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="Nhấp vào thẻ hẹn để xem/xử lý • Nhấp Ô TRỐNG để đổi nhanh giờ hẹn"
+                            <TextBlock DockPanel.Dock="Right" Text="Nhấp vào thẻ hẹn để xem/xử lý • Nhấp Ô TRỐNG để đặt mới hoặc đổi nhanh giờ hẹn"
                                        Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Shell.Brand}" />
                             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusFeedback}" />
                         </DockPanel>
@@ -845,7 +857,7 @@
                                                                                 Visibility="{Binding ShowFreeSlot, Converter={StaticResource WhenTrue}}"
                                                                                 Command="{Binding DataContext.RescheduleToFreeSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                                 CommandParameter="{Binding FreeSlot}"
-                                                                                ToolTip="Nhấp để đổi lịch hẹn đang chọn vào ô trống này">
+                                                                                ToolTip="Nhấp để đặt lịch mới (hoặc đổi lịch đang chọn) vào ô trống này">
                                                                             <Border Background="#F0FDF4" BorderBrush="#34D399" BorderThickness="1"
                                                                                     CornerRadius="4" Padding="6,6">
                                                                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">

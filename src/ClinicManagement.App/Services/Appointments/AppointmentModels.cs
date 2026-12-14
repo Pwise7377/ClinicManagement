@@ -74,3 +74,40 @@ public sealed record RescheduleAppointmentRequest(
 public sealed record CancelAppointmentRequest(
     int AppointmentId,
     string CancelReason);
+
+public sealed record AppointmentPatientOption(
+    int PatientId,
+    string PatientCode,
+    string FullName,
+    int Age,
+    string Gender,
+    string Phone,
+    string Address,
+    string TierName,
+    decimal TierDiscountPercent,
+    bool IsReturningPatient,
+    string? InsuranceSummary)
+{
+    public string DisplaySummary => $"{PatientCode} — {FullName} ({Phone})";
+    public string AgeGenderDisplay => $"{Age} tuổi • {Gender}";
+    public bool IsVip => TierDiscountPercent > 0m;
+}
+
+public sealed record DoctorScheduleSlot(
+    TimeOnly StartTime,
+    TimeOnly EndTime,
+    bool IsWithinApprovedShift,
+    bool IsBooked,
+    string? ConflictSummary)
+{
+    public bool IsAvailable => IsWithinApprovedShift && !IsBooked;
+    public string StartLabel => $"{StartTime:HH:mm}";
+    public string TimeRangeLabel => $"{StartTime:HH:mm} – {EndTime:HH:mm}";
+}
+
+public sealed record CreateAppointmentRequest(
+    int PatientId,
+    int DoctorId,
+    DateTime StartTime,
+    DateTime EndTime,
+    string Reason);
