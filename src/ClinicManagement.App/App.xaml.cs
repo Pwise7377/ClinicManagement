@@ -6,6 +6,7 @@ using ClinicManagement.App.Services.Appointments;
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
 using ClinicManagement.App.Services.Billing;
+using ClinicManagement.App.Services.Catalogs;
 using ClinicManagement.App.Services.Dashboard;
 using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
@@ -15,6 +16,7 @@ using ClinicManagement.App.ViewModels.Admin;
 using ClinicManagement.App.ViewModels.Appointments;
 using ClinicManagement.App.ViewModels.Authentication;
 using ClinicManagement.App.ViewModels.Billing;
+using ClinicManagement.App.ViewModels.Catalogs;
 using ClinicManagement.App.ViewModels.Dashboard;
 using ClinicManagement.App.ViewModels.MedicalRecords;
 using ClinicManagement.App.ViewModels.Patients;
@@ -22,6 +24,7 @@ using ClinicManagement.App.Views.Admin;
 using ClinicManagement.App.Views.Appointments;
 using ClinicManagement.App.Views.Authentication;
 using ClinicManagement.App.Views.Billing;
+using ClinicManagement.App.Views.Catalogs;
 using ClinicManagement.App.Views.Dashboard;
 using ClinicManagement.App.Views.MedicalRecords;
 using ClinicManagement.App.Views.Patients;
@@ -47,6 +50,7 @@ public partial class App : Application
     private readonly IMedicalRecordService _medicalRecordService;
     private readonly IPrescriptionService _prescriptionService;
     private readonly IDashboardService _dashboardService;
+    private readonly IClinicCatalogService _catalogService;
     private MainViewModel? _activeShellViewModel;
 
     public App()
@@ -74,6 +78,7 @@ public partial class App : Application
         _dashboardService = new SmartDashboardService(
             new EfCoreDashboardService(CreateDbContext, _authorizationService),
             new InMemoryDashboardService(_authorizationService));
+        _catalogService = new InMemoryClinicCatalogService(_authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -125,6 +130,7 @@ public partial class App : Application
             var previewMedicalRecordService = new InMemoryMedicalRecordService(sessionContext: null, authorizationService: null);
             var previewPrescriptionService = new InMemoryPrescriptionService(authorizationService: null);
             var previewDashboardService = new InMemoryDashboardService(authorizationService: null);
+            var previewCatalogService = new InMemoryClinicCatalogService(authorizationService: null);
             var previewUserName = role switch
             {
                 ShellRole.Admin => "Quản trị viên (Xem thử)",
@@ -139,6 +145,9 @@ public partial class App : Application
                 item => item.Id switch
                 {
                     "overview" when role == ShellRole.Admin => CreateDashboardViewModel(previewDashboardService, previewUserName),
+                    "specialties" when role == ShellRole.Admin => CreateSpecialtiesViewModel(previewCatalogService),
+                    "services" when role == ShellRole.Admin => CreateServicesCatalogViewModel(previewCatalogService),
+                    "medicines" when role == ShellRole.Admin => CreateMedicinesCatalogViewModel(previewCatalogService),
                     "patients" => CreatePatientsViewModel(
                         previewPatientService,
                         previewInsuranceService,
@@ -256,6 +265,24 @@ public partial class App : Application
             _authorizationService.EnsureAuthorized(ClinicPermission.ViewDashboard);
             var currentUserName = _sessionContext.CurrentSession?.FullName ?? "Quản trị viên hệ thống";
             return CreateDashboardViewModel(_dashboardService, currentUserName);
+        }
+
+        if (string.Equals(item.Id, "specialties", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ManageSpecialties);
+            return CreateSpecialtiesViewModel(_catalogService);
+        }
+
+        if (string.Equals(item.Id, "services", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ManageCatalogAndInventory);
+            return CreateServicesCatalogViewModel(_catalogService);
+        }
+
+        if (string.Equals(item.Id, "medicines", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ManageCatalogAndInventory);
+            return CreateMedicinesCatalogViewModel(_catalogService);
         }
 
         if (string.Equals(item.Id, "accounts", StringComparison.Ordinal))
@@ -773,6 +800,209 @@ public partial class App : Application
             title,
             MessageBoxButton.YesNo,
             MessageBoxImage.Question) == MessageBoxResult.Yes;
+
+    private SpecialtiesViewModel CreateSpecialtiesViewModel(IClinicCatalogService catalogService) =>
+        new(catalogService, ConfirmAction, ExportSpecialtiesToCsv);
+
+    private ServicesCatalogViewModel CreateServicesCatalogViewModel(IClinicCatalogService catalogService) =>
+        new(
+            catalogService,
+            (existing, categories) => OpenServiceFormDialog(catalogService, existing, categories),
+            ConfirmAction,
+            ExportServicesToCsv);
+
+    private MedicinesCatalogViewModel CreateMedicinesCatalogViewModel(IClinicCatalogService catalogService) =>
+        new(
+            catalogService,
+            (existing, units) => OpenMedicineFormDialog(catalogService, existing, units),
+            medicine => OpenStockInDialog(catalogService, medicine),
+            ConfirmAction,
+            ExportMedicinesToCsv);
+
+    private (ClinicServiceItem? Saved, string? Message) OpenServiceFormDialog(
+        IClinicCatalogService catalogService,
+        ClinicServiceItem? existing,
+        IReadOnlyList<string> suggestedCategories)
+    {
+        ClinicServiceItem? saved = null;
+        string? savedMessage = null;
+        ServiceFormDialog? dialog = null;
+
+        var viewModel = new ServiceFormViewModel(catalogService, existing, suggestedCategories, (item, message) =>
+        {
+            saved = item;
+            savedMessage = message;
+            if (dialog is not null)
+            {
+                dialog.DialogResult = true;
+            }
+        });
+
+        dialog = new ServiceFormDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? (saved, savedMessage) : (null, null);
+    }
+
+    private (MedicineInventoryItem? Saved, string? Message) OpenMedicineFormDialog(
+        IClinicCatalogService catalogService,
+        MedicineInventoryItem? existing,
+        IReadOnlyList<string> suggestedUnits)
+    {
+        MedicineInventoryItem? saved = null;
+        string? savedMessage = null;
+        MedicineFormDialog? dialog = null;
+
+        var viewModel = new MedicineFormViewModel(catalogService, existing, suggestedUnits, (item, message) =>
+        {
+            saved = item;
+            savedMessage = message;
+            if (dialog is not null)
+            {
+                dialog.DialogResult = true;
+            }
+        });
+
+        dialog = new MedicineFormDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? (saved, savedMessage) : (null, null);
+    }
+
+    private (MedicineInventoryItem? Saved, string? Message) OpenStockInDialog(
+        IClinicCatalogService catalogService,
+        MedicineInventoryItem medicine)
+    {
+        MedicineInventoryItem? saved = null;
+        string? savedMessage = null;
+        StockInDialog? dialog = null;
+
+        var viewModel = new StockInViewModel(catalogService, medicine, (item, message) =>
+        {
+            saved = item;
+            savedMessage = message;
+            if (dialog is not null)
+            {
+                dialog.DialogResult = true;
+            }
+        });
+
+        dialog = new StockInDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? (saved, savedMessage) : (null, null);
+    }
+
+    private string? ExportSpecialtiesToCsv(IReadOnlyList<SpecialtyItem> items)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất danh mục chuyên khoa",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_ChuyenKhoa_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Mã CK,Tên chuyên khoa,Phí khám (VNĐ),Bác sĩ phụ trách,Số bác sĩ,Số lượt khám,Trạng thái,Mô tả");
+        foreach (var item in items)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(item.Code),
+                EscapeCsv(item.Name),
+                item.ConsultationFee.ToString("0"),
+                EscapeCsv(item.LeadDoctorName),
+                item.DoctorCount.ToString(),
+                item.VisitCount.ToString(),
+                EscapeCsv(item.StatusDisplay),
+                EscapeCsv(item.Description)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private string? ExportServicesToCsv(IReadOnlyList<ClinicServiceItem> items)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất danh mục dịch vụ kỹ thuật",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_DichVu_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Mã DV,Phân loại,Tên dịch vụ,Đơn giá (VNĐ),BHYT,Lượt dùng,Trạng thái,Mô tả");
+        foreach (var item in items)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(item.Code),
+                EscapeCsv(item.Category),
+                EscapeCsv(item.Name),
+                item.Price.ToString("0"),
+                EscapeCsv(item.InsuranceDisplay),
+                item.UsageCount.ToString(),
+                EscapeCsv(item.StatusDisplay),
+                EscapeCsv(item.Description)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private string? ExportMedicinesToCsv(IReadOnlyList<MedicineInventoryItem> items)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất danh mục thuốc & tồn kho",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_ThuocTonKho_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Mã thuốc,Tên thuốc,Hoạt chất,ĐVT,Đơn giá (VNĐ),Tồn kho,Ngưỡng cảnh báo,Tình trạng kho,Giá trị tồn (VNĐ),BHYT,Trạng thái");
+        foreach (var item in items)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(item.Code),
+                EscapeCsv(item.Name),
+                EscapeCsv(item.ActiveIngredient),
+                EscapeCsv(item.Unit),
+                item.Price.ToString("0"),
+                item.StockQuantity.ToString(),
+                item.LowStockThreshold.ToString(),
+                EscapeCsv(item.StockStatusDisplay),
+                item.InventoryValue.ToString("0"),
+                EscapeCsv(item.InsuranceDisplay),
+                EscapeCsv(item.StatusDisplay)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
 
     private static ClinicDbContext CreateDbContext()
     {
