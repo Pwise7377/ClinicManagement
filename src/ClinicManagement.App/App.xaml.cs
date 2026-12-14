@@ -8,6 +8,7 @@ using ClinicManagement.App.Services.Authorization;
 using ClinicManagement.App.Services.Billing;
 using ClinicManagement.App.Services.Catalogs;
 using ClinicManagement.App.Services.Dashboard;
+using ClinicManagement.App.Services.Finance;
 using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.Services.Prescriptions;
@@ -20,6 +21,7 @@ using ClinicManagement.App.ViewModels.Authentication;
 using ClinicManagement.App.ViewModels.Billing;
 using ClinicManagement.App.ViewModels.Catalogs;
 using ClinicManagement.App.ViewModels.Dashboard;
+using ClinicManagement.App.ViewModels.Finance;
 using ClinicManagement.App.ViewModels.MedicalRecords;
 using ClinicManagement.App.ViewModels.Patients;
 using ClinicManagement.App.ViewModels.Schedules;
@@ -30,6 +32,7 @@ using ClinicManagement.App.Views.Authentication;
 using ClinicManagement.App.Views.Billing;
 using ClinicManagement.App.Views.Catalogs;
 using ClinicManagement.App.Views.Dashboard;
+using ClinicManagement.App.Views.Finance;
 using ClinicManagement.App.Views.MedicalRecords;
 using ClinicManagement.App.Views.Patients;
 using ClinicManagement.App.Views.Prescriptions;
@@ -59,6 +62,7 @@ public partial class App : Application
     private readonly IClinicCatalogService _catalogService;
     private readonly IStaffManagementService _staffService;
     private readonly IWorkScheduleService _workScheduleService;
+    private readonly IFinanceService _financeService;
     private MainViewModel? _activeShellViewModel;
 
     public App()
@@ -89,6 +93,7 @@ public partial class App : Application
         _catalogService = new InMemoryClinicCatalogService(_authorizationService);
         _staffService = new InMemoryStaffManagementService(_authorizationService);
         _workScheduleService = new InMemoryWorkScheduleService(_sessionContext, _authorizationService);
+        _financeService = new InMemoryFinanceService(_authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -143,6 +148,7 @@ public partial class App : Application
             var previewCatalogService = new InMemoryClinicCatalogService(authorizationService: null);
             var previewStaffService = new InMemoryStaffManagementService(authorizationService: null);
             var previewScheduleService = new InMemoryWorkScheduleService(sessionContext: null, authorizationService: null);
+            var previewFinanceService = new InMemoryFinanceService(authorizationService: null);
             var previewUserName = role switch
             {
                 ShellRole.Admin => "Quản trị viên (Xem thử)",
@@ -162,6 +168,8 @@ public partial class App : Application
                     "medicines" when role == ShellRole.Admin => CreateMedicinesCatalogViewModel(previewCatalogService),
                     "staff" when role == ShellRole.Admin => CreateStaffManagementViewModel(previewStaffService),
                     "shifts" when role == ShellRole.Admin => CreateAdminShiftsViewModel(previewScheduleService, previewUserName),
+                    "discounts" when role == ShellRole.Admin => CreateDiscountApprovalsViewModel(previewFinanceService, previewUserName),
+                    "income" when role == ShellRole.Admin => CreateDoctorIncomeReportViewModel(previewFinanceService, previewUserName),
                     "doctor-schedule" when role == ShellRole.Receptionist => CreateDoctorScheduleViewModel(
                         previewScheduleService,
                         () => NavigateToModule(previewShell, "appointments")),
@@ -321,6 +329,20 @@ public partial class App : Application
             _authorizationService.EnsureAuthorized(ClinicPermission.ManageWorkShifts);
             var approverName = _sessionContext.CurrentSession?.FullName ?? "Quản trị viên";
             return CreateAdminShiftsViewModel(_workScheduleService, approverName);
+        }
+
+        if (string.Equals(item.Id, "discounts", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ApproveManualDiscount);
+            var reviewerName = _sessionContext.CurrentSession?.FullName ?? "Quản trị viên";
+            return CreateDiscountApprovalsViewModel(_financeService, reviewerName);
+        }
+
+        if (string.Equals(item.Id, "income", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ViewDoctorIncomeReport);
+            var preparedBy = _sessionContext.CurrentSession?.FullName ?? "Quản trị viên";
+            return CreateDoctorIncomeReportViewModel(_financeService, preparedBy);
         }
 
         if (string.Equals(item.Id, "doctor-schedule", StringComparison.Ordinal))
@@ -1405,6 +1427,127 @@ public partial class App : Application
                 s.BookedAppointmentsCount.ToString(),
                 EscapeCsv(s.Status),
                 EscapeCsv(s.ApprovedByName)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private DiscountApprovalsViewModel CreateDiscountApprovalsViewModel(
+        IFinanceService financeService,
+        string reviewerName) =>
+        new(
+            financeService,
+            reviewerName,
+            OpenRejectDiscountDialog,
+            ConfirmAction,
+            ExportDiscountsToCsv);
+
+    private DoctorIncomeReportViewModel CreateDoctorIncomeReportViewModel(
+        IFinanceService financeService,
+        string preparedBy) =>
+        new(
+            financeService,
+            preparedBy,
+            OpenDoctorIncomePrintPreview,
+            ExportDoctorIncomeToCsv);
+
+    private string? OpenRejectDiscountDialog(DiscountApprovalItem item)
+    {
+        var dialog = new RejectDiscountDialog(item)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? dialog.RejectReason : null;
+    }
+
+    private void OpenDoctorIncomePrintPreview(DoctorIncomeReportSnapshot snapshot, string preparedBy)
+    {
+        var dialog = new DoctorIncomePrintPreviewDialog(snapshot, preparedBy)
+        {
+            Owner = MainWindow
+        };
+        dialog.ShowDialog();
+    }
+
+    private string? ExportDiscountsToCsv(IReadOnlyList<DiscountApprovalItem> items)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất danh sách đề xuất giảm giá thủ công",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_DuyetGiamGia_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Mã HĐ,Mã BN,Bệnh nhân,Hạng,Bác sĩ,Chuyên khoa,Tổng gốc (VNĐ),BHYT (VNĐ),Giảm hạng (VNĐ),Giảm đề xuất (VNĐ),Dự kiến BN trả (VNĐ),Lý do đề xuất,Trạng thái duyệt,Trạng thái HĐ,Người đề xuất,Thời điểm đề xuất,Người duyệt,Thời điểm duyệt,Ghi chú duyệt");
+        foreach (var item in items)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(item.InvoiceCode),
+                EscapeCsv(item.PatientCode),
+                EscapeCsv(item.PatientName),
+                EscapeCsv(item.PatientTierName),
+                EscapeCsv(item.DoctorName),
+                EscapeCsv(item.SpecialtyName),
+                item.GrossTotal.ToString("0"),
+                item.InsuranceAmount.ToString("0"),
+                item.TierDiscount.ToString("0"),
+                item.ProposedManualDiscount.ToString("0"),
+                item.ProjectedPatientPay.ToString("0"),
+                EscapeCsv(item.Reason),
+                EscapeCsv(item.StatusDisplay),
+                EscapeCsv(item.InvoiceStatusDisplay),
+                EscapeCsv(item.RequestedByName),
+                EscapeCsv(item.RequestedAtDisplay),
+                EscapeCsv(item.ReviewedByName ?? string.Empty),
+                EscapeCsv(item.ReviewedAtDisplay),
+                EscapeCsv(item.ReviewNote ?? string.Empty)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private string? ExportDoctorIncomeToCsv(DoctorIncomeReportSnapshot snapshot)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất báo cáo thu nhập bác sĩ",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_BaoCaoThuNhap_{snapshot.Year}{snapshot.Month:D2}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine($"BÁO CÁO THU NHẬP BÁC SĨ — {snapshot.MonthDisplay}");
+        builder.AppendLine($"Tổng bác sĩ,{snapshot.TotalDoctors},Tổng HĐ đã thanh toán,{snapshot.TotalPaidInvoices},Tổng chi trả (VNĐ),{snapshot.GrandTotalIncome:0}");
+        builder.AppendLine();
+        builder.AppendLine("Mã BS,Bác sĩ,Chuyên khoa,Số HĐ đã TT,Lương cơ bản (VNĐ),Doanh thu chia sẻ (VNĐ),Tỷ lệ chia (%),Hoa hồng (VNĐ),Tổng thu nhập (VNĐ)");
+        foreach (var d in snapshot.Doctors)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(d.DoctorCode),
+                EscapeCsv(d.DoctorName),
+                EscapeCsv(d.SpecialtyName),
+                d.PaidInvoiceCount.ToString(),
+                d.BaseSalary.ToString("0"),
+                d.ShareableRevenue.ToString("0"),
+                d.RevenueShareRate.ToString("0.##"),
+                d.CommissionAmount.ToString("0"),
+                d.TotalIncome.ToString("0")));
         }
 
         File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));

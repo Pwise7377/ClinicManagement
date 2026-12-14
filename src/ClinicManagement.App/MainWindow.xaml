@@ -20,6 +20,8 @@
         xmlns:staffViews="clr-namespace:ClinicManagement.App.Views.Staff"
         xmlns:scheduleVm="clr-namespace:ClinicManagement.App.ViewModels.Schedules"
         xmlns:scheduleViews="clr-namespace:ClinicManagement.App.Views.Schedules"
+        xmlns:financeVm="clr-namespace:ClinicManagement.App.ViewModels.Finance"
+        xmlns:financeViews="clr-namespace:ClinicManagement.App.Views.Finance"
         xmlns:layout="clr-namespace:ClinicManagement.App.Views.Layout"
         Title="{Binding CurrentPageTitle, StringFormat='MedClinic — {0}'}" Language="vi-VN"
         Style="{StaticResource Clinic.Window}" Width="1280" Height="800" MinWidth="1040" MinHeight="620"
@@ -48,6 +50,8 @@
             <DataTemplate DataType="{x:Type scheduleVm:DoctorScheduleViewModel}"><scheduleViews:DoctorScheduleView /></DataTemplate>
             <DataTemplate DataType="{x:Type scheduleVm:DoctorAvailabilityViewModel}"><scheduleViews:DoctorAvailabilityView /></DataTemplate>
             <DataTemplate DataType="{x:Type scheduleVm:DoctorMyShiftsViewModel}"><scheduleViews:DoctorMyShiftsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type financeVm:DiscountApprovalsViewModel}"><financeViews:DiscountApprovalsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type financeVm:DoctorIncomeReportViewModel}"><financeViews:DoctorIncomeReportView /></DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
     <Window.CommandBindings>
