@@ -188,10 +188,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#FECACA" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#FCA5A5" />
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.82" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -250,7 +250,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="RowBorder" Property="Background" Value="#F1F7FF" />
+                                <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Theme.SurfaceSubtle}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Shell.Panel}" />
@@ -992,8 +992,8 @@
                                                                 <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBorder}" />
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Detail.IsInsuranceBannerError}" Value="True">
-                                                                <Setter Property="Background" Value="#FFF7ED" />
-                                                                <Setter Property="BorderBrush" Value="#FDBA74" />
+                                                                <Setter Property="Background" Value="{DynamicResource Theme.WarningBgSoft}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource Theme.WarningBorder}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -1009,7 +1009,7 @@
                                                                         <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding Detail.IsInsuranceBannerError}" Value="True">
-                                                                        <Setter Property="Foreground" Value="#C2410C" />
+                                                                        <Setter Property="Foreground" Value="{DynamicResource Theme.WarningFg}" />
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -1025,7 +1025,7 @@
                                                                         <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding Detail.IsInsuranceBannerError}" Value="True">
-                                                                        <Setter Property="Foreground" Value="#9A3412" />
+                                                                        <Setter Property="Foreground" Value="{DynamicResource Theme.WarningFg}" />
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -1038,10 +1038,10 @@
                                 </Border>
 
                                 <!-- SECTION 3: ALLERGY HISTORY & WARNINGS (PAT-06, BR-13) -->
-                                <Border Background="#FFFBFB" BorderBrush="#EBB8B8" BorderThickness="1"
+                                <Border Background="{DynamicResource Theme.DangerBg}" BorderBrush="{DynamicResource Theme.DangerBorder}" BorderThickness="1"
                                         CornerRadius="5" Padding="12,10" Margin="0,0,0,10">
                                     <StackPanel>
-                                        <Border BorderBrush="#F5D0D0" BorderThickness="0,0,0,1" Padding="0,0,0,6" Margin="0,0,0,8">
+                                        <Border BorderBrush="{DynamicResource Theme.DangerBorder}" BorderThickness="0,0,0,1" Padding="0,0,0,6" Margin="0,0,0,8">
                                             <DockPanel>
                                                 <Button DockPanel.Dock="Right" Content="+ Thêm dị ứng"
                                                         Style="{StaticResource RoseGhostButton}"
@@ -1301,7 +1301,7 @@
                                                                         <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding IsLatest}" Value="True">
-                                                                                <Setter Property="Background" Value="#EEF5FF" />
+                                                                                <Setter Property="Background" Value="{DynamicResource Shell.Panel}" />
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
                                                                     </Style>

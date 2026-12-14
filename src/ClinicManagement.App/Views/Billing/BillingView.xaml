@@ -406,7 +406,7 @@
                                                         <Setter Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding ActiveInvoice.IsInsuranceValidAtVisit}" Value="True">
-                                                                <Setter Property="Background" Value="#7CF9C5" />
+                                                                <Setter Property="Background" Value="{DynamicResource Theme.SuccessBgStrong}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -521,7 +521,7 @@
                                                                         <Setter Property="Background" Value="{DynamicResource Theme.SurfaceTintedStrong}" />
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding IsMedicine}" Value="True">
-                                                                        <Setter Property="Background" Value="#E0F2FE" />
+                                                                        <Setter Property="Background" Value="{DynamicResource Theme.InfoBg}" />
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -544,7 +544,7 @@
                                                                 <Setter Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding HasInsuranceCoverage}" Value="True">
-                                                                        <Setter Property="Background" Value="#7CF9C5" />
+                                                                        <Setter Property="Background" Value="{DynamicResource Theme.SuccessBgStrong}" />
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>

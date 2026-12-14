@@ -432,7 +432,7 @@
                                 <PasswordBox x:Name="PasswordInput"
                                              TabIndex="1"
                                              BorderThickness="0"
-                                             Background="Transparent"
+                                             Background="{DynamicResource Theme.SurfaceSubtle}"
                                              FontFamily="{DynamicResource Clinic.Font.Family}"
                                              FontSize="13"
                                              Foreground="{DynamicResource Theme.TextPrimary}"
