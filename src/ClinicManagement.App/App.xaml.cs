@@ -11,6 +11,7 @@ using ClinicManagement.App.Services.Dashboard;
 using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.Services.Prescriptions;
+using ClinicManagement.App.Services.Schedules;
 using ClinicManagement.App.Services.Staff;
 using ClinicManagement.App.ViewModels;
 using ClinicManagement.App.ViewModels.Admin;
@@ -21,6 +22,7 @@ using ClinicManagement.App.ViewModels.Catalogs;
 using ClinicManagement.App.ViewModels.Dashboard;
 using ClinicManagement.App.ViewModels.MedicalRecords;
 using ClinicManagement.App.ViewModels.Patients;
+using ClinicManagement.App.ViewModels.Schedules;
 using ClinicManagement.App.ViewModels.Staff;
 using ClinicManagement.App.Views.Admin;
 using ClinicManagement.App.Views.Appointments;
@@ -31,6 +33,7 @@ using ClinicManagement.App.Views.Dashboard;
 using ClinicManagement.App.Views.MedicalRecords;
 using ClinicManagement.App.Views.Patients;
 using ClinicManagement.App.Views.Prescriptions;
+using ClinicManagement.App.Views.Schedules;
 using ClinicManagement.App.Views.Staff;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -55,6 +58,7 @@ public partial class App : Application
     private readonly IDashboardService _dashboardService;
     private readonly IClinicCatalogService _catalogService;
     private readonly IStaffManagementService _staffService;
+    private readonly IWorkScheduleService _workScheduleService;
     private MainViewModel? _activeShellViewModel;
 
     public App()
@@ -84,6 +88,7 @@ public partial class App : Application
             new InMemoryDashboardService(_authorizationService));
         _catalogService = new InMemoryClinicCatalogService(_authorizationService);
         _staffService = new InMemoryStaffManagementService(_authorizationService);
+        _workScheduleService = new InMemoryWorkScheduleService(_sessionContext, _authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -137,6 +142,7 @@ public partial class App : Application
             var previewDashboardService = new InMemoryDashboardService(authorizationService: null);
             var previewCatalogService = new InMemoryClinicCatalogService(authorizationService: null);
             var previewStaffService = new InMemoryStaffManagementService(authorizationService: null);
+            var previewScheduleService = new InMemoryWorkScheduleService(sessionContext: null, authorizationService: null);
             var previewUserName = role switch
             {
                 ShellRole.Admin => "Quản trị viên (Xem thử)",
@@ -155,6 +161,18 @@ public partial class App : Application
                     "services" when role == ShellRole.Admin => CreateServicesCatalogViewModel(previewCatalogService),
                     "medicines" when role == ShellRole.Admin => CreateMedicinesCatalogViewModel(previewCatalogService),
                     "staff" when role == ShellRole.Admin => CreateStaffManagementViewModel(previewStaffService),
+                    "shifts" when role == ShellRole.Admin => CreateAdminShiftsViewModel(previewScheduleService, previewUserName),
+                    "doctor-schedule" when role == ShellRole.Receptionist => CreateDoctorScheduleViewModel(
+                        previewScheduleService,
+                        () => NavigateToModule(previewShell, "appointments")),
+                    "availability" when role == ShellRole.Doctor => CreateDoctorAvailabilityViewModel(
+                        previewScheduleService,
+                        doctorId: 1,
+                        doctorDisplayName: "BS. Nguyễn Văn An"),
+                    "my-shifts" when role == ShellRole.Doctor => CreateDoctorMyShiftsViewModel(
+                        previewScheduleService,
+                        doctorId: 1,
+                        doctorDisplayName: "BS. Nguyễn Văn An"),
                     "patients" => CreatePatientsViewModel(
                         previewPatientService,
                         previewInsuranceService,
@@ -296,6 +314,41 @@ public partial class App : Application
         {
             _authorizationService.EnsureAuthorized(ClinicPermission.ManageStaff);
             return CreateStaffManagementViewModel(_staffService);
+        }
+
+        if (string.Equals(item.Id, "shifts", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ManageWorkShifts);
+            var approverName = _sessionContext.CurrentSession?.FullName ?? "Quản trị viên";
+            return CreateAdminShiftsViewModel(_workScheduleService, approverName);
+        }
+
+        if (string.Equals(item.Id, "doctor-schedule", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ViewWorkShifts);
+            return CreateDoctorScheduleViewModel(
+                _workScheduleService,
+                () => NavigateToModule(_activeShellViewModel, "appointments"));
+        }
+
+        if (string.Equals(item.Id, "availability", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.RegisterAvailability);
+            var session = _sessionContext.CurrentSession;
+            return CreateDoctorAvailabilityViewModel(
+                _workScheduleService,
+                doctorId: session?.DoctorId ?? 1,
+                doctorDisplayName: session?.FullName ?? "Bác sĩ");
+        }
+
+        if (string.Equals(item.Id, "my-shifts", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ViewWorkShifts);
+            var session = _sessionContext.CurrentSession;
+            return CreateDoctorMyShiftsViewModel(
+                _workScheduleService,
+                doctorId: session?.DoctorId ?? 1,
+                doctorDisplayName: session?.FullName ?? "Bác sĩ");
         }
 
         if (string.Equals(item.Id, "accounts", StringComparison.Ordinal))
@@ -1191,6 +1244,167 @@ public partial class App : Application
                 EscapeCsv(item.Note),
                 EscapeCsv(item.StatusDisplay),
                 EscapeCsv(item.CreatedAtDisplay)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private AdminShiftsViewModel CreateAdminShiftsViewModel(
+        IWorkScheduleService scheduleService,
+        string approverName) =>
+        new(
+            scheduleService,
+            approverName,
+            defaultDate => OpenAssignShiftDialog(scheduleService, approverName, defaultDate),
+            ConfirmAction,
+            ExportWeeklyScheduleToCsv);
+
+    private DoctorScheduleViewModel CreateDoctorScheduleViewModel(
+        IWorkScheduleService scheduleService,
+        Action navigateToAppointments) =>
+        new(scheduleService, navigateToAppointments);
+
+    private DoctorAvailabilityViewModel CreateDoctorAvailabilityViewModel(
+        IWorkScheduleService scheduleService,
+        int doctorId,
+        string doctorDisplayName) =>
+        new(scheduleService, doctorId, doctorDisplayName, ConfirmAction);
+
+    private DoctorMyShiftsViewModel CreateDoctorMyShiftsViewModel(
+        IWorkScheduleService scheduleService,
+        int doctorId,
+        string doctorDisplayName) =>
+        new(
+            scheduleService,
+            doctorId,
+            doctorDisplayName,
+            shift => OpenShiftChangeRequestDialog(scheduleService, shift),
+            ExportDoctorMonthShiftsToCsv);
+
+    private (WorkShiftItem? Created, string? Message) OpenAssignShiftDialog(
+        IWorkScheduleService scheduleService,
+        string approverName,
+        DateOnly defaultDate)
+    {
+        var doctors = scheduleService.GetDoctorOptionsAsync().GetAwaiter().GetResult();
+        WorkShiftItem? created = null;
+        string? message = null;
+        AssignShiftDialog? dialog = null;
+
+        var viewModel = new AssignShiftViewModel(scheduleService, doctors, approverName, defaultDate, (item, msg) =>
+        {
+            created = item;
+            message = msg;
+            if (dialog is not null)
+            {
+                dialog.DialogResult = true;
+            }
+        });
+
+        dialog = new AssignShiftDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? (created, message) : (null, null);
+    }
+
+    private (WorkShiftItem? Updated, string? Message) OpenShiftChangeRequestDialog(
+        IWorkScheduleService scheduleService,
+        WorkShiftItem shift)
+    {
+        WorkShiftItem? updated = null;
+        string? message = null;
+        ShiftChangeRequestDialog? dialog = null;
+
+        var viewModel = new ShiftChangeRequestViewModel(scheduleService, shift, (item, msg) =>
+        {
+            updated = item;
+            message = msg;
+            if (dialog is not null)
+            {
+                dialog.DialogResult = true;
+            }
+        });
+
+        dialog = new ShiftChangeRequestDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? (updated, message) : (null, null);
+    }
+
+    private string? ExportWeeklyScheduleToCsv(WeeklyScheduleMatrix matrix)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất lịch ca làm việc tuần",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_LichCaTuan_{matrix.WeekStart:yyyyMMdd}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        static string FormatDayCell(DayScheduleCell cell) =>
+            cell.Shifts.Count == 0
+                ? string.Empty
+                : string.Join(" | ", cell.Shifts.Select(s => $"{s.TimeRangeDisplay} ({s.Status})"));
+
+        var builder = new StringBuilder();
+        builder.AppendLine($"Mã BS,Bác sĩ,Chuyên khoa,{string.Join(",", matrix.Headers.Select(h => EscapeCsv($"{h.DayName} ({h.ShortDate})")))}");
+        foreach (var row in matrix.Rows)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(row.DoctorCode),
+                EscapeCsv(row.DoctorName),
+                EscapeCsv(row.SpecialtyName),
+                EscapeCsv(FormatDayCell(row.Mon)),
+                EscapeCsv(FormatDayCell(row.Tue)),
+                EscapeCsv(FormatDayCell(row.Wed)),
+                EscapeCsv(FormatDayCell(row.Thu)),
+                EscapeCsv(FormatDayCell(row.Fri)),
+                EscapeCsv(FormatDayCell(row.Sat)),
+                EscapeCsv(FormatDayCell(row.Sun))));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private string? ExportDoctorMonthShiftsToCsv(IReadOnlyList<WorkShiftItem> shifts, int year, int month)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất lịch làm việc cá nhân",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_LichTruc_{year}{month:D2}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Ngày,Thứ,Khung giờ,Buổi,Thời lượng,Số lịch hẹn,Trạng thái,Người duyệt");
+        foreach (var s in shifts)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(s.WorkDateDisplay),
+                EscapeCsv(s.DayOfWeekVi),
+                EscapeCsv(s.TimeRangeDisplay),
+                EscapeCsv(s.SessionLabel),
+                EscapeCsv(s.DurationDisplay),
+                s.BookedAppointmentsCount.ToString(),
+                EscapeCsv(s.Status),
+                EscapeCsv(s.ApprovedByName)));
         }
 
         File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
