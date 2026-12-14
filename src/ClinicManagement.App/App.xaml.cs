@@ -11,6 +11,7 @@ using ClinicManagement.App.Services.Dashboard;
 using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.Services.Prescriptions;
+using ClinicManagement.App.Services.Staff;
 using ClinicManagement.App.ViewModels;
 using ClinicManagement.App.ViewModels.Admin;
 using ClinicManagement.App.ViewModels.Appointments;
@@ -20,6 +21,7 @@ using ClinicManagement.App.ViewModels.Catalogs;
 using ClinicManagement.App.ViewModels.Dashboard;
 using ClinicManagement.App.ViewModels.MedicalRecords;
 using ClinicManagement.App.ViewModels.Patients;
+using ClinicManagement.App.ViewModels.Staff;
 using ClinicManagement.App.Views.Admin;
 using ClinicManagement.App.Views.Appointments;
 using ClinicManagement.App.Views.Authentication;
@@ -29,6 +31,7 @@ using ClinicManagement.App.Views.Dashboard;
 using ClinicManagement.App.Views.MedicalRecords;
 using ClinicManagement.App.Views.Patients;
 using ClinicManagement.App.Views.Prescriptions;
+using ClinicManagement.App.Views.Staff;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Win32;
@@ -51,6 +54,7 @@ public partial class App : Application
     private readonly IPrescriptionService _prescriptionService;
     private readonly IDashboardService _dashboardService;
     private readonly IClinicCatalogService _catalogService;
+    private readonly IStaffManagementService _staffService;
     private MainViewModel? _activeShellViewModel;
 
     public App()
@@ -79,6 +83,7 @@ public partial class App : Application
             new EfCoreDashboardService(CreateDbContext, _authorizationService),
             new InMemoryDashboardService(_authorizationService));
         _catalogService = new InMemoryClinicCatalogService(_authorizationService);
+        _staffService = new InMemoryStaffManagementService(_authorizationService);
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -131,6 +136,7 @@ public partial class App : Application
             var previewPrescriptionService = new InMemoryPrescriptionService(authorizationService: null);
             var previewDashboardService = new InMemoryDashboardService(authorizationService: null);
             var previewCatalogService = new InMemoryClinicCatalogService(authorizationService: null);
+            var previewStaffService = new InMemoryStaffManagementService(authorizationService: null);
             var previewUserName = role switch
             {
                 ShellRole.Admin => "Quản trị viên (Xem thử)",
@@ -148,6 +154,7 @@ public partial class App : Application
                     "specialties" when role == ShellRole.Admin => CreateSpecialtiesViewModel(previewCatalogService),
                     "services" when role == ShellRole.Admin => CreateServicesCatalogViewModel(previewCatalogService),
                     "medicines" when role == ShellRole.Admin => CreateMedicinesCatalogViewModel(previewCatalogService),
+                    "staff" when role == ShellRole.Admin => CreateStaffManagementViewModel(previewStaffService),
                     "patients" => CreatePatientsViewModel(
                         previewPatientService,
                         previewInsuranceService,
@@ -283,6 +290,12 @@ public partial class App : Application
         {
             _authorizationService.EnsureAuthorized(ClinicPermission.ManageCatalogAndInventory);
             return CreateMedicinesCatalogViewModel(_catalogService);
+        }
+
+        if (string.Equals(item.Id, "staff", StringComparison.Ordinal))
+        {
+            _authorizationService.EnsureAuthorized(ClinicPermission.ManageStaff);
+            return CreateStaffManagementViewModel(_staffService);
         }
 
         if (string.Equals(item.Id, "accounts", StringComparison.Ordinal))
@@ -998,6 +1011,186 @@ public partial class App : Application
                 item.InventoryValue.ToString("0"),
                 EscapeCsv(item.InsuranceDisplay),
                 EscapeCsv(item.StatusDisplay)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private StaffManagementViewModel CreateStaffManagementViewModel(IStaffManagementService staffService) =>
+        new(
+            staffService,
+            existing => OpenDoctorFormDialog(staffService, existing),
+            existing => OpenStaffMemberFormDialog(staffService, existing),
+            (isDoctor, targetId, code, fullName, requiredRole, currentAccountId, currentUsername) =>
+                OpenLinkAccountDialog(staffService, isDoctor, targetId, code, fullName, requiredRole, currentAccountId, currentUsername),
+            ConfirmAction,
+            ExportDoctorsToCsv,
+            ExportStaffMembersToCsv);
+
+    private (DoctorListItem? Saved, string? Message) OpenDoctorFormDialog(
+        IStaffManagementService staffService,
+        DoctorListItem? existing)
+    {
+        var specialties = staffService.GetSpecialtyOptionsAsync().GetAwaiter().GetResult();
+        var accounts = staffService.GetLinkableAccountsAsync(AccountRoles.Doctor, existing?.AccountId).GetAwaiter().GetResult();
+
+        DoctorListItem? saved = null;
+        string? savedMessage = null;
+        DoctorFormDialog? dialog = null;
+
+        var viewModel = new DoctorFormViewModel(staffService, existing, specialties, accounts, (item, message) =>
+        {
+            saved = item;
+            savedMessage = message;
+            if (dialog is not null)
+            {
+                dialog.DialogResult = true;
+            }
+        });
+
+        dialog = new DoctorFormDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? (saved, savedMessage) : (null, null);
+    }
+
+    private (StaffMemberListItem? Saved, string? Message) OpenStaffMemberFormDialog(
+        IStaffManagementService staffService,
+        StaffMemberListItem? existing)
+    {
+        var initialRole = existing?.Role ?? AccountRoles.Receptionist;
+        var accounts = staffService.GetLinkableAccountsAsync(initialRole, existing?.AccountId).GetAwaiter().GetResult();
+
+        StaffMemberListItem? saved = null;
+        string? savedMessage = null;
+        StaffMemberFormDialog? dialog = null;
+
+        var viewModel = new StaffMemberFormViewModel(staffService, existing, accounts, (item, message) =>
+        {
+            saved = item;
+            savedMessage = message;
+            if (dialog is not null)
+            {
+                dialog.DialogResult = true;
+            }
+        });
+
+        dialog = new StaffMemberFormDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? (saved, savedMessage) : (null, null);
+    }
+
+    private (bool Saved, string? Message) OpenLinkAccountDialog(
+        IStaffManagementService staffService,
+        bool isDoctor,
+        int targetId,
+        string code,
+        string fullName,
+        string requiredRole,
+        int? currentAccountId,
+        string? currentUsername)
+    {
+        var accounts = staffService.GetLinkableAccountsAsync(requiredRole, currentAccountId).GetAwaiter().GetResult();
+
+        string? savedMessage = null;
+        LinkAccountDialog? dialog = null;
+
+        var viewModel = new LinkAccountViewModel(
+            staffService,
+            isDoctor,
+            targetId,
+            code,
+            fullName,
+            requiredRole,
+            currentAccountId,
+            currentUsername,
+            accounts,
+            message =>
+            {
+                savedMessage = message;
+                if (dialog is not null)
+                {
+                    dialog.DialogResult = true;
+                }
+            });
+
+        dialog = new LinkAccountDialog(viewModel)
+        {
+            Owner = MainWindow
+        };
+
+        return dialog.ShowDialog() == true ? (true, savedMessage) : (false, null);
+    }
+
+    private string? ExportDoctorsToCsv(IReadOnlyList<DoctorListItem> items)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất danh sách bác sĩ chuyên khoa",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_BacSi_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Mã BS,Họ và tên,SĐT,Chuyên khoa,Lương cứng (VNĐ),Chia doanh thu (%),Tài khoản,Trạng thái,Ngày vào làm");
+        foreach (var item in items)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(item.Code),
+                EscapeCsv(item.FullName),
+                EscapeCsv(item.Phone),
+                EscapeCsv(item.SpecialtyName),
+                item.BaseSalary.ToString("0"),
+                item.RevenueShareRate.ToString("0.##"),
+                EscapeCsv(item.AccountDisplay),
+                EscapeCsv(item.StatusDisplay),
+                EscapeCsv(item.JoinedAtDisplay)));
+        }
+
+        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private string? ExportStaffMembersToCsv(IReadOnlyList<StaffMemberListItem> items)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất danh sách nhân viên",
+            Filter = "CSV (Excel UTF-8)|*.csv",
+            DefaultExt = ".csv",
+            FileName = $"MedClinic_NhanVien_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+        };
+
+        if (dialog.ShowDialog(MainWindow) != true)
+        {
+            return null;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Mã NV,Họ và tên,SĐT,Vai trò,Tài khoản,Ghi chú,Trạng thái,Ngày tạo");
+        foreach (var item in items)
+        {
+            builder.AppendLine(string.Join(",",
+                EscapeCsv(item.Code),
+                EscapeCsv(item.FullName),
+                EscapeCsv(item.Phone),
+                EscapeCsv(item.RoleDisplay),
+                EscapeCsv(item.AccountDisplay),
+                EscapeCsv(item.Note),
+                EscapeCsv(item.StatusDisplay),
+                EscapeCsv(item.CreatedAtDisplay)));
         }
 
         File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
