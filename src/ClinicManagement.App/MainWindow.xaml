@@ -14,6 +14,8 @@
         xmlns:medicalViews="clr-namespace:ClinicManagement.App.Views.MedicalRecords"
         xmlns:dashboardVm="clr-namespace:ClinicManagement.App.ViewModels.Dashboard"
         xmlns:dashboardViews="clr-namespace:ClinicManagement.App.Views.Dashboard"
+        xmlns:catalogVm="clr-namespace:ClinicManagement.App.ViewModels.Catalogs"
+        xmlns:catalogViews="clr-namespace:ClinicManagement.App.Views.Catalogs"
         xmlns:layout="clr-namespace:ClinicManagement.App.Views.Layout"
         Title="{Binding CurrentPageTitle, StringFormat='MedClinic — {0}'}" Language="vi-VN"
         Style="{StaticResource Clinic.Window}" Width="1280" Height="800" MinWidth="1040" MinHeight="620"
@@ -34,6 +36,9 @@
             <DataTemplate DataType="{x:Type billingVm:BillingViewModel}"><billingViews:BillingView /></DataTemplate>
             <DataTemplate DataType="{x:Type medicalVm:ExaminationViewModel}"><medicalViews:ExaminationView /></DataTemplate>
             <DataTemplate DataType="{x:Type dashboardVm:DashboardViewModel}"><dashboardViews:DashboardView /></DataTemplate>
+            <DataTemplate DataType="{x:Type catalogVm:SpecialtiesViewModel}"><catalogViews:SpecialtiesView /></DataTemplate>
+            <DataTemplate DataType="{x:Type catalogVm:ServicesCatalogViewModel}"><catalogViews:ServicesCatalogView /></DataTemplate>
+            <DataTemplate DataType="{x:Type catalogVm:MedicinesCatalogViewModel}"><catalogViews:MedicinesCatalogView /></DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
     <Window.CommandBindings>
