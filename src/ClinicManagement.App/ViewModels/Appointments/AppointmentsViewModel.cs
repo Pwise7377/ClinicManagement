@@ -24,6 +24,7 @@ public partial class AppointmentsViewModel : ObservableObject
     ];
 
     private readonly IAppointmentService _appointmentService;
+    private readonly Func<AppointmentLookups, DateTime?, int?, string?> _openCreateDialog;
     private readonly Func<AppointmentListItem, AppointmentLookups, DateTime?, string?> _openRescheduleDialog;
     private readonly Func<AppointmentListItem, string?> _openCancelDialog;
     private AppointmentLookups _lookups = new([], []);
@@ -33,11 +34,13 @@ public partial class AppointmentsViewModel : ObservableObject
     public AppointmentsViewModel(
         IAppointmentService appointmentService,
         bool canManageAppointments,
+        Func<AppointmentLookups, DateTime?, int?, string?> openCreateDialog,
         Func<AppointmentListItem, AppointmentLookups, DateTime?, string?> openRescheduleDialog,
         Func<AppointmentListItem, string?> openCancelDialog)
     {
         _appointmentService = appointmentService ?? throw new ArgumentNullException(nameof(appointmentService));
         CanManageAppointments = canManageAppointments;
+        _openCreateDialog = openCreateDialog ?? throw new ArgumentNullException(nameof(openCreateDialog));
         _openRescheduleDialog = openRescheduleDialog ?? throw new ArgumentNullException(nameof(openRescheduleDialog));
         _openCancelDialog = openCancelDialog ?? throw new ArgumentNullException(nameof(openCancelDialog));
 
@@ -105,6 +108,7 @@ public partial class AppointmentsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSelectedAppointment))]
     [NotifyPropertyChangedFor(nameof(HasNoSelectedAppointment))]
     [NotifyCanExecuteChangedFor(nameof(CheckInCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateAppointmentCommand))]
     [NotifyCanExecuteChangedFor(nameof(RescheduleCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelAppointmentCommand))]
     [NotifyCanExecuteChangedFor(nameof(MarkNoShowCommand))]
@@ -166,6 +170,7 @@ public partial class AppointmentsViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(NextPeriodCommand))]
     [NotifyCanExecuteChangedFor(nameof(GoToTodayCommand))]
     [NotifyCanExecuteChangedFor(nameof(CheckInCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateAppointmentCommand))]
     [NotifyCanExecuteChangedFor(nameof(RescheduleCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelAppointmentCommand))]
     [NotifyCanExecuteChangedFor(nameof(MarkNoShowCommand))]
@@ -268,6 +273,7 @@ public partial class AppointmentsViewModel : ObservableObject
     }
 
     private bool CanExecuteActions() => !IsBusy;
+    private bool CanCreateAppointment() => !IsBusy && CanManageAppointments;
     private bool CanCheckIn(AppointmentItemViewModel? item) =>
         !IsBusy && CanManageAppointments && (item ?? SelectedAppointment)?.CanCheckIn == true;
     private bool CanReschedule(AppointmentItemViewModel? item) =>
@@ -399,6 +405,12 @@ public partial class AppointmentsViewModel : ObservableObject
         await UpdateAppointmentStatusAsync(target, AppointmentStatuses.NoShow);
     }
 
+    [RelayCommand(CanExecute = nameof(CanCreateAppointment))]
+    private async Task CreateAppointmentAsync()
+    {
+        await OpenCreateFlowAsync(suggestedStartTime: null);
+    }
+
     [RelayCommand(CanExecute = nameof(CanReschedule))]
     private async Task RescheduleAsync(AppointmentItemViewModel? item)
     {
@@ -421,8 +433,7 @@ public partial class AppointmentsViewModel : ObservableObject
 
         if (SelectedAppointment is null || !SelectedAppointment.CanReschedule)
         {
-            IsError = false;
-            StatusMessage = $"Khung trống {slot.ChipLabel} ngày {slot.Date:dd/MM/yyyy} — Hãy chọn một lịch hẹn (Đã đặt / Đã đến) để đổi nhanh sang khung giờ này.";
+            await OpenCreateFlowAsync(slot.StartDateTime);
             return;
         }
 
@@ -439,6 +450,21 @@ public partial class AppointmentsViewModel : ObservableObject
         }
 
         var message = _openCancelDialog(target.Model);
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            return;
+        }
+
+        IsError = false;
+        StatusMessage = message;
+        await LoadAppointmentsAsync(clearStatus: false);
+    }
+
+    private async Task OpenCreateFlowAsync(DateTime? suggestedStartTime)
+    {
+        await EnsureLookupsLoadedAsync();
+        var preferredDoctorId = SelectedDoctorFilter?.DoctorId;
+        var message = _openCreateDialog(_lookups, suggestedStartTime, preferredDoctorId);
         if (string.IsNullOrWhiteSpace(message))
         {
             return;
