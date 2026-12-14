@@ -34,16 +34,104 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="Clinic.TextBox" TargetType="TextBox" BasedOn="{StaticResource Clinic.Field}" />
-    <Style x:Key="Clinic.PasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource Clinic.Field}" />
+    <Style x:Key="Clinic.TextBox" TargetType="TextBox" BasedOn="{StaticResource Clinic.Field}">
+        <Setter Property="CaretBrush" Value="{DynamicResource Clinic.Brush.Text}" />
+    </Style>
+    <Style x:Key="Clinic.PasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource Clinic.Field}">
+        <Setter Property="CaretBrush" Value="{DynamicResource Clinic.Brush.Text}" />
+    </Style>
     <Style x:Key="Clinic.ComboBox" TargetType="ComboBox" BasedOn="{StaticResource Clinic.Field}">
-        <Setter Property="controls:ComboBoxOutline.ShowOutline" Value="True" />
+        <Setter Property="controls:ComboBoxOutline.ShowOutline" Value="False" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="ComboBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{StaticResource Clinic.Radius.Control}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="26" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton Grid.ColumnSpan="2"
+                                              Focusable="False"
+                                              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              ClickMode="Press"
+                                              Background="Transparent"
+                                              BorderThickness="0"
+                                              Cursor="Hand">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border Background="Transparent" />
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <ContentPresenter Grid.Column="0"
+                                                  IsHitTestVisible="False"
+                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                  ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                <Path Grid.Column="1"
+                                      IsHitTestVisible="False"
+                                      Width="9" Height="5" Stretch="Uniform"
+                                      Fill="{DynamicResource Theme.TextMuted}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Data="M0,0 L4.5,5 L9,0 Z" />
+                            </Grid>
+                        </Border>
+                        <Popup x:Name="PART_Popup"
+                               Placement="Bottom"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               PopupAnimation="Slide">
+                            <Grid MinWidth="{TemplateBinding ActualWidth}"
+                                  MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                  SnapsToDevicePixels="True">
+                                <Border Background="{DynamicResource Theme.Surface}"
+                                        BorderBrush="{DynamicResource Theme.Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Margin="0,3,0,6"
+                                        Padding="2">
+                                    <ScrollViewer CanContentScroll="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Active}" />
+                        </Trigger>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Active}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ComboBorder" Property="Opacity" Value="0.6" />
+                            <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Muted}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Style.Triggers>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Muted}" />
             </Trigger>
             <Trigger Property="Validation.HasError" Value="True">
-                <Setter Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Text}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Clinic.Brush.Danger}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -121,6 +209,11 @@
     </Style>
     <Style x:Key="Clinic.RadioButton" TargetType="RadioButton" BasedOn="{StaticResource Clinic.Control}">
         <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource Clinic.FontDefaults}">
+        <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
+        <Setter Property="Padding" Value="8,5" />
     </Style>
     <Style TargetType="Label" BasedOn="{StaticResource Clinic.Label}" />
     <Style TargetType="CheckBox" BasedOn="{StaticResource Clinic.CheckBox}" />

@@ -8,8 +8,8 @@
         WindowStartupLocation="CenterOwner"
         Loaded="OnLoaded"
         PreviewKeyDown="OnPreviewKeyDown">
-    <DockPanel Background="#F1F5F9">
-        <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="14,10">
+    <DockPanel Background="{DynamicResource Theme.SurfaceMuted}">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1" Padding="14,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="Đóng" IsCancel="True"
@@ -21,17 +21,17 @@
                             Height="30" MinHeight="30" Padding="14,0" FontSize="12" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="PreviewTitleText" FontSize="14" FontWeight="Bold" Foreground="#0B1C30" />
+                    <TextBlock x:Name="PreviewTitleText" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" />
                     <TextBlock Text="Chọn máy in vật lý hoặc 'Microsoft Print to PDF' để xuất tệp PDF báo cáo thu nhập (NFR-08)."
-                               FontSize="11.5" Foreground="#64748B" />
+                               FontSize="11.5" Foreground="{DynamicResource Theme.TextMuted}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <FlowDocumentScrollViewer x:Name="DocumentViewer"
                                   Margin="14"
-                                  Background="#FFFFFF"
-                                  BorderBrush="#CBD5E1"
+                                  Background="{DynamicResource Theme.Surface}"
+                                  BorderBrush="{DynamicResource Theme.Border}"
                                   BorderThickness="1"
                                   IsToolBarVisible="True"
                                   VerticalScrollBarVisibility="Auto" />

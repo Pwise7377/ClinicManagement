@@ -1,5 +1,11 @@
 namespace ClinicManagement.App.Services.Settings;
 
+public static class ThemeModes
+{
+    public const string Light = "Light";
+    public const string Dark = "Dark";
+}
+
 public static class AccentPresetKeys
 {
     public const string MedClinicBlue = "MedClinicBlue";
@@ -38,15 +44,22 @@ public sealed record UserPreferences(
     string ClinicAddress = "Khu phố 6, P. Linh Trung, TP. Thủ Đức, TP.HCM",
     string ClinicPhone = "1900 6868",
     string ClinicFooterNote = "Cảm ơn quý khách đã tin tưởng và sử dụng dịch vụ tại MedClinic!",
-    string DefaultPaperSize = PaperSizeOptions.A4)
+    string DefaultPaperSize = PaperSizeOptions.A4,
+    string ThemeMode = ThemeModes.Light)
 {
     public static UserPreferences Default { get; } = new();
+
+    public bool IsDarkMode => string.Equals(ThemeMode, ThemeModes.Dark, StringComparison.OrdinalIgnoreCase);
 
     public UserPreferences Normalize()
     {
         var accent = AccentPresetKey is AccentPresetKeys.EmeraldTeal or AccentPresetKeys.IndigoRoyal
             ? AccentPresetKey
             : AccentPresetKeys.MedClinicBlue;
+
+        var themeMode = string.Equals(ThemeMode, ThemeModes.Dark, StringComparison.OrdinalIgnoreCase)
+            ? ThemeModes.Dark
+            : ThemeModes.Light;
 
         var scale = UiScalePercent switch
         {
@@ -72,7 +85,8 @@ public sealed record UserPreferences(
             ClinicAddress: string.IsNullOrWhiteSpace(ClinicAddress) ? Default.ClinicAddress : ClinicAddress.Trim(),
             ClinicPhone: string.IsNullOrWhiteSpace(ClinicPhone) ? Default.ClinicPhone : ClinicPhone.Trim(),
             ClinicFooterNote: string.IsNullOrWhiteSpace(ClinicFooterNote) ? Default.ClinicFooterNote : ClinicFooterNote.Trim(),
-            DefaultPaperSize: paper);
+            DefaultPaperSize: paper,
+            ThemeMode: themeMode);
     }
 }
 

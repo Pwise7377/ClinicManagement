@@ -79,9 +79,9 @@
         </Style>
 
         <Style x:Key="RowRejectButton" TargetType="Button" BasedOn="{StaticResource RowApproveButton}">
-            <Setter Property="Foreground" Value="#991B1B" />
-            <Setter Property="Background" Value="#FEE2E2" />
-            <Setter Property="BorderBrush" Value="#FCA5A5" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
+            <Setter Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBorder}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -158,15 +158,15 @@
                                     Margin="8,0,0,0"
                                     Visibility="{Binding HasPendingRequests, Converter={StaticResource WhenTrue}}"
                                     ToolTip="Nhấp để lọc nhanh các yêu cầu đang chờ duyệt" />
-                            <Border Margin="6,0,0,0" Padding="6,2" CornerRadius="4" Background="#FEF3C7"
+                            <Border Margin="6,0,0,0" Padding="6,2" CornerRadius="4" Background="{DynamicResource Theme.WarningBg}"
                                     Visibility="{Binding IsMockDataSource, Converter={StaticResource WhenTrue}}"
                                     VerticalAlignment="Center">
                                 <TextBlock Text="Dữ liệu mẫu UI" Style="{StaticResource Clinic.Text.Caption}"
-                                           FontSize="10.5" FontWeight="SemiBold" Foreground="#92400E" />
+                                           FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.WarningFg}" />
                             </Border>
                         </StackPanel>
                         <TextBlock Text="Xét duyệt đề xuất giảm giá từ Lễ tân trước khi thu tiền hóa đơn, kiểm soát lý do và mức giảm (INV-03, BR-08, BR-09)."
-                                   Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" Foreground="#64748B"
+                                   Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" Foreground="{DynamicResource Theme.TextMuted}"
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Grid>
@@ -178,10 +178,10 @@
             <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                        <Setter Property="Foreground" Value="#065F46" />
+                        <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsError}" Value="True">
-                                <Setter Property="Foreground" Value="#991B1B" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -191,37 +191,37 @@
 
         <!-- 3. KPI STRIP (RESPONSIVE 4 <-> 2 COLS) -->
         <UniformGrid x:Name="KpiGrid" DockPanel.Dock="Top" Columns="4" Margin="14,10,14,0">
-            <Border Background="#FFFFFF" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,6">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,6">
                 <StackPanel>
-                    <TextBlock Text="CHỜ PHÊ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="#B45309" />
-                    <TextBlock Text="{Binding Stats.PendingCount}" FontSize="20" FontWeight="Bold" Foreground="#B45309" Margin="0,2,0,0" />
-                    <TextBlock Text="Yêu cầu từ Lễ tân cần xử lý" Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="CHỜ PHÊ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.WarningFg}" />
+                    <TextBlock Text="{Binding Stats.PendingCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.WarningFg}" Margin="0,2,0,0" />
+                    <TextBlock Text="Yêu cầu từ Lễ tân cần xử lý" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
 
-            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
                 <StackPanel>
-                    <TextBlock Text="TIỀN GIẢM CHỜ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="#475569" />
-                    <TextBlock Text="{Binding Stats.PendingDiscountTotalDisplay}" FontSize="20" FontWeight="Bold" Foreground="#0B1C30" Margin="0,2,0,0" />
-                    <TextBlock Text="Tổng giá trị đề xuất đang chờ" Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="TIỀN GIẢM CHỜ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" />
+                    <TextBlock Text="{Binding Stats.PendingDiscountTotalDisplay}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,2,0,0" />
+                    <TextBlock Text="Tổng giá trị đề xuất đang chờ" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
 
-            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
                 <StackPanel>
-                    <TextBlock Text="ĐÃ PHÊ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="#006C4C" />
-                    <TextBlock Text="{Binding Stats.ApprovedCount}" FontSize="20" FontWeight="Bold" Foreground="#006C4C" Margin="0,2,0,0" />
-                    <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" TextTrimming="CharacterEllipsis">
+                    <TextBlock Text="ĐÃ PHÊ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
+                    <TextBlock Text="{Binding Stats.ApprovedCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" Margin="0,2,0,0" />
+                    <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis">
                         <Run Text="Đã từ chối: " /><Run Text="{Binding Stats.RejectedCount, Mode=OneWay}" /><Run Text=" yêu cầu" />
                     </TextBlock>
                 </StackPanel>
             </Border>
 
-            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,0,6">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,0,6">
                 <StackPanel>
-                    <TextBlock Text="TỔNG GIẢM ĐÃ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="#00589E" />
-                    <TextBlock Text="{Binding Stats.ApprovedDiscountTotalDisplay}" FontSize="20" FontWeight="Bold" Foreground="#00589E" Margin="0,2,0,0" />
-                    <TextBlock Text="Áp dụng lên hóa đơn khách hàng" Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="TỔNG GIẢM ĐÃ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
+                    <TextBlock Text="{Binding Stats.ApprovedDiscountTotalDisplay}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,2,0,0" />
+                    <TextBlock Text="Áp dụng lên hóa đơn khách hàng" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
         </UniformGrid>
@@ -235,10 +235,10 @@
             </Grid.ColumnDefinitions>
 
             <!-- LEFT: REQUESTS DATAGRID CARD -->
-            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6">
+            <Border Grid.Column="0" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
                 <DockPanel>
                     <!-- Filter Bar -->
-                    <Border DockPanel.Dock="Top" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,0,0,1"
                             Padding="10,8" CornerRadius="6,6,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -256,7 +256,7 @@
                                          KeyDown="OnSearchBoxKeyDown" />
                                 <TextBlock Text="Tìm theo mã HĐ, bệnh nhân, lý do..."
                                            IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,8,0"
-                                           FontSize="12" Foreground="#94A3B8">
+                                           FontSize="12" Foreground="{DynamicResource Theme.TextMuted}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -288,10 +288,10 @@
                     </Border>
 
                     <!-- Footer Summary -->
-                    <Border DockPanel.Dock="Bottom" Background="#EFF4FF" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0"
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0"
                             Padding="12,7" CornerRadius="0,0,6,6">
                         <TextBlock Text="{Binding ResultSummaryText}" Style="{StaticResource Clinic.Text.Caption}"
-                                   FontWeight="SemiBold" Foreground="#00589E" />
+                                   FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" />
                     </Border>
 
                     <!-- Table -->
@@ -309,7 +309,7 @@
                                   HeadersVisibility="Column"
                                   GridLinesVisibility="None"
                                   BorderThickness="0"
-                                  Background="#FFFFFF"
+                                  Background="{DynamicResource Theme.Surface}"
                                   RowHeight="46"
                                   HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Auto"
@@ -321,8 +321,8 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Margin="8,0">
-                                                <TextBlock Text="{Binding InvoiceCode}" FontWeight="Bold" FontSize="11.5" Foreground="#00589E" />
-                                                <TextBlock Text="{Binding RequestedAtDisplay}" FontSize="10" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding InvoiceCode}" FontWeight="Bold" FontSize="11.5" Foreground="{DynamicResource Theme.AccentText}" />
+                                                <TextBlock Text="{Binding RequestedAtDisplay}" FontSize="10" Foreground="{DynamicResource Theme.TextMuted}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -332,8 +332,8 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Margin="8,0">
-                                                <TextBlock Text="{Binding PatientName}" FontWeight="SemiBold" FontSize="12" Foreground="#0B1C30" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock FontSize="10.5" Foreground="#64748B" TextTrimming="CharacterEllipsis">
+                                                <TextBlock Text="{Binding PatientName}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource Theme.TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="10.5" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis">
                                                     <Run Text="{Binding PatientCode, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding PatientTierName, Mode=OneWay}" />
                                                 </TextBlock>
                                             </StackPanel>
@@ -345,8 +345,8 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Margin="8,0" HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding ProposedDiscountDisplay}" FontWeight="Bold" FontSize="12" Foreground="#BA1A1A" HorizontalAlignment="Right" />
-                                                <TextBlock Text="{Binding DiscountPercentDisplay}" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding ProposedDiscountDisplay}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource Theme.DangerFg}" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding DiscountPercentDisplay}" FontSize="10" Foreground="{DynamicResource Theme.TextMuted}" HorizontalAlignment="Right" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -358,13 +358,13 @@
                                             <Border CornerRadius="4" Padding="6,3" HorizontalAlignment="Left" Margin="6,0">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="#FEF3C7" />
+                                                        <Setter Property="Background" Value="{DynamicResource Theme.WarningBg}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsApproved}" Value="True">
-                                                                <Setter Property="Background" Value="#DCFCE7" />
+                                                                <Setter Property="Background" Value="{DynamicResource Theme.SuccessBgStrong}" />
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding IsRejected}" Value="True">
-                                                                <Setter Property="Background" Value="#FEE2E2" />
+                                                                <Setter Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -372,13 +372,13 @@
                                                 <TextBlock Text="{Binding StatusDisplay}" FontSize="11" FontWeight="SemiBold">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                                                            <Setter Property="Foreground" Value="#92400E" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource Theme.WarningFg}" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsApproved}" Value="True">
-                                                                    <Setter Property="Foreground" Value="#065F46" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
                                                                 </DataTrigger>
                                                                 <DataTrigger Binding="{Binding IsRejected}" Value="True">
-                                                                    <Setter Property="Foreground" Value="#991B1B" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -413,7 +413,7 @@
 
                         <TextBlock Text="Không có yêu cầu giảm giá nào phù hợp với bộ lọc."
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontSize="12.5" Foreground="#64748B"
+                                   FontSize="12.5" Foreground="{DynamicResource Theme.TextMuted}"
                                    Visibility="{Binding IsEmpty, Converter={StaticResource WhenTrue}}" />
                     </Grid>
                 </DockPanel>
@@ -423,7 +423,7 @@
             <GridSplitter Grid.Column="1" Style="{StaticResource Clinic.GridSplitter.Vertical}" />
 
             <!-- RIGHT: DETAIL & ARITHMETIC BREAKDOWN CARD -->
-            <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6">
+            <Border Grid.Column="2" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Brand}" Padding="12,9" CornerRadius="5,5,0,0">
                         <StackPanel>
@@ -434,7 +434,7 @@
                     </Border>
 
                     <!-- Bottom Decision Bar -->
-                    <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0"
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,1,0,0"
                             Padding="12,9" CornerRadius="0,0,5,5"
                             Visibility="{Binding CanDecideSelected, Converter={StaticResource WhenTrue}}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -451,53 +451,53 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,10">
                         <StackPanel Visibility="{Binding HasSelection, Converter={StaticResource WhenTrue}}">
                             <!-- Patient & Requester info -->
-                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                            <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding SelectedRequest.PatientName}" FontSize="13.5" FontWeight="Bold" Foreground="#0B1C30" />
-                                    <TextBlock FontSize="11.5" Foreground="#475569" Margin="0,2,0,0">
+                                    <TextBlock Text="{Binding SelectedRequest.PatientName}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" />
+                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,2,0,0">
                                         <Run Text="{Binding SelectedRequest.DoctorName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SelectedRequest.SpecialtyName, Mode=OneWay}" />
                                     </TextBlock>
-                                    <TextBlock FontSize="11" Foreground="#64748B" Margin="0,3,0,0">
-                                        <Run Text="Đề xuất bởi: " /><Run Text="{Binding SelectedRequest.RequestedByName, Mode=OneWay}" FontWeight="SemiBold" Foreground="#334155" /><Run Text=" (" /><Run Text="{Binding SelectedRequest.RequestedAtDisplay, Mode=OneWay}" /><Run Text=")" />
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,3,0,0">
+                                        <Run Text="Đề xuất bởi: " /><Run Text="{Binding SelectedRequest.RequestedByName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" /><Run Text=" (" /><Run Text="{Binding SelectedRequest.RequestedAtDisplay, Mode=OneWay}" /><Run Text=")" />
                                     </TextBlock>
                                 </StackPanel>
                             </Border>
 
                             <!-- Reason Callout -->
-                            <TextBlock Text="LÝ DO LỄ TÂN ĐỀ XUẤT" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,4" />
-                            <Border Background="#FEF3C7" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
-                                <TextBlock Text="{Binding SelectedRequest.Reason}" FontSize="12" Foreground="#92400E" TextWrapping="Wrap" LineHeight="17" />
+                            <TextBlock Text="LÝ DO LỄ TÂN ĐỀ XUẤT" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,4" />
+                            <Border Background="{DynamicResource Theme.WarningBg}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding SelectedRequest.Reason}" FontSize="12" Foreground="{DynamicResource Theme.WarningFg}" TextWrapping="Wrap" LineHeight="17" />
                             </Border>
 
                             <!-- BR-06 Arithmetic Breakdown -->
-                            <TextBlock Text="CHI TIẾT THANH TOÁN (BR-06)" FontSize="10.5" FontWeight="Bold" Foreground="#00589E" Margin="0,0,0,4" />
-                            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                            <TextBlock Text="CHI TIẾT THANH TOÁN (BR-06)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,0,0,4" />
+                            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,4">
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.GrossTotalDisplay}" FontSize="12" FontWeight="SemiBold" />
-                                        <TextBlock Text="Tổng chi phí gốc" FontSize="12" Foreground="#475569" />
+                                        <TextBlock Text="Tổng chi phí gốc" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" />
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,4">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.InsuranceAmountDisplay}" FontSize="12" Foreground="#006C4C" />
-                                        <TextBlock Text="BHYT chi trả" FontSize="12" Foreground="#475569" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.InsuranceAmountDisplay}" FontSize="12" Foreground="{DynamicResource Theme.SuccessFg}" />
+                                        <TextBlock Text="BHYT chi trả" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" />
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,6">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.TierDiscountDisplay}" FontSize="12" Foreground="#00589E" />
-                                        <TextBlock Text="Ưu đãi hạng khách hàng" FontSize="12" Foreground="#475569" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.TierDiscountDisplay}" FontSize="12" Foreground="{DynamicResource Theme.AccentText}" />
+                                        <TextBlock Text="Ưu đãi hạng khách hàng" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" />
                                     </DockPanel>
-                                    <Border Height="1" Background="#E2E8F0" Margin="0,0,0,6" />
+                                    <Border Height="1" Background="{DynamicResource Theme.SurfaceMuted}" Margin="0,0,0,6" />
                                     <DockPanel Margin="0,0,0,4">
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.PatientPayBeforeDisplay}" FontSize="12" FontWeight="SemiBold" />
-                                        <TextBlock Text="Còn lại trước giảm tay" FontSize="12" Foreground="#334155" />
+                                        <TextBlock Text="Còn lại trước giảm tay" FontSize="12" Foreground="{DynamicResource Theme.TextBody}" />
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,6">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.ProposedDiscountDisplay}" FontSize="12.5" FontWeight="Bold" Foreground="#BA1A1A" />
-                                        <TextBlock Text="Đề xuất giảm thủ công" FontSize="12" FontWeight="SemiBold" Foreground="#BA1A1A" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.ProposedDiscountDisplay}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource Theme.DangerFg}" />
+                                        <TextBlock Text="Đề xuất giảm thủ công" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.DangerFg}" />
                                     </DockPanel>
-                                    <Border Background="#EFF4FF" CornerRadius="4" Padding="8,6">
+                                    <Border Background="{DynamicResource Theme.SurfaceTinted}" CornerRadius="4" Padding="8,6">
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.ProjectedPatientPayDisplay}" FontSize="14" FontWeight="Bold" Foreground="#00589E" />
-                                            <TextBlock Text="BN trả sau duyệt" FontSize="12" FontWeight="Bold" Foreground="#0B1C30" VerticalAlignment="Center" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.ProjectedPatientPayDisplay}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
+                                            <TextBlock Text="BN trả sau duyệt" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </Border>
                                 </StackPanel>
@@ -505,7 +505,7 @@
 
                             <!-- Optional approval note when pending -->
                             <StackPanel Visibility="{Binding CanDecideSelected, Converter={StaticResource WhenTrue}}">
-                                <TextBlock Text="GHI CHÚ PHÊ DUYỆT (TÙY CHỌN)" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,4" />
+                                <TextBlock Text="GHI CHÚ PHÊ DUYỆT (TÙY CHỌN)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,4" />
                                 <TextBox Text="{Binding ApprovalNote, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource Clinic.TextBox}"
                                          Height="54" Padding="8,6" FontSize="12"
@@ -513,17 +513,17 @@
                             </StackPanel>
 
                             <!-- Audit result when already decided -->
-                            <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10,8"
+                            <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="10,8"
                                     Visibility="{Binding HasReviewHistory, Converter={StaticResource WhenTrue}}">
                                 <StackPanel>
-                                    <TextBlock Text="KẾT QUẢ XỬ LÝ" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,4" />
-                                    <TextBlock FontSize="11.5" Foreground="#334155">
+                                    <TextBlock Text="KẾT QUẢ XỬ LÝ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,4" />
+                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource Theme.TextBody}">
                                         <Run Text="Người duyệt: " /><Run Text="{Binding SelectedRequest.ReviewedByName, Mode=OneWay}" FontWeight="SemiBold" />
                                     </TextBlock>
-                                    <TextBlock FontSize="11" Foreground="#64748B" Margin="0,2,0,4">
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,2,0,4">
                                         <Run Text="Thời gian: " /><Run Text="{Binding SelectedRequest.ReviewedAtDisplay, Mode=OneWay}" /><Run Text=" · Hóa đơn: " /><Run Text="{Binding SelectedRequest.InvoiceStatusDisplay, Mode=OneWay}" />
                                     </TextBlock>
-                                    <TextBlock Text="{Binding SelectedRequest.ReviewNote}" FontSize="11.5" Foreground="#0B1C30" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SelectedRequest.ReviewNote}" FontSize="11.5" Foreground="{DynamicResource Theme.TextPrimary}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>

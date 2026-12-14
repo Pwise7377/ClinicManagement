@@ -12,7 +12,7 @@
         <Style x:Key="DialogLabel" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextBody}" />
             <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
 
@@ -24,14 +24,14 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Style.Triggers>
                 <Trigger Property="IsReadOnly" Value="True">
-                    <Setter Property="Background" Value="#F1F5F9" />
-                    <Setter Property="Foreground" Value="#475569" />
+                    <Setter Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="DialogError" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Footer}">
-            <Setter Property="Foreground" Value="#BA1A1A" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="0,3,0,0" />
             <Style.Triggers>
@@ -42,7 +42,7 @@
         </Style>
     </Window.Resources>
 
-    <DockPanel Background="#F8F9FF">
+    <DockPanel Background="{DynamicResource Theme.Canvas}">
         <!-- Header -->
         <Border DockPanel.Dock="Top" Background="#00589E" Padding="16,12">
             <StackPanel>
@@ -53,7 +53,7 @@
         </Border>
 
         <!-- Footer -->
-        <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0" Padding="16,10">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="16,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Hủy" IsCancel="True"
                         Style="{StaticResource Clinic.Button.Secondary}"
@@ -68,7 +68,7 @@
         <!-- Body -->
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,14">
             <StackPanel>
-                <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
+                <Border Background="{DynamicResource Theme.DangerBg}" BorderBrush="{DynamicResource Theme.DangerBorder}" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Style.Triggers>
@@ -78,7 +78,7 @@
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
-                    <TextBlock Text="{Binding FormError}" FontSize="12" Foreground="#991B1B" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding FormError}" FontSize="12" Foreground="{DynamicResource Theme.DangerFg}" TextWrapping="Wrap" />
                 </Border>
 
                 <Grid Margin="0,0,0,10">
@@ -95,7 +95,7 @@
 
                     <StackPanel Grid.Column="2">
                         <TextBlock Style="{StaticResource DialogLabel}">
-                            <Run Text="VAI TRÒ CÔNG VIỆC " /><Run Text="*" Foreground="#BA1A1A" />
+                            <Run Text="VAI TRÒ CÔNG VIỆC " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
                         </TextBlock>
                         <ComboBox ItemsSource="{Binding RoleOptions}"
                                   SelectedItem="{Binding SelectedRole}"
@@ -114,7 +114,7 @@
 
                     <StackPanel Grid.Column="0">
                         <TextBlock Style="{StaticResource DialogLabel}">
-                            <Run Text="HỌ VÀ TÊN " /><Run Text="*" Foreground="#BA1A1A" />
+                            <Run Text="HỌ VÀ TÊN " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
                         </TextBlock>
                         <TextBox x:Name="FullNameBox"
                                  Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}"
@@ -124,7 +124,7 @@
 
                     <StackPanel Grid.Column="2">
                         <TextBlock Style="{StaticResource DialogLabel}">
-                            <Run Text="SỐ ĐIỆN THOẠI " /><Run Text="*" Foreground="#BA1A1A" />
+                            <Run Text="SỐ ĐIỆN THOẠI " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
                         </TextBlock>
                         <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource DialogInput}" />
@@ -148,10 +148,10 @@
                          VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
                          Margin="0,0,0,10" />
 
-                <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,9">
+                <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,9">
                     <CheckBox IsChecked="{Binding IsActive, Mode=TwoWay}"
                               Content="Đang làm việc (tài khoản liên kết được phép đăng nhập)"
-                              FontSize="12.5" FontWeight="SemiBold" Foreground="#065F46" />
+                              FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.SuccessFg}" />
                 </Border>
             </StackPanel>
         </ScrollViewer>

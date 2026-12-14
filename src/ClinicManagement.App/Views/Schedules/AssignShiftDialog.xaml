@@ -12,7 +12,7 @@
         <Style x:Key="DialogLabel" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextBody}" />
             <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
 
@@ -21,9 +21,9 @@
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#00589E" />
-            <Setter Property="Background" Value="#EFF4FF" />
-            <Setter Property="BorderBrush" Value="#BFDBFE" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}" />
+            <Setter Property="Background" Value="{DynamicResource Theme.SurfaceTinted}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.InfoBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -36,7 +36,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="#DCE9FF" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Theme.SurfaceTintedStrong}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -45,7 +45,7 @@
         </Style>
     </Window.Resources>
 
-    <DockPanel Background="#F8F9FF">
+    <DockPanel Background="{DynamicResource Theme.Canvas}">
         <Border DockPanel.Dock="Top" Background="#00589E" Padding="16,12">
             <StackPanel>
                 <TextBlock Text="Xếp ca làm việc chính thức" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" />
@@ -54,7 +54,7 @@
             </StackPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0" Padding="16,10">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="16,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Hủy" IsCancel="True"
                         Style="{StaticResource Clinic.Button.Secondary}"
@@ -67,7 +67,7 @@
         </Border>
 
         <StackPanel Margin="16,14">
-            <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
+            <Border Background="{DynamicResource Theme.DangerBg}" BorderBrush="{DynamicResource Theme.DangerBorder}" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Style.Triggers>
@@ -77,11 +77,11 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <TextBlock Text="{Binding FormError}" FontSize="12" Foreground="#991B1B" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding FormError}" FontSize="12" Foreground="{DynamicResource Theme.DangerFg}" TextWrapping="Wrap" />
             </Border>
 
             <TextBlock Style="{StaticResource DialogLabel}">
-                <Run Text="BÁC SĨ PHỤ TRÁCH " /><Run Text="*" Foreground="#BA1A1A" />
+                <Run Text="BÁC SĨ PHỤ TRÁCH " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
             </TextBlock>
             <ComboBox x:Name="DoctorCombo"
                       ItemsSource="{Binding Doctors}"
@@ -92,7 +92,7 @@
                       Margin="0,0,0,10" />
 
             <TextBlock Style="{StaticResource DialogLabel}">
-                <Run Text="NGÀY LÀM VIỆC " /><Run Text="*" Foreground="#BA1A1A" />
+                <Run Text="NGÀY LÀM VIỆC " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
             </TextBlock>
             <DatePicker SelectedDate="{Binding WorkDate, Mode=TwoWay}"
                         Style="{StaticResource Clinic.DatePicker}"
@@ -131,8 +131,8 @@
                 </StackPanel>
             </Grid>
 
-            <Border Background="#EFF4FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="10,8">
-                <TextBlock FontSize="11" Foreground="#334155" TextWrapping="Wrap"
+            <Border Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.InfoBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                <TextBlock FontSize="11" Foreground="{DynamicResource Theme.TextBody}" TextWrapping="Wrap"
                            Text="Hệ thống tự động kiểm tra ràng buộc SCH-04: không cho phép xếp hai ca có khoảng giờ giao nhau cho cùng một bác sĩ." />
             </Border>
         </StackPanel>

@@ -331,7 +331,13 @@ public sealed class ShellModuleFactory
                 _ => item
             },
             notificationService: _notificationService,
-            doctorId: role == ShellRole.Doctor ? 1 : null);
+            doctorId: role == ShellRole.Doctor ? 1 : null,
+            onToggleThemeMode: () =>
+            {
+                var current = _userSettingsService.Current;
+                var nextMode = current.IsDarkMode ? ThemeModes.Light : ThemeModes.Dark;
+                _userSettingsService.Save(current with { ThemeMode = nextMode });
+            });
 
         if (!string.IsNullOrWhiteSpace(initialModuleId))
         {

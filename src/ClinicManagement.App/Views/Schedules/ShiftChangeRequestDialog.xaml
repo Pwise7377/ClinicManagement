@@ -14,12 +14,12 @@
         <Style x:Key="DialogLabel" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextBody}" />
             <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
 
         <Style x:Key="DialogError" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Footer}">
-            <Setter Property="Foreground" Value="#BA1A1A" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="0,3,0,0" />
             <Style.Triggers>
@@ -30,7 +30,7 @@
         </Style>
     </Window.Resources>
 
-    <DockPanel Background="#F8F9FF">
+    <DockPanel Background="{DynamicResource Theme.Canvas}">
         <Border DockPanel.Dock="Top" Background="#B45309" Padding="16,12">
             <StackPanel>
                 <TextBlock Text="{Binding DialogTitle}" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" />
@@ -39,7 +39,7 @@
             </StackPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0" Padding="16,10">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="16,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Hủy" IsCancel="True"
                         Style="{StaticResource Clinic.Button.Secondary}"
@@ -52,7 +52,7 @@
         </Border>
 
         <StackPanel Margin="16,14">
-            <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
+            <Border Background="{DynamicResource Theme.DangerBg}" BorderBrush="{DynamicResource Theme.DangerBorder}" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Style.Triggers>
@@ -62,25 +62,25 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <TextBlock Text="{Binding FormError}" FontSize="12" Foreground="#991B1B" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding FormError}" FontSize="12" Foreground="{DynamicResource Theme.DangerFg}" TextWrapping="Wrap" />
             </Border>
 
-            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
                 <StackPanel>
-                    <TextBlock Text="{Binding ShiftInfoLine}" FontSize="13" FontWeight="Bold" Foreground="#0B1C30" />
-                    <TextBlock FontSize="11.5" Foreground="#64748B" Margin="0,3,0,0">
-                        <Run Text="Phê duyệt bởi: " /><Run Text="{Binding Shift.ApprovedByName, Mode=OneWay}" FontWeight="SemiBold" Foreground="#334155" /><Run Text=" · Lịch hẹn: " /><Run Text="{Binding Shift.CompactAppointmentBadge, Mode=OneWay}" FontWeight="SemiBold" Foreground="#00589E" />
+                    <TextBlock Text="{Binding ShiftInfoLine}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" />
+                    <TextBlock FontSize="11.5" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,3,0,0">
+                        <Run Text="Phê duyệt bởi: " /><Run Text="{Binding Shift.ApprovedByName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" /><Run Text=" · Lịch hẹn: " /><Run Text="{Binding Shift.CompactAppointmentBadge, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" />
                     </TextBlock>
                 </StackPanel>
             </Border>
 
-            <Border Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10"
+            <Border Background="{DynamicResource Theme.WarningBg}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10"
                     Visibility="{Binding HasBookedAppointments, Converter={StaticResource WhenTrue}}">
-                <TextBlock Text="{Binding AppointmentWarningText}" FontSize="11.5" Foreground="#92400E" TextWrapping="Wrap" LineHeight="16" />
+                <TextBlock Text="{Binding AppointmentWarningText}" FontSize="11.5" Foreground="{DynamicResource Theme.WarningFg}" TextWrapping="Wrap" LineHeight="16" />
             </Border>
 
             <TextBlock Style="{StaticResource DialogLabel}">
-                <Run Text="LÝ DO XIN ĐỔI / HỦY CA " /><Run Text="*" Foreground="#BA1A1A" />
+                <Run Text="LÝ DO XIN ĐỔI / HỦY CA " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
             </TextBlock>
             <TextBox x:Name="ReasonBox"
                      Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"

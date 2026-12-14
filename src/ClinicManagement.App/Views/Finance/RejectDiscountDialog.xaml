@@ -8,7 +8,7 @@
         WindowStartupLocation="CenterOwner"
         Loaded="OnLoaded"
         PreviewKeyDown="OnPreviewKeyDown">
-    <DockPanel Background="#F8F9FF">
+    <DockPanel Background="{DynamicResource Theme.Canvas}">
         <Border DockPanel.Dock="Top" Background="#BA1A1A" Padding="16,12">
             <StackPanel>
                 <TextBlock Text="Từ chối đề xuất giảm giá thủ công" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" />
@@ -16,7 +16,7 @@
             </StackPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0" Padding="16,10">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="16,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Hủy" IsCancel="True"
                         Style="{StaticResource Clinic.Button.Secondary}"
@@ -29,15 +29,15 @@
         </Border>
 
         <StackPanel Margin="16,14">
-            <TextBlock Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4">
-                <Run Text="LÝ DO TỪ CHỐI GIẢM GIÁ " /><Run Text="*" Foreground="#BA1A1A" />
+            <TextBlock Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" Margin="0,0,0,4">
+                <Run Text="LÝ DO TỪ CHỐI GIẢM GIÁ " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
             </TextBlock>
             <TextBox x:Name="ReasonTextBox"
                      Style="{StaticResource Clinic.TextBox}"
                      Height="86" Padding="8,6" FontSize="12.5"
                      AcceptsReturn="True" TextWrapping="Wrap"
                      VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" />
-            <TextBlock x:Name="ErrorText" FontSize="11" Foreground="#BA1A1A" Margin="0,4,0,0" Visibility="Collapsed" />
+            <TextBlock x:Name="ErrorText" FontSize="11" Foreground="{DynamicResource Theme.DangerFg}" Margin="0,4,0,0" Visibility="Collapsed" />
         </StackPanel>
     </DockPanel>
 </Window>

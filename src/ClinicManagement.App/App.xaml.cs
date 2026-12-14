@@ -169,7 +169,8 @@ public partial class App : Application
             HandleLogout,
             HandleChangePassword,
             _notificationService,
-            session.DoctorId);
+            session.DoctorId,
+            HandleToggleThemeMode);
 
         _activeShellViewModel?.DetachNotifications();
         _activeShellViewModel = shellViewModel;
@@ -195,6 +196,13 @@ public partial class App : Application
     }
 
     private void HandleChangePassword() => _dialogService.OpenChangePasswordDialog(_authService);
+
+    private void HandleToggleThemeMode()
+    {
+        var current = _userSettingsService.Current;
+        var nextMode = current.IsDarkMode ? ThemeModes.Light : ThemeModes.Dark;
+        _userSettingsService.Save(current with { ThemeMode = nextMode });
+    }
 
     private void HandleUserSettingsChanged(object? sender, UserPreferences preferences)
     {

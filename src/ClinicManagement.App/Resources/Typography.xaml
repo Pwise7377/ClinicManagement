@@ -22,6 +22,7 @@
     </Style>
     <Style x:Key="Clinic.Window" TargetType="Window" BasedOn="{StaticResource Clinic.FontDefaults}">
         <Setter Property="FontSize" Value="{DynamicResource Clinic.Font.Size}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
     </Style>
     <Style TargetType="Window" BasedOn="{StaticResource Clinic.Window}" />
     <Style TargetType="UserControl" BasedOn="{StaticResource Clinic.FontDefaults}" />

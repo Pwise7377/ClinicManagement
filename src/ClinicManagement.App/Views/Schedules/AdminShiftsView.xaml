@@ -43,9 +43,9 @@
         </Style>
 
         <Style x:Key="RowRejectButton" TargetType="Button" BasedOn="{StaticResource RowApproveButton}">
-            <Setter Property="Foreground" Value="#991B1B" />
-            <Setter Property="Background" Value="#FEE2E2" />
-            <Setter Property="BorderBrush" Value="#FCA5A5" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
+            <Setter Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBorder}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -69,7 +69,7 @@
             <Setter Property="Height" Value="16" />
             <Setter Property="FontSize" Value="10" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
@@ -81,8 +81,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#FEE2E2" />
-                                <Setter Property="Foreground" Value="#BA1A1A" />
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -93,7 +93,7 @@
         <Style x:Key="ScheduleTabItem" TargetType="TabItem" BasedOn="{StaticResource Clinic.FontDefaults}">
             <Setter Property="FontSize" Value="12.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -104,12 +104,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="#F1F5F9" />
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="#FFFFFF" />
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Theme.Surface}" />
                                 <Setter TargetName="TabBorder" Property="BorderBrush" Value="#00589E" />
-                                <Setter Property="Foreground" Value="#00589E" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -119,12 +119,12 @@
 
         <Style x:Key="ScheduleColumnHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Clinic.FontDefaults}">
             <Setter Property="Height" Value="34" />
-            <Setter Property="Background" Value="#EFF4FF" />
-            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="Background" Value="{DynamicResource Theme.SurfaceTinted}" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}" />
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Padding" Value="8,0" />
-            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}" />
             <Setter Property="BorderThickness" Value="0,0,1,1" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -137,18 +137,18 @@
         </Style>
 
         <Style x:Key="ScheduleRow" TargetType="DataGridRow">
-            <Setter Property="Background" Value="#FFFFFF" />
-            <Setter Property="Foreground" Value="#0B1C30" />
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridRow">
                         <Border x:Name="RowBorder" Background="{TemplateBinding Background}"
-                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
+                                BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
                             <DataGridCellsPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="RowBorder" Property="Background" Value="#F8FAFC" />
+                                <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource Theme.SurfaceSubtle}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -158,7 +158,7 @@
 
         <Style x:Key="MatrixCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderSubtle}" />
             <Setter Property="BorderThickness" Value="0,0,1,0" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
@@ -181,7 +181,7 @@
                         <Setter Property="Background" Value="Transparent" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsToday}" Value="True">
-                                <Setter Property="Background" Value="#F0F7FF" />
+                                <Setter Property="Background" Value="{DynamicResource Theme.SurfaceTinted}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -193,12 +193,12 @@
                                 <Border CornerRadius="4" Padding="5,3" Margin="0,0,0,3" BorderThickness="1">
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#DCFCE7" />
-                                            <Setter Property="BorderBrush" Value="#86EFAC" />
+                                            <Setter Property="Background" Value="{DynamicResource Theme.SuccessBgStrong}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Theme.SuccessBorder}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsChangeRequested}" Value="True">
-                                                    <Setter Property="Background" Value="#FEF3C7" />
-                                                    <Setter Property="BorderBrush" Value="#F59E0B" />
+                                                    <Setter Property="Background" Value="{DynamicResource Theme.WarningBg}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.WarningBorder}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -211,8 +211,8 @@
                                                 ToolTip="Xóa ca này (chỉ cho phép khi chưa có lịch hẹn)"
                                                 VerticalAlignment="Top" />
                                         <StackPanel>
-                                            <TextBlock Text="{Binding TimeRangeDisplay}" FontSize="10.5" FontWeight="Bold" Foreground="#065F46" />
-                                            <TextBlock Text="{Binding CompactAppointmentBadge}" FontSize="9.5" Foreground="#475569" />
+                                            <TextBlock Text="{Binding TimeRangeDisplay}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
+                                            <TextBlock Text="{Binding CompactAppointmentBadge}" FontSize="9.5" Foreground="{DynamicResource Theme.TextSecondary}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -220,10 +220,10 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <Border Background="#FEF3C7" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="3" Padding="4,1"
+                    <Border Background="{DynamicResource Theme.WarningBg}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="3" Padding="4,1"
                             HorizontalAlignment="Left"
                             Visibility="{Binding HasPendingAvailability, Converter={StaticResource WhenTrue}}">
-                        <TextBlock Text="{Binding PendingBadgeText}" FontSize="9.5" FontWeight="SemiBold" Foreground="#92400E" />
+                        <TextBlock Text="{Binding PendingBadgeText}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.WarningFg}" />
                     </Border>
                 </StackPanel>
             </Border>
@@ -286,15 +286,15 @@
                                     Margin="8,0,0,0"
                                     Visibility="{Binding HasPendingApprovals, Converter={StaticResource WhenTrue}}"
                                     ToolTip="Nhấp để mở hàng chờ duyệt đăng ký lịch rảnh &amp; yêu cầu đổi ca" />
-                            <Border Margin="6,0,0,0" Padding="6,2" CornerRadius="4" Background="#FEF3C7"
+                            <Border Margin="6,0,0,0" Padding="6,2" CornerRadius="4" Background="{DynamicResource Theme.WarningBg}"
                                     Visibility="{Binding IsMockDataSource, Converter={StaticResource WhenTrue}}"
                                     VerticalAlignment="Center">
                                 <TextBlock Text="Dữ liệu mẫu UI" Style="{StaticResource Clinic.Text.Caption}"
-                                           FontSize="10.5" FontWeight="SemiBold" Foreground="#92400E" />
+                                           FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.WarningFg}" />
                             </Border>
                         </StackPanel>
                         <TextBlock Text="Duyệt đăng ký lịch rảnh của bác sĩ, xếp lịch tuần theo chuyên khoa và xử lý yêu cầu đổi/hủy ca (SCH-02..04, SCH-07, BR-16)."
-                                   Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" Foreground="#64748B"
+                                   Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" Foreground="{DynamicResource Theme.TextMuted}"
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Grid>
@@ -308,10 +308,10 @@
             <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                        <Setter Property="Foreground" Value="#065F46" />
+                        <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsError}" Value="True">
-                                <Setter Property="Foreground" Value="#991B1B" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -319,7 +319,7 @@
             </TextBlock>
         </Border>
 
-        <Border DockPanel.Dock="Top" Background="#EFF4FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6"
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.InfoBorder}" BorderThickness="1" CornerRadius="6"
                 Padding="10,6" Margin="14,8,14,4">
             <TextBlock FontSize="11.5" Foreground="#1E3A8A" TextTrimming="CharacterEllipsis"
                        Text="Quy tắc BR-16 / SCH-04: Chỉ ca đã duyệt mới cho phép đặt lịch hẹn · Không xếp 2 ca chồng giờ cùng bác sĩ · Ca đã có lịch hẹn phải xử lý lịch trước khi hủy (SCH-07)." />
@@ -328,13 +328,13 @@
         <!-- =============================================================== -->
         <!-- 3. 2-TAB WORKSPACE (WEEK MATRIX + APPROVAL QUEUE)               -->
         <!-- =============================================================== -->
-        <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Margin="14,4,14,12">
+        <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Margin="14,4,14,12">
             <TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
                         Background="Transparent" BorderThickness="0" Padding="0">
                 <TabControl.Template>
                     <ControlTemplate TargetType="TabControl">
                         <DockPanel>
-                            <Border DockPanel.Dock="Top" Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1"
+                            <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1"
                                     CornerRadius="6,6,0,0" Padding="8,0">
                                 <TabPanel IsItemsHost="True" />
                             </Border>
@@ -351,7 +351,7 @@
 
                     <DockPanel>
                         <!-- Week Navigator & Filter Bar -->
-                        <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="10,8">
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,0,0,1" Padding="10,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -373,8 +373,8 @@
                                     <Button Content="Tuần sau ›" Command="{Binding NextWeekCommand}"
                                             Style="{StaticResource Clinic.Button.Secondary}"
                                             Height="30" MinHeight="30" Padding="9,0" FontSize="11.5" Margin="0,0,8,0" />
-                                    <Border Background="#EFF4FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding WeekRangeDisplay}" FontSize="11.5" FontWeight="SemiBold" Foreground="#00589E" />
+                                    <Border Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.InfoBorder}" BorderThickness="1" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding WeekRangeDisplay}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" />
                                     </Border>
                                 </StackPanel>
 
@@ -384,7 +384,7 @@
                                              Style="{StaticResource Clinic.TextBox.Compact}"
                                              KeyDown="OnSearchBoxKeyDown" />
                                     <TextBlock Text="Tìm bác sĩ..." IsHitTestVisible="False" VerticalAlignment="Center"
-                                               Margin="10,0,8,0" FontSize="12" Foreground="#94A3B8">
+                                               Margin="10,0,8,0" FontSize="12" Foreground="{DynamicResource Theme.TextMuted}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
                                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -416,17 +416,17 @@
                         </Border>
 
                         <!-- Matrix Footer -->
-                        <Border DockPanel.Dock="Bottom" Background="#EFF4FF" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0"
+                        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0"
                                 Padding="12,7" CornerRadius="0,0,6,6">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Width="10" Height="10" CornerRadius="2" Background="#DCFCE7" BorderBrush="#86EFAC" BorderThickness="1" Margin="0,0,4,0" />
-                                    <TextBlock Text="Đã duyệt" FontSize="11" Foreground="#475569" Margin="0,0,10,0" />
-                                    <Border Width="10" Height="10" CornerRadius="2" Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1" Margin="0,0,4,0" />
-                                    <TextBlock Text="Đổi/Hủy hoặc Chờ duyệt" FontSize="11" Foreground="#475569" />
+                                    <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource Theme.SuccessBgStrong}" BorderBrush="{DynamicResource Theme.SuccessBorder}" BorderThickness="1" Margin="0,0,4,0" />
+                                    <TextBlock Text="Đã duyệt" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,10,0" />
+                                    <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource Theme.WarningBg}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" Margin="0,0,4,0" />
+                                    <TextBlock Text="Đổi/Hủy hoặc Chờ duyệt" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding MatrixFooterText}" Style="{StaticResource Clinic.Text.Caption}"
-                                           FontWeight="SemiBold" Foreground="#00589E" VerticalAlignment="Center" />
+                                           FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" VerticalAlignment="Center" />
                             </DockPanel>
                         </Border>
 
@@ -443,7 +443,7 @@
                                       HeadersVisibility="Column"
                                       GridLinesVisibility="None"
                                       BorderThickness="0"
-                                      Background="#FFFFFF"
+                                      Background="{DynamicResource Theme.Surface}"
                                       HorizontalScrollBarVisibility="Auto"
                                       VerticalScrollBarVisibility="Auto"
                                       ColumnHeaderStyle="{StaticResource ScheduleColumnHeader}"
@@ -454,9 +454,9 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Margin="10,8" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding DoctorName}" FontWeight="Bold" FontSize="12" Foreground="#0B1C30" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding SpecialtyName}" FontSize="11" Foreground="#00589E" Margin="0,1,0,0" />
-                                                    <TextBlock Text="{Binding WeeklyShiftCountDisplay}" FontSize="10.5" Foreground="#64748B" Margin="0,2,0,0" />
+                                                    <TextBlock Text="{Binding DoctorName}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource Theme.TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding SpecialtyName}" FontSize="11" Foreground="{DynamicResource Theme.AccentText}" Margin="0,1,0,0" />
+                                                    <TextBlock Text="{Binding WeeklyShiftCountDisplay}" FontSize="10.5" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,2,0,0" />
                                                 </StackPanel>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -543,7 +543,7 @@
 
                             <TextBlock Text="Không có bác sĩ nào khớp bộ lọc hiện tại."
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       FontSize="12.5" Foreground="#64748B"
+                                       FontSize="12.5" Foreground="{DynamicResource Theme.TextMuted}"
                                        Visibility="{Binding IsMatrixEmpty, Converter={StaticResource WhenTrue}}" />
                         </Grid>
                     </DockPanel>
@@ -554,8 +554,8 @@
                     <TabItem.Header>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="Hàng chờ duyệt đăng ký &amp; đổi ca" VerticalAlignment="Center" />
-                            <Border Margin="6,0,0,0" Padding="6,1" CornerRadius="10" Background="#FEF3C7" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding PendingApprovalCount}" FontSize="10.5" FontWeight="Bold" Foreground="#92400E" />
+                            <Border Margin="6,0,0,0" Padding="6,1" CornerRadius="10" Background="{DynamicResource Theme.WarningBg}" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding PendingApprovalCount}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.WarningFg}" />
                             </Border>
                         </StackPanel>
                     </TabItem.Header>
@@ -564,8 +564,8 @@
                         <StackPanel>
                             <!-- 1. Pending Doctor Availabilities (SCH-01 -> SCH-02) -->
                             <TextBlock Text="1. ĐĂNG KÝ LỊCH RẢNH CHỜ XẾP CA (SCH-02)"
-                                       FontSize="11.5" FontWeight="Bold" Foreground="#00589E" Margin="0,0,0,6" />
-                            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Margin="0,0,0,14">
+                                       FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,0,0,6" />
+                            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,14">
                                 <Grid MinHeight="120">
                                     <DataGrid ItemsSource="{Binding PendingAvailabilities}"
                                               AutoGenerateColumns="False"
@@ -574,7 +574,7 @@
                                               HeadersVisibility="Column"
                                               GridLinesVisibility="None"
                                               BorderThickness="0"
-                                              Background="#FFFFFF"
+                                              Background="{DynamicResource Theme.Surface}"
                                               RowHeight="44"
                                               HorizontalScrollBarVisibility="Auto"
                                               ColumnHeaderStyle="{StaticResource ListColumnHeader}"
@@ -585,8 +585,8 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <StackPanel Margin="10,0">
-                                                            <TextBlock Text="{Binding DoctorName}" FontWeight="SemiBold" FontSize="12.5" Foreground="#0B1C30" />
-                                                            <TextBlock Text="{Binding SpecialtyName}" FontSize="11" Foreground="#00589E" />
+                                                            <TextBlock Text="{Binding DoctorName}" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource Theme.TextPrimary}" />
+                                                            <TextBlock Text="{Binding SpecialtyName}" FontSize="11" Foreground="{DynamicResource Theme.AccentText}" />
                                                         </StackPanel>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -594,7 +594,7 @@
                                             <DataGridTemplateColumn Header="NGÀY ĐĂNG KÝ" Width="136" MinWidth="128">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <TextBlock Text="{Binding FullDateDisplay}" FontWeight="SemiBold" FontSize="12" Foreground="#0B1C30" Margin="10,0" />
+                                                        <TextBlock Text="{Binding FullDateDisplay}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource Theme.TextPrimary}" Margin="10,0" />
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
@@ -602,8 +602,8 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <StackPanel Margin="10,0">
-                                                            <TextBlock Text="{Binding TimeRangeDisplay}" FontWeight="Bold" FontSize="12" Foreground="#00589E" />
-                                                            <TextBlock Text="{Binding SessionLabel}" FontSize="10.5" Foreground="#64748B" />
+                                                            <TextBlock Text="{Binding TimeRangeDisplay}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource Theme.AccentText}" />
+                                                            <TextBlock Text="{Binding SessionLabel}" FontSize="10.5" Foreground="{DynamicResource Theme.TextMuted}" />
                                                         </StackPanel>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -611,7 +611,7 @@
                                             <DataGridTemplateColumn Header="GHI CHÚ NGUYỆN VỌNG" Width="1.5*" MinWidth="180">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <TextBlock Text="{Binding NoteDisplay}" FontSize="11.5" Foreground="#475569" Margin="10,0" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding NoteDisplay}" FontSize="11.5" Foreground="{DynamicResource Theme.TextSecondary}" Margin="10,0" TextTrimming="CharacterEllipsis" />
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
@@ -637,15 +637,15 @@
 
                                     <TextBlock Text="Không còn đăng ký lịch rảnh nào đang chờ duyệt."
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               FontSize="12" Foreground="#64748B"
+                                               FontSize="12" Foreground="{DynamicResource Theme.TextMuted}"
                                                Visibility="{Binding IsPendingAvailabilitiesEmpty, Converter={StaticResource WhenTrue}}" />
                                 </Grid>
                             </Border>
 
                             <!-- 2. Shift Change / Cancel Requests (SCH-07) -->
                             <TextBlock Text="2. YÊU CẦU ĐỔI / HỦY CA ĐÃ DUYỆT (SCH-07)"
-                                       FontSize="11.5" FontWeight="Bold" Foreground="#B45309" Margin="0,0,0,6" />
-                            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6">
+                                       FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Theme.WarningFg}" Margin="0,0,0,6" />
+                            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
                                 <Grid MinHeight="110">
                                     <DataGrid ItemsSource="{Binding ChangeRequests}"
                                               AutoGenerateColumns="False"
@@ -654,7 +654,7 @@
                                               HeadersVisibility="Column"
                                               GridLinesVisibility="None"
                                               BorderThickness="0"
-                                              Background="#FFFFFF"
+                                              Background="{DynamicResource Theme.Surface}"
                                               RowHeight="46"
                                               HorizontalScrollBarVisibility="Auto"
                                               ColumnHeaderStyle="{StaticResource ListColumnHeader}"
@@ -665,8 +665,8 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <StackPanel Margin="10,0">
-                                                            <TextBlock Text="{Binding DoctorName}" FontWeight="SemiBold" FontSize="12.5" Foreground="#0B1C30" />
-                                                            <TextBlock Text="{Binding SpecialtyName}" FontSize="11" Foreground="#00589E" />
+                                                            <TextBlock Text="{Binding DoctorName}" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource Theme.TextPrimary}" />
+                                                            <TextBlock Text="{Binding SpecialtyName}" FontSize="11" Foreground="{DynamicResource Theme.AccentText}" />
                                                         </StackPanel>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -675,8 +675,8 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <StackPanel Margin="10,0">
-                                                            <TextBlock Text="{Binding FullDateDisplay}" FontWeight="SemiBold" FontSize="12" Foreground="#0B1C30" />
-                                                            <TextBlock Text="{Binding TimeRangeDisplay}" FontSize="11" Foreground="#00589E" />
+                                                            <TextBlock Text="{Binding FullDateDisplay}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource Theme.TextPrimary}" />
+                                                            <TextBlock Text="{Binding TimeRangeDisplay}" FontSize="11" Foreground="{DynamicResource Theme.AccentText}" />
                                                         </StackPanel>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -687,10 +687,10 @@
                                                         <Border CornerRadius="4" Padding="6,2" HorizontalAlignment="Center">
                                                             <Border.Style>
                                                                 <Style TargetType="Border">
-                                                                    <Setter Property="Background" Value="#DCFCE7" />
+                                                                    <Setter Property="Background" Value="{DynamicResource Theme.SuccessBgStrong}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding HasBookedAppointments}" Value="True">
-                                                                            <Setter Property="Background" Value="#FEE2E2" />
+                                                                            <Setter Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
@@ -698,10 +698,10 @@
                                                             <TextBlock Text="{Binding CompactAppointmentBadge}" FontSize="11" FontWeight="Bold">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                                                                        <Setter Property="Foreground" Value="#065F46" />
+                                                                        <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding HasBookedAppointments}" Value="True">
-                                                                                <Setter Property="Foreground" Value="#991B1B" />
+                                                                                <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
                                                                     </Style>
@@ -714,7 +714,7 @@
                                             <DataGridTemplateColumn Header="LÝ DO ĐỀ XUẤT" Width="1.5*" MinWidth="180">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <TextBlock Text="{Binding ChangeRequestReason}" FontSize="11.5" Foreground="#475569" Margin="10,0" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding ChangeRequestReason}" FontSize="11.5" Foreground="{DynamicResource Theme.TextSecondary}" Margin="10,0" TextTrimming="CharacterEllipsis" />
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
                                             </DataGridTemplateColumn>
@@ -740,7 +740,7 @@
 
                                     <TextBlock Text="Không có yêu cầu đổi/hủy ca nào đang chờ xử lý."
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               FontSize="12" Foreground="#64748B"
+                                               FontSize="12" Foreground="{DynamicResource Theme.TextMuted}"
                                                Visibility="{Binding IsChangeRequestsEmpty, Converter={StaticResource WhenTrue}}" />
                                 </Grid>
                             </Border>
