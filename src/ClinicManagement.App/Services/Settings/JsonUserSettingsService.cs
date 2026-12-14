@@ -91,10 +91,13 @@ public sealed class JsonUserSettingsService : IUserSettingsService
 
         if (appResources is not null)
         {
-            // Only update the primary accent token (Clinic.Color.Active / Clinic.Brush.Active).
-            // Leave Clinic.Color.Action (neutral secondary button background) and Clinic.Color.Hover untouched.
+            // Only update primary accent tokens (leave Clinic.Color.Action & Clinic.Color.Hover neutral).
             appResources["Clinic.Color.Active"] = activeColor;
             appResources["Clinic.Brush.Active"] = CreateFrozenBrush(activeColor);
+            appResources["Shell.Active"] = CreateFrozenBrush(activeColor);
+            appResources["Shell.Brand"] = CreateFrozenBrush(brandColor);
+            appResources["Shell.Bar"] = CreateFrozenBrush(barColor);
+            appResources["Shell.Panel"] = CreateFrozenBrush(panelColor);
         }
 
         if (windowResources is not null)

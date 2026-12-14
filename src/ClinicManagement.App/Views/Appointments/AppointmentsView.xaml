@@ -996,18 +996,17 @@
                     </Border>
                 </DockPanel>
 
-                <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                              Background="Transparent" ResizeBehavior="PreviousAndNext" Cursor="SizeWE" />
+                <GridSplitter Grid.Column="1" Style="{StaticResource Clinic.GridSplitter.Vertical}" Width="6" />
 
                 <!-- RIGHT: Inspector & Quick Action Panel (Figma 12:7349 right panel refined) -->
                 <Border Grid.Column="2" Margin="0,8,8,8" Padding="0" Style="{StaticResource Clinic.Card}"
                         Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}"
                         CornerRadius="4">
                     <DockPanel>
-                        <!-- Panel Header (#00589E matching Figma) -->
-                        <Border DockPanel.Dock="Top" Background="#00589E" Padding="12,10" CornerRadius="3,3,0,0">
+                        <!-- Panel Header -->
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Brand}" Padding="12,10" CornerRadius="3,3,0,0">
                             <DockPanel>
-                                <Border DockPanel.Dock="Right" Background="#1971C2" CornerRadius="3" Padding="6,2"
+                                <Border DockPanel.Dock="Right" Background="{DynamicResource Shell.Active}" CornerRadius="3" Padding="6,2"
                                         VerticalAlignment="Center"
                                         Visibility="{Binding HasSelectedAppointment, Converter={StaticResource WhenTrue}}">
                                     <TextBlock Text="{Binding SelectedAppointment.AppointmentCode}"
