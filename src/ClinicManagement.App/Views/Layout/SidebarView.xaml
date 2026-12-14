@@ -63,9 +63,9 @@
 
         <Style x:Key="FooterSettingsButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
             <Setter Property="Height" Value="30" />
-            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
             <Setter Property="Foreground" Value="{DynamicResource Shell.Text}" />
-            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="8,0" />
             <Setter Property="Cursor" Value="Hand" />
@@ -105,9 +105,9 @@
         <Style x:Key="FooterIconButton" TargetType="Button">
             <Setter Property="Width" Value="30" />
             <Setter Property="Height" Value="30" />
-            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
             <Setter Property="Foreground" Value="{DynamicResource Shell.Text}" />
-            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -148,9 +148,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="BtnBorder" Property="Background" Value="#FEE2E2" />
-                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#FCA5A5" />
-                                <Setter Property="Foreground" Value="#B91C1C" />
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource Theme.DangerBorder}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4" />
@@ -162,11 +162,11 @@
         </Style>
     </UserControl.Resources>
 
-    <Border Background="{DynamicResource Shell.Surface}" BorderBrush="#E2E8F0" BorderThickness="0,0,1,0">
+    <Border Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,0,1,0">
         <DockPanel>
             <!-- Section Heading -->
             <TextBlock DockPanel.Dock="Top" Text="{Binding SectionTitle}" Margin="14,12,12,6"
-                       FontSize="10.5" FontWeight="Bold" Foreground="#64748B">
+                       FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextMuted}">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
                         <Setter Property="Visibility" Value="Visible" />
@@ -180,8 +180,8 @@
             </TextBlock>
 
             <!-- Compact Account Strip (when Sidebar is collapsed: 60px) -->
-            <Border DockPanel.Dock="Bottom" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0"
-                    Background="#F8FAFC" Padding="0,8,0,8"
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,1,0,0"
+                    Background="{DynamicResource Theme.SurfaceSubtle}" Padding="0,8,0,8"
                     Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource WhenTrue}}">
                 <StackPanel HorizontalAlignment="Center">
                     <!-- Avatar + online dot -->
@@ -256,7 +256,7 @@
             </Border>
 
             <!-- Modern 2-Tier Account Card (when Sidebar is expanded: 240px) -->
-            <Border DockPanel.Dock="Bottom" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="8">
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,1,0,0" Padding="8">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Visible" />
@@ -268,7 +268,7 @@
                     </Style>
                 </Border.Style>
 
-                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="10,9">
+                <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,9">
                     <StackPanel>
                         <!-- Tier 1: Profile Info (Avatar + single-line trimmed name + soft role pill) -->
                         <Grid>
@@ -313,13 +313,13 @@
                                 <Border HorizontalAlignment="Left" CornerRadius="4" Padding="6,1" Margin="0,3,0,0">
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#DBEAFE" />
+                                            <Setter Property="Background" Value="{DynamicResource Theme.InfoBg}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Role}" Value="Doctor">
-                                                    <Setter Property="Background" Value="#DCFCE7" />
+                                                    <Setter Property="Background" Value="{DynamicResource Theme.SuccessBgStrong}" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Role}" Value="Receptionist">
-                                                    <Setter Property="Background" Value="#EDE9FE" />
+                                                    <Setter Property="Background" Value="{DynamicResource Theme.PurpleBg}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -327,13 +327,13 @@
                                     <TextBlock Text="{Binding RoleDisplayBadge}" FontSize="10" FontWeight="SemiBold">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                                                <Setter Property="Foreground" Value="#1E40AF" />
+                                                <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding Role}" Value="Doctor">
-                                                        <Setter Property="Foreground" Value="#065F46" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Role}" Value="Receptionist">
-                                                        <Setter Property="Foreground" Value="#5B21B6" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource Theme.PurpleFg}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>

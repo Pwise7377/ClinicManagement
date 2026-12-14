@@ -47,6 +47,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         }).ToUpperInvariant();
 
         LoadFromPreferences(_settingsService.Current);
+        _settingsService.SettingsChanged += (_, prefs) =>
+        {
+            if (!string.Equals(ThemeMode, prefs.ThemeMode, StringComparison.OrdinalIgnoreCase))
+            {
+                ThemeMode = prefs.ThemeMode;
+            }
+        };
     }
 
     public ShellRole Role { get; }
@@ -82,6 +89,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isError;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLightMode))]
+    [NotifyPropertyChangedFor(nameof(IsDarkMode))]
+    private string _themeMode = ThemeModes.Light;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccentOptions))]
@@ -123,6 +135,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PaperSizeDescription))]
     private string _defaultPaperSize = PaperSizeOptions.A4;
 
+    public bool IsLightMode => !string.Equals(ThemeMode, ThemeModes.Dark, StringComparison.OrdinalIgnoreCase);
+    public bool IsDarkMode => string.Equals(ThemeMode, ThemeModes.Dark, StringComparison.OrdinalIgnoreCase);
+
     public bool IsScale95 => UiScalePercent == 95;
     public bool IsScale100 => UiScalePercent == 100;
     public bool IsScale110 => UiScalePercent == 110;
@@ -161,6 +176,22 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         SelectedSectionIndex = Math.Clamp(index, 0, CanEditClinicPrintSettings ? 2 : 1);
+    }
+
+    [RelayCommand]
+    private void SelectThemeMode(string? mode)
+    {
+        if (string.IsNullOrWhiteSpace(mode))
+        {
+            return;
+        }
+
+        ThemeMode = string.Equals(mode, ThemeModes.Dark, StringComparison.OrdinalIgnoreCase)
+            ? ThemeModes.Dark
+            : ThemeModes.Light;
+        SaveCurrentPreferences(IsDarkMode
+            ? "Đã chuyển sang chế độ Tối (Dark Mode) cho toàn bộ ứng dụng."
+            : "Đã chuyển sang chế độ Sáng (Light Mode) cho toàn bộ ứng dụng.");
     }
 
     [RelayCommand]
@@ -264,6 +295,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private void LoadFromPreferences(UserPreferences prefs)
     {
+        ThemeMode = prefs.ThemeMode;
         SelectedAccentKey = prefs.AccentPresetKey;
         UiScalePercent = prefs.UiScalePercent;
         SidebarMode = prefs.SidebarMode;
@@ -287,7 +319,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             ClinicAddress: CanEditClinicPrintSettings ? ClinicAddress : current.ClinicAddress,
             ClinicPhone: CanEditClinicPrintSettings ? ClinicPhone : current.ClinicPhone,
             ClinicFooterNote: CanEditClinicPrintSettings ? ClinicFooterNote : current.ClinicFooterNote,
-            DefaultPaperSize: CanEditClinicPrintSettings ? DefaultPaperSize : current.DefaultPaperSize);
+            DefaultPaperSize: CanEditClinicPrintSettings ? DefaultPaperSize : current.DefaultPaperSize,
+            ThemeMode: ThemeMode);
 
         var saved = _settingsService.Save(updated);
         LoadFromPreferences(saved);

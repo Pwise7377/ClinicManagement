@@ -69,19 +69,19 @@
                             <TextBlock Text="Báo Cáo Thu Nhập Bác Sĩ"
                                        Style="{StaticResource Clinic.Text.CardTitle}"
                                        FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource Shell.Ink}" />
-                            <Border Margin="8,0,0,0" Padding="7,2" CornerRadius="4" Background="#DCE9FF" VerticalAlignment="Center">
+                            <Border Margin="8,0,0,0" Padding="7,2" CornerRadius="4" Background="{DynamicResource Theme.SurfaceTintedStrong}" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding MonthDisplay}" Style="{StaticResource Clinic.Text.Caption}"
-                                           FontSize="11" FontWeight="SemiBold" Foreground="#00589E" />
+                                           FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" />
                             </Border>
-                            <Border Margin="6,0,0,0" Padding="6,2" CornerRadius="4" Background="#FEF3C7"
+                            <Border Margin="6,0,0,0" Padding="6,2" CornerRadius="4" Background="{DynamicResource Theme.WarningBg}"
                                     Visibility="{Binding IsMockDataSource, Converter={StaticResource WhenTrue}}"
                                     VerticalAlignment="Center">
                                 <TextBlock Text="Dữ liệu mẫu UI" Style="{StaticResource Clinic.Text.Caption}"
-                                           FontSize="10.5" FontWeight="SemiBold" Foreground="#92400E" />
+                                           FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.WarningFg}" />
                             </Border>
                         </StackPanel>
                         <TextBlock Text="Tổng hợp thu nhập tháng = Lương cứng + Tỷ lệ chia (%) × Doanh thu hóa đơn đã thanh toán (STF-05, BR-17)."
-                                   Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" Foreground="#64748B"
+                                   Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" Foreground="{DynamicResource Theme.TextMuted}"
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Grid>
@@ -93,10 +93,10 @@
             <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                        <Setter Property="Foreground" Value="#065F46" />
+                        <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsError}" Value="True">
-                                <Setter Property="Foreground" Value="#991B1B" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -105,7 +105,7 @@
         </Border>
 
         <!-- 3. MONTH NAVIGATOR & FILTER BAR -->
-        <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6"
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6"
                 Padding="10,8" Margin="14,10,14,0">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -128,8 +128,8 @@
                     <Button Content="Tháng sau ›" Command="{Binding NextMonthCommand}"
                             Style="{StaticResource Clinic.Button.Secondary}"
                             Height="30" MinHeight="30" Padding="9,0" FontSize="11.5" Margin="0,0,8,0" />
-                    <Border Background="#EFF4FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding MonthDisplay}" FontSize="11.5" FontWeight="Bold" Foreground="#00589E" />
+                    <Border Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.InfoBorder}" BorderThickness="1" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding MonthDisplay}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
                     </Border>
                 </StackPanel>
 
@@ -139,7 +139,7 @@
                              Style="{StaticResource Clinic.TextBox.Compact}"
                              KeyDown="OnSearchBoxKeyDown" />
                     <TextBlock Text="Tìm tên bác sĩ, mã BS..." IsHitTestVisible="False" VerticalAlignment="Center"
-                               Margin="10,0,8,0" FontSize="12" Foreground="#94A3B8">
+                               Margin="10,0,8,0" FontSize="12" Foreground="{DynamicResource Theme.TextMuted}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -172,37 +172,37 @@
 
         <!-- 4. KPI STRIP (RESPONSIVE 4 <-> 2 COLS) -->
         <UniformGrid x:Name="KpiGrid" DockPanel.Dock="Top" Columns="4" Margin="14,8,14,0">
-            <Border Background="#FFFFFF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,6">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.InfoBorder}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,6">
                 <StackPanel>
-                    <TextBlock Text="TỔNG THU NHẬP CHI TRẢ" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="#00589E" />
-                    <TextBlock Text="{Binding Snapshot.GrandTotalIncomeDisplay}" FontSize="19" FontWeight="Bold" Foreground="#00589E" Margin="0,2,0,0" />
-                    <TextBlock Text="Lương cứng + chia doanh thu (BR-17)" Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="TỔNG THU NHẬP CHI TRẢ" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
+                    <TextBlock Text="{Binding Snapshot.GrandTotalIncomeDisplay}" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,2,0,0" />
+                    <TextBlock Text="Lương cứng + chia doanh thu (BR-17)" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
 
-            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
                 <StackPanel>
-                    <TextBlock Text="TỔNG LƯƠNG CỨNG" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="#475569" />
-                    <TextBlock Text="{Binding Snapshot.TotalBaseSalaryDisplay}" FontSize="19" FontWeight="Bold" Foreground="#0B1C30" Margin="0,2,0,0" />
-                    <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" TextTrimming="CharacterEllipsis">
+                    <TextBlock Text="TỔNG LƯƠNG CỨNG" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" />
+                    <TextBlock Text="{Binding Snapshot.TotalBaseSalaryDisplay}" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,2,0,0" />
+                    <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis">
                         <Run Text="Phân bổ cho " /><Run Text="{Binding Snapshot.TotalDoctors, Mode=OneWay}" /><Run Text=" bác sĩ" />
                     </TextBlock>
                 </StackPanel>
             </Border>
 
-            <Border Background="#FFFFFF" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.SuccessBorder}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
                 <StackPanel>
-                    <TextBlock Text="TỔNG CHIA DOANH THU" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="#006C4C" />
-                    <TextBlock Text="{Binding Snapshot.TotalCommissionDisplay}" FontSize="19" FontWeight="Bold" Foreground="#006C4C" Margin="0,2,0,0" />
-                    <TextBlock Text="Hoa hồng theo tỷ lệ từng bác sĩ" Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="TỔNG CHIA DOANH THU" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
+                    <TextBlock Text="{Binding Snapshot.TotalCommissionDisplay}" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" Margin="0,2,0,0" />
+                    <TextBlock Text="Hoa hồng theo tỷ lệ từng bác sĩ" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
 
-            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,0,6">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,0,6">
                 <StackPanel>
-                    <TextBlock Text="DOANH THU TÍNH CHIA" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="#475569" />
-                    <TextBlock Text="{Binding Snapshot.TotalShareableRevenueDisplay}" FontSize="19" FontWeight="Bold" Foreground="#0B1C30" Margin="0,2,0,0" />
-                    <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" TextTrimming="CharacterEllipsis">
+                    <TextBlock Text="DOANH THU TÍNH CHIA" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" />
+                    <TextBlock Text="{Binding Snapshot.TotalShareableRevenueDisplay}" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,2,0,0" />
+                    <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis">
                         <Run Text="Từ " /><Run Text="{Binding Snapshot.TotalPaidInvoices, Mode=OneWay}" /><Run Text=" hóa đơn đã thanh toán" />
                     </TextBlock>
                 </StackPanel>
@@ -218,12 +218,12 @@
             </Grid.ColumnDefinitions>
 
             <!-- LEFT: DOCTOR INCOME DATAGRID -->
-            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6">
+            <Border Grid.Column="0" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
                 <DockPanel>
-                    <Border DockPanel.Dock="Bottom" Background="#EFF4FF" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0"
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0"
                             Padding="12,7" CornerRadius="0,0,6,6">
                         <TextBlock Text="{Binding FooterSummaryText}" Style="{StaticResource Clinic.Text.Caption}"
-                                   FontWeight="SemiBold" Foreground="#00589E" />
+                                   FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" />
                     </Border>
 
                     <Grid>
@@ -240,7 +240,7 @@
                                   HeadersVisibility="Column"
                                   GridLinesVisibility="None"
                                   BorderThickness="0"
-                                  Background="#FFFFFF"
+                                  Background="{DynamicResource Theme.Surface}"
                                   RowHeight="46"
                                   HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Auto"
@@ -252,9 +252,9 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Margin="8,0">
-                                                <TextBlock Text="{Binding DoctorName}" FontWeight="SemiBold" FontSize="11.5" Foreground="#0B1C30" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock FontSize="10" Foreground="#64748B" TextTrimming="CharacterEllipsis">
-                                                    <Run Text="{Binding DoctorCode, Mode=OneWay}" FontWeight="SemiBold" Foreground="#00589E" /><Run Text=" · " /><Run Text="{Binding SpecialtyName, Mode=OneWay}" />
+                                                <TextBlock Text="{Binding DoctorName}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource Theme.TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="10" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding DoctorCode, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" /><Run Text=" · " /><Run Text="{Binding SpecialtyName, Mode=OneWay}" />
                                                 </TextBlock>
                                             </StackPanel>
                                         </DataTemplate>
@@ -264,7 +264,7 @@
                                 <DataGridTemplateColumn Header="SỐ HĐ" Width="48" MinWidth="46">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding PaidInvoiceCount}" FontSize="11.5" FontWeight="Medium" Foreground="#475569" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding PaidInvoiceCount}" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource Theme.TextSecondary}" HorizontalAlignment="Center" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -272,7 +272,7 @@
                                 <DataGridTemplateColumn Header="LƯƠNG CỨNG" Width="96" MinWidth="92">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding BaseSalaryDisplay}" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" Margin="6,0" />
+                                            <TextBlock Text="{Binding BaseSalaryDisplay}" FontSize="11" Foreground="{DynamicResource Theme.TextBody}" HorizontalAlignment="Right" Margin="6,0" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -280,7 +280,7 @@
                                 <DataGridTemplateColumn Header="DT TÍNH CHIA" Width="96" MinWidth="92">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding ShareableRevenueDisplay}" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" Margin="6,0" />
+                                            <TextBlock Text="{Binding ShareableRevenueDisplay}" FontSize="11" Foreground="{DynamicResource Theme.TextBody}" HorizontalAlignment="Right" Margin="6,0" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -288,8 +288,8 @@
                                 <DataGridTemplateColumn Header="TỶ LỆ" Width="50" MinWidth="46">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border Background="#DCFCE7" CornerRadius="4" Padding="5,2" HorizontalAlignment="Center">
-                                                <TextBlock Text="{Binding RevenueShareRateDisplay}" FontSize="10" FontWeight="Bold" Foreground="#065F46" />
+                                            <Border Background="{DynamicResource Theme.SuccessBgStrong}" CornerRadius="4" Padding="5,2" HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding RevenueShareRateDisplay}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
                                             </Border>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -298,7 +298,7 @@
                                 <DataGridTemplateColumn Header="CHIA DT" Width="88" MinWidth="84">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding CommissionAmountDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="#006C4C" HorizontalAlignment="Right" Margin="6,0" />
+                                            <TextBlock Text="{Binding CommissionAmountDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.SuccessFg}" HorizontalAlignment="Right" Margin="6,0" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -306,7 +306,7 @@
                                 <DataGridTemplateColumn Header="TỔNG THU NHẬP" Width="106" MinWidth="102">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding TotalIncomeDisplay}" FontSize="11.5" FontWeight="Bold" Foreground="#00589E" HorizontalAlignment="Right" Margin="6,0" />
+                                            <TextBlock Text="{Binding TotalIncomeDisplay}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" HorizontalAlignment="Right" Margin="6,0" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -315,7 +315,7 @@
 
                         <TextBlock Text="Không có dữ liệu bác sĩ phù hợp với bộ lọc."
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontSize="12.5" Foreground="#64748B"
+                                   FontSize="12.5" Foreground="{DynamicResource Theme.TextMuted}"
                                    Visibility="{Binding IsEmpty, Converter={StaticResource WhenTrue}}" />
                     </Grid>
                 </DockPanel>
@@ -325,7 +325,7 @@
             <GridSplitter Grid.Column="1" Style="{StaticResource Clinic.GridSplitter.Vertical}" />
 
             <!-- RIGHT: SELECTED DOCTOR BREAKDOWN CARD -->
-            <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6">
+            <Border Grid.Column="2" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Brand}" Padding="12,9" CornerRadius="5,5,0,0">
                         <StackPanel>
@@ -338,16 +338,16 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,10">
                         <StackPanel Visibility="{Binding HasSelection, Converter={StaticResource WhenTrue}}">
                             <!-- Formula Card -->
-                            <Border Background="#EFF4FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="10,9" Margin="0,0,0,10">
+                            <Border Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.InfoBorder}" BorderThickness="1" CornerRadius="6" Padding="10,9" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="TỔNG THU NHẬP THÁNG" FontSize="10" FontWeight="Bold" Foreground="#00589E" />
-                                    <TextBlock Text="{Binding SelectedDoctor.TotalIncomeDisplay}" FontSize="20" FontWeight="Bold" Foreground="#00589E" Margin="0,2,0,4" />
-                                    <TextBlock Text="{Binding SelectedDoctor.FormulaBreakdownText}" FontSize="11" Foreground="#334155" TextWrapping="Wrap" />
+                                    <TextBlock Text="TỔNG THU NHẬP THÁNG" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
+                                    <TextBlock Text="{Binding SelectedDoctor.TotalIncomeDisplay}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,2,0,4" />
+                                    <TextBlock Text="{Binding SelectedDoctor.FormulaBreakdownText}" FontSize="11" Foreground="{DynamicResource Theme.TextBody}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
 
                             <!-- Proportion Bar -->
-                            <TextBlock Text="CƠ CẤU THU NHẬP" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,5" />
+                            <TextBlock Text="CƠ CẤU THU NHẬP" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,5" />
                             <Border CornerRadius="4" Height="10" ClipToBounds="True" Margin="0,0,0,5">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -359,29 +359,29 @@
                                 </Grid>
                             </Border>
                             <DockPanel Margin="0,0,0,12">
-                                <TextBlock DockPanel.Dock="Right" FontSize="11" Foreground="#006C4C" FontWeight="SemiBold">
+                                <TextBlock DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource Theme.SuccessFg}" FontWeight="SemiBold">
                                     <Run Text="Chia DT: " /><Run Text="{Binding SelectedDoctor.CommissionRatioPercent, Mode=OneWay}" /><Run Text="%" />
                                 </TextBlock>
-                                <TextBlock FontSize="11" Foreground="#1971C2" FontWeight="SemiBold">
+                                <TextBlock FontSize="11" Foreground="{DynamicResource Theme.AccentText}" FontWeight="SemiBold">
                                     <Run Text="Lương cứng: " /><Run Text="{Binding SelectedDoctor.BaseSalaryRatioPercent, Mode=OneWay}" /><Run Text="%" />
                                 </TextBlock>
                             </DockPanel>
 
                             <!-- Contributing Paid Invoices -->
-                            <TextBlock Text="HÓA ĐƠN ĐÃ THANH TOÁN GẦN ĐÂY" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6" />
+                            <TextBlock Text="HÓA ĐƠN ĐÃ THANH TOÁN GẦN ĐÂY" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,6" />
                             <ItemsControl ItemsSource="{Binding SelectedDoctor.Invoices}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="5"
+                                        <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="5"
                                                 Padding="9,7" Margin="0,0,0,6">
                                             <DockPanel>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding DoctorShareAmountDisplay}"
-                                                           FontSize="12" FontWeight="Bold" Foreground="#006C4C" VerticalAlignment="Center" />
+                                                           FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" VerticalAlignment="Center" />
                                                 <StackPanel Margin="0,0,8,0">
-                                                    <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="#0B1C30" TextTrimming="CharacterEllipsis">
-                                                        <Run Text="{Binding InvoiceCode, Mode=OneWay}" Foreground="#00589E" /><Run Text=" · " /><Run Text="{Binding PatientName, Mode=OneWay}" />
+                                                    <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextPrimary}" TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding InvoiceCode, Mode=OneWay}" Foreground="{DynamicResource Theme.AccentText}" /><Run Text=" · " /><Run Text="{Binding PatientName, Mode=OneWay}" />
                                                     </TextBlock>
-                                                    <TextBlock FontSize="10.5" Foreground="#64748B">
+                                                    <TextBlock FontSize="10.5" Foreground="{DynamicResource Theme.TextMuted}">
                                                         <Run Text="{Binding PaidAtDisplay, Mode=OneWay}" /><Run Text=" · DT tính chia: " /><Run Text="{Binding ShareableAmountDisplay, Mode=OneWay}" />
                                                     </TextBlock>
                                                 </StackPanel>

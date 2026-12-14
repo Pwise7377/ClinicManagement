@@ -6,6 +6,8 @@
         <BooleanToVisibilityConverter x:Key="WhenTrue" />
 
         <Geometry x:Key="BellIconGeometry">M12,22 C13.1,22 14,21.1 14,20 L10,20 C10,21.1 10.9,22 12,22 Z M18,16 L18,11 C18,7.93 16.36,5.36 13.5,4.68 L13.5,4 C13.5,3.17 12.83,2.5 12,2.5 C11.17,2.5 10.5,3.17 10.5,4 L10.5,4.68 C7.63,5.36 6,7.92 6,11 L6,16 L4,18 L4,19 L20,19 L20,18 L18,16 Z</Geometry>
+        <Geometry x:Key="MoonIconGeometry">M12,3 A9,9 0 1,0 21,12 C16.5,12 12,7.5 12,3 Z</Geometry>
+        <Geometry x:Key="SunIconGeometry">M12,7 A5,5 0 1,0 12,17 A5,5 0 1,0 12,7 Z M12,1 L12,3 M12,21 L12,23 M4.22,4.22 L5.64,5.64 M18.36,18.36 L19.78,19.78 M1,12 L3,12 M21,12 L23,12 M4.22,19.78 L5.64,18.36 M18.36,5.64 L19.78,4.22</Geometry>
 
         <Style x:Key="CaptionButton" TargetType="Button">
             <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
@@ -26,10 +28,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ChromeBg" Property="Background" Value="#18000000" />
+                                <Setter TargetName="ChromeBg" Property="Background" Value="{DynamicResource Theme.ChromeHover}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ChromeBg" Property="Background" Value="#28000000" />
+                                <Setter TargetName="ChromeBg" Property="Background" Value="{DynamicResource Theme.ChromePressed}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -75,10 +77,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ToolBg" Property="Background" Value="#18000000" />
+                                <Setter TargetName="ToolBg" Property="Background" Value="{DynamicResource Theme.ChromeHover}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ToolBg" Property="Background" Value="#28000000" />
+                                <Setter TargetName="ToolBg" Property="Background" Value="{DynamicResource Theme.ChromePressed}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -102,7 +104,7 @@
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -114,7 +116,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="PillBg" Property="Background" Value="#E2E8F0" />
+                                <Setter TargetName="PillBg" Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -139,7 +141,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="LinkBg" Property="Background" Value="#EFF6FF" />
+                                <Setter TargetName="LinkBg" Property="Background" Value="{DynamicResource Theme.SurfaceTinted}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -149,8 +151,8 @@
 
         <Style x:Key="NotificationRowButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Background" Value="#FFFFFF" />
-            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderSubtle}" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
@@ -166,7 +168,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="RowBg" Property="Background" Value="#F1F5F9" />
+                                <Setter TargetName="RowBg" Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -174,7 +176,7 @@
             </Setter>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsUnread}" Value="True">
-                    <Setter Property="Background" Value="#F0F7FF" />
+                    <Setter Property="Background" Value="{DynamicResource Theme.SurfaceTinted}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -182,8 +184,52 @@
 
     <Border Background="{DynamicResource Shell.Bar}" BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1">
         <DockPanel LastChildFill="True">
-            <!-- Right: Notification Bell + Windows 11 Caption Buttons -->
+            <!-- Right: Theme Quick Toggle + Notification Bell + Windows 11 Caption Buttons -->
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Quick Light/Dark Mode Toggle -->
+                <Button Style="{StaticResource HeaderToolButton}"
+                        Width="30" Height="26" Margin="0,0,2,0"
+                        Command="{Binding ToggleThemeModeCommand}"
+                        ToolTip="{Binding ThemeToggleTooltip}"
+                        AutomationProperties.Name="Chuyển chế độ Sáng Tối"
+                        Visibility="{Binding CanToggleThemeMode, Converter={StaticResource WhenTrue}}">
+                    <Grid Width="15" Height="15">
+                        <!-- Show Moon when in Light Mode -->
+                        <Path Width="13" Height="13" Stretch="Uniform"
+                              Fill="{DynamicResource Shell.Ink}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Data="{StaticResource MoonIconGeometry}">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDarkMode}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                        <!-- Show Sun when in Dark Mode -->
+                        <Path Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{DynamicResource Shell.Ink}" StrokeThickness="1.7"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Data="{StaticResource SunIconGeometry}">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDarkMode}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </Grid>
+                </Button>
+
                 <!-- Notification Bell + Popup -->
                 <Grid VerticalAlignment="Center" Margin="0,0,6,0"
                       Visibility="{Binding HasNotifications, Converter={StaticResource WhenTrue}}">
@@ -218,8 +264,8 @@
                            AllowsTransparency="True"
                            PopupAnimation="Fade">
                         <Border Width="382" MaxHeight="470"
-                                Background="#FFFFFF"
-                                BorderBrush="#CBD5E1"
+                                Background="{DynamicResource Theme.Surface}"
+                                BorderBrush="{DynamicResource Theme.Border}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Margin="6">
@@ -228,7 +274,7 @@
                             </Border.Effect>
                             <DockPanel>
                                 <!-- Popup Header -->
-                                <Border DockPanel.Dock="Top" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                                <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,0,0,1"
                                         Padding="12,10" CornerRadius="10,10,0,0">
                                     <StackPanel>
                                         <DockPanel Margin="0,0,0,8">
@@ -236,10 +282,10 @@
                                                     Style="{StaticResource PopupLinkButton}"
                                                     Command="{Binding Notifications.MarkAllAsReadCommand}" />
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock Text="Thông báo" FontSize="13.5" FontWeight="Bold" Foreground="#0B1C30" />
-                                                <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="10" Background="#FEE2E2"
+                                                <TextBlock Text="Thông báo" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" />
+                                                <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="10" Background="{DynamicResource Theme.DangerBgStrong}"
                                                         Visibility="{Binding Notifications.HasUnread, Converter={StaticResource WhenTrue}}">
-                                                    <TextBlock Text="{Binding Notifications.HeaderSummaryText}" FontSize="10" FontWeight="Bold" Foreground="#991B1B" />
+                                                    <TextBlock Text="{Binding Notifications.HeaderSummaryText}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.DangerFg}" />
                                                 </Border>
                                             </StackPanel>
                                         </DockPanel>
@@ -275,16 +321,16 @@
                                 </Border>
 
                                 <!-- Popup Footer -->
-                                <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0"
+                                <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,1,0,0"
                                         Padding="12,7" CornerRadius="0,0,10,10">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Đóng"
                                                 Style="{StaticResource PopupLinkButton}"
-                                                Foreground="#475569"
+                                                Foreground="{DynamicResource Theme.TextSecondary}"
                                                 Command="{Binding Notifications.ClosePopupCommand}" />
                                         <Button Content="Xóa thông báo đã đọc"
                                                 Style="{StaticResource PopupLinkButton}"
-                                                Foreground="#64748B"
+                                                Foreground="{DynamicResource Theme.TextMuted}"
                                                 Command="{Binding Notifications.ClearReadCommand}"
                                                 HorizontalAlignment="Left" />
                                     </DockPanel>
@@ -310,7 +356,7 @@
                                                             <StackPanel Grid.Column="1" Margin="11,9,12,9">
                                                                 <DockPanel Margin="0,0,0,3">
                                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding RelativeTimeDisplay}"
-                                                                               FontSize="10" Foreground="#64748B" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                                               FontSize="10" Foreground="{DynamicResource Theme.TextMuted}" VerticalAlignment="Center" Margin="8,0,0,0" />
                                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                                         <Ellipse Width="7" Height="7" Fill="{Binding AccentHex}" Margin="0,0,6,0"
                                                                                  Visibility="{Binding IsUnread, Converter={StaticResource WhenTrue}}" />
@@ -322,8 +368,8 @@
                                                                 </DockPanel>
 
                                                                 <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold"
-                                                                           Foreground="#0B1C30" TextWrapping="Wrap" Margin="0,1,0,2" />
-                                                                <TextBlock Text="{Binding Message}" FontSize="11" Foreground="#475569"
+                                                                           Foreground="{DynamicResource Theme.TextPrimary}" TextWrapping="Wrap" Margin="0,1,0,2" />
+                                                                <TextBlock Text="{Binding Message}" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"
                                                                            TextWrapping="Wrap" Margin="0,0,0,4" />
                                                                 <TextBlock Text="{Binding TargetModuleLabel}" FontSize="10.5" FontWeight="SemiBold"
                                                                            Foreground="{DynamicResource Shell.Active}" />
@@ -338,9 +384,9 @@
                                         <StackPanel Margin="20,28" HorizontalAlignment="Center"
                                                     Visibility="{Binding Notifications.IsEmpty, Converter={StaticResource WhenTrue}}">
                                             <TextBlock Text="Không có thông báo" FontSize="12.5" FontWeight="SemiBold"
-                                                       Foreground="#334155" HorizontalAlignment="Center" />
+                                                       Foreground="{DynamicResource Theme.TextBody}" HorizontalAlignment="Center" />
                                             <TextBlock Text="{Binding Notifications.EmptyStateText}" FontSize="11"
-                                                       Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
+                                                       Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
                                         </StackPanel>
                                     </Grid>
                                 </ScrollViewer>

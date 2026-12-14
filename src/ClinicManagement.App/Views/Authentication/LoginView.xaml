@@ -31,7 +31,7 @@
             <Setter Property="Height" Value="34" />
             <Setter Property="CommandTarget" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}}" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
@@ -42,11 +42,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="BtnBg" Property="Background" Value="#F1F5F9" />
-                                <Setter Property="Foreground" Value="#0F172A" />
+                                <Setter TargetName="BtnBg" Property="Background" Value="{DynamicResource Theme.ChromeHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="BtnBg" Property="Background" Value="#E2E8F0" />
+                                <Setter TargetName="BtnBg" Property="Background" Value="{DynamicResource Theme.ChromePressed}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -79,17 +79,17 @@
         <!-- Modern Rounded Input Container -->
         <Style x:Key="InputShellBorder" TargetType="Border">
             <Setter Property="Height" Value="42" />
-            <Setter Property="Background" Value="#FFFFFF" />
-            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="Background" Value="{DynamicResource Theme.SurfaceSubtle}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}" />
             <Setter Property="BorderThickness" Value="1.2" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush" Value="#94A3B8" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderStrong}" />
                 </Trigger>
                 <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter Property="BorderBrush" Value="#1971C2" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Shell.Active}" />
                     <Setter Property="BorderThickness" Value="1.5" />
                 </Trigger>
             </Style.Triggers>
@@ -117,12 +117,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="EyeBg" Property="Background" Value="#F1F5F9" />
-                                <Setter Property="Foreground" Value="#1971C2" />
+                                <Setter TargetName="EyeBg" Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Shell.Active}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="EyePath" Property="Data" Value="{StaticResource EyeClosedGeometry}" />
-                                <Setter Property="Foreground" Value="#1971C2" />
+                                <Setter Property="Foreground" Value="{DynamicResource Shell.Active}" />
                                 <Setter Property="ToolTip" Value="Ẩn mật khẩu" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -168,7 +168,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="2,1" />
-            <Setter Property="Foreground" Value="#1971C2" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
@@ -193,7 +193,7 @@
 
         <Style x:Key="FieldErrorText" TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="#DC2626" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
             <Setter Property="Margin" Value="2,4,0,0" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Style.Triggers>
@@ -326,7 +326,7 @@
         </Grid>
 
         <!-- ============ RIGHT: CLEAN MODERN LOGIN FORM ============ -->
-        <DockPanel Grid.Column="1" Background="#FFFFFF">
+        <DockPanel Grid.Column="1" Background="{DynamicResource Theme.Surface}">
             <!-- Top Slim Window Drag & Caption Bar -->
             <DockPanel DockPanel.Dock="Top" Height="36" Background="Transparent" MouseLeftButtonDown="OnTitleBarMouseDown">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -350,7 +350,7 @@
                     <Border Width="22" Height="22" CornerRadius="5" Background="#1971C2">
                         <Image Width="13" Height="13" Source="/ClinicManagement.App;component/Assets/Shell/Brand.png" />
                     </Border>
-                    <TextBlock Text="MedClinic v4.2" FontSize="12.5" FontWeight="Bold" Foreground="#0B1C30" Margin="7,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="MedClinic v4.2" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" Margin="7,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </DockPanel>
 
@@ -363,15 +363,15 @@
                     <!-- Welcome Heading -->
                     <TextBlock Text="Chào mừng trở lại"
                                Style="{StaticResource Clinic.FontDefaults}"
-                               FontSize="23" FontWeight="Bold" Foreground="#0B1C30" />
+                               FontSize="23" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" />
                     <TextBlock Text="Đăng nhập bằng tài khoản nhân viên để bắt đầu phiên làm việc."
                                Style="{StaticResource Clinic.FontDefaults}"
-                               FontSize="12.5" Foreground="#64748B" TextWrapping="Wrap" Margin="0,5,0,24" />
+                               FontSize="12.5" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap" Margin="0,5,0,24" />
 
                     <!-- 1. Username Field -->
                     <TextBlock x:Name="UsernameLabel" Text="Tên đăng nhập"
                                Style="{StaticResource Clinic.FontDefaults}"
-                               FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
+                               FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" Margin="0,0,0,6" />
                     <Border Style="{StaticResource InputShellBorder}">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -388,8 +388,8 @@
                                          Background="Transparent"
                                          FontFamily="{DynamicResource Clinic.Font.Family}"
                                          FontSize="13"
-                                         Foreground="#0B1C30"
-                                         CaretBrush="#1971C2"
+                                         Foreground="{DynamicResource Theme.TextPrimary}"
+                                         CaretBrush="{DynamicResource Shell.Active}"
                                          VerticalContentAlignment="Center"
                                          Padding="0,8"
                                          Validation.ErrorTemplate="{x:Null}"
@@ -417,7 +417,7 @@
                     <!-- 2. Password Field with Integrated Eye Toggle -->
                     <TextBlock x:Name="PasswordLabel" Text="Mật khẩu"
                                Style="{StaticResource Clinic.FontDefaults}"
-                               FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,14,0,6" />
+                               FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" Margin="0,14,0,6" />
                     <Border Style="{StaticResource InputShellBorder}">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -432,11 +432,11 @@
                                 <PasswordBox x:Name="PasswordInput"
                                              TabIndex="1"
                                              BorderThickness="0"
-                                             Background="#FFFFFF"
+                                             Background="Transparent"
                                              FontFamily="{DynamicResource Clinic.Font.Family}"
                                              FontSize="13"
-                                             Foreground="#0B1C30"
-                                             CaretBrush="#1971C2"
+                                             Foreground="{DynamicResource Theme.TextPrimary}"
+                                             CaretBrush="{DynamicResource Shell.Active}"
                                              VerticalContentAlignment="Center"
                                              Padding="0,8"
                                              Validation.ErrorTemplate="{x:Null}"
@@ -482,7 +482,7 @@
                                   IsChecked="{Binding RememberWorkstation}"
                                   FontFamily="{DynamicResource Clinic.Font.Family}"
                                   FontSize="12"
-                                  Foreground="#475569"
+                                  Foreground="{DynamicResource Theme.TextSecondary}"
                                   VerticalContentAlignment="Center" />
                     </DockPanel>
 
@@ -490,13 +490,13 @@
                     <Border Margin="0,16,0,0" CornerRadius="8" BorderThickness="1" Padding="12,9">
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="Background" Value="#EFF6FF" />
-                                <Setter Property="BorderBrush" Value="#BFDBFE" />
+                                <Setter Property="Background" Value="{DynamicResource Theme.AccentSoftBg}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource Theme.AccentSoftBorder}" />
                                 <Setter Property="Visibility" Value="Visible" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsNoticeError}" Value="True">
-                                        <Setter Property="Background" Value="#FEF2F2" />
-                                        <Setter Property="BorderBrush" Value="#FECACA" />
+                                        <Setter Property="Background" Value="{DynamicResource Theme.DangerBg}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBorder}" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Notice}" Value="">
                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -508,10 +508,10 @@
                                    AutomationProperties.LiveSetting="Polite">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                                    <Setter Property="Foreground" Value="#1E40AF" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Theme.InfoFg}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsNoticeError}" Value="True">
-                                            <Setter Property="Foreground" Value="#991B1B" />
+                                            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -533,7 +533,7 @@
                         <Button DockPanel.Dock="Right" Content="Thoát ứng dụng"
                                 TabIndex="6"
                                 Style="{StaticResource LoginLinkButton}"
-                                Foreground="#64748B" FontWeight="Medium" FontSize="11.5"
+                                Foreground="{DynamicResource Theme.TextMuted}" FontWeight="Medium" FontSize="11.5"
                                 Command="{x:Static SystemCommands.CloseWindowCommand}"
                                 CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}" />
                         <TextBlock Text="Nhấn Enter để đăng nhập nhanh" FontSize="11.5" Foreground="#94A3B8" VerticalAlignment="Center" />

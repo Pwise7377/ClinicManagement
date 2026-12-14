@@ -11,11 +11,13 @@ public sealed class MainViewModel : ObservableObject
     private readonly Func<NavigationItem, object> _resolveContent;
     private readonly Action? _onLogout;
     private readonly Action? _onChangePassword;
+    private readonly Action? _onToggleThemeMode;
     private NavigationItem? _selectedItem;
     private object? _currentViewModel;
     private bool _isSidebarCollapsed;
     private bool _hasManualSidebarOverride;
     private bool _isSettingsSelected;
+    private bool _isDarkMode;
     private string _sidebarMode = SidebarBehaviorModes.Auto;
     private double _uiScaleFactor = 1.0;
     private static readonly NavigationItem SettingsNavigationItem = new("settings", "Cài đặt", "Overview");
@@ -29,16 +31,19 @@ public sealed class MainViewModel : ObservableObject
         Action? onLogout = null,
         Action? onChangePassword = null,
         INotificationService? notificationService = null,
-        int? doctorId = null)
+        int? doctorId = null,
+        Action? onToggleThemeMode = null)
     {
         Role = role;
         DisplayName = displayName;
         _onLogout = onLogout;
         _onChangePassword = onChangePassword;
+        _onToggleThemeMode = onToggleThemeMode;
         LogoutCommand = new RelayCommand(ExecuteLogout, () => _onLogout is not null);
         ChangePasswordCommand = new RelayCommand(ExecuteChangePassword, () => _onChangePassword is not null);
         ToggleSidebarCommand = new RelayCommand(ToggleSidebar, () => Role.HasValue);
         OpenSettingsCommand = new RelayCommand(OpenSettings, () => Role.HasValue);
+        ToggleThemeModeCommand = new RelayCommand(() => _onToggleThemeMode?.Invoke(), () => _onToggleThemeMode is not null);
         var words = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         Initials = (words.Length switch
         {
@@ -82,6 +87,24 @@ public sealed class MainViewModel : ObservableObject
     public IRelayCommand ChangePasswordCommand { get; }
     public IRelayCommand ToggleSidebarCommand { get; }
     public IRelayCommand OpenSettingsCommand { get; }
+    public IRelayCommand ToggleThemeModeCommand { get; }
+    public bool CanToggleThemeMode => _onToggleThemeMode is not null;
+
+    public bool IsDarkMode
+    {
+        get => _isDarkMode;
+        private set
+        {
+            if (SetProperty(ref _isDarkMode, value))
+            {
+                OnPropertyChanged(nameof(ThemeToggleTooltip));
+            }
+        }
+    }
+
+    public string ThemeToggleTooltip => IsDarkMode
+        ? "Chuyển sang chế độ Sáng (Light Mode)"
+        : "Chuyển sang chế độ Tối (Dark Mode)";
 
     public bool IsSettingsSelected
     {
@@ -132,6 +155,7 @@ public sealed class MainViewModel : ObservableObject
     {
         var normalized = (preferences ?? UserPreferences.Default).Normalize();
         UiScaleFactor = normalized.UiScalePercent / 100.0;
+        IsDarkMode = normalized.IsDarkMode;
         _sidebarMode = normalized.SidebarMode;
         _hasManualSidebarOverride = false;
 

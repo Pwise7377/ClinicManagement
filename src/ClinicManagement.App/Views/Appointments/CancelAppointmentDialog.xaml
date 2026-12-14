@@ -33,31 +33,31 @@
 
     <DockPanel>
         <!-- DIALOG HEADER (Figma 12:8556 refined in Be Vietnam Pro) -->
-        <Border DockPanel.Dock="Top" Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="16,12">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1" Padding="16,12">
             <DockPanel>
-                <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="6" Background="#FEE2E2"
+                <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="6" Background="{DynamicResource Theme.DangerBgStrong}"
                         Margin="0,0,12,0" VerticalAlignment="Center">
                     <TextBlock Text="✕" HorizontalAlignment="Center" VerticalAlignment="Center"
-                               FontSize="16" FontWeight="Bold" Foreground="#DC2626" />
+                               FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Theme.DangerFg}" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="HỦY LỊCH HẸN KHÁM" Style="{StaticResource Clinic.Text.BodyStrong}"
-                               Foreground="#1E293B" />
-                    <TextBlock Margin="0,2,0,0" Style="{StaticResource Clinic.Text.Caption}" Foreground="#64748B">
+                               Foreground="{DynamicResource Theme.TextPrimary}" />
+                    <TextBlock Margin="0,2,0,0" Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextMuted}">
                         <Run Text="Mã hẹn: " />
-                        <Run Text="{Binding AppointmentCode, Mode=OneWay}" FontWeight="SemiBold" Foreground="#334155" />
+                        <Run Text="{Binding AppointmentCode, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" />
                         <Run Text=" • " />
-                        <Run Text="{Binding PatientCode, Mode=OneWay}" FontWeight="SemiBold" Foreground="#334155" />
+                        <Run Text="{Binding PatientCode, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" />
                     </TextBlock>
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <!-- DIALOG FOOTER -->
-        <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,12">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,1,0,0" Padding="16,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Quay lại" Style="{StaticResource Clinic.Button.Secondary}" IsCancel="True"
-                        Background="White" MinWidth="104" Margin="0,0,8,0"
+                        Background="{DynamicResource Theme.Surface}" MinWidth="104" Margin="0,0,8,0"
                         ToolTip="Đóng hộp thoại (Esc)" />
                 <Button Content="Xác nhận hủy lịch" Style="{StaticResource Clinic.Button.Danger}" IsDefault="True"
                         MinWidth="156" Command="{Binding SubmitCommand}"
@@ -68,31 +68,31 @@
         <!-- DIALOG BODY -->
         <StackPanel Margin="16">
             <!-- SECTION 1: TÓM TẮT THÔNG TIN CUỘC HẸN -->
-            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,14">
+            <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,14">
                 <StackPanel>
                     <!-- Patient Top Row -->
                     <DockPanel Margin="0,0,0,8">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="#475569" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0">
                                 <Run Text="SĐT: " />
-                                <Run Text="{Binding PatientPhone, Mode=OneWay}" FontWeight="SemiBold" Foreground="#1E293B" />
+                                <Run Text="{Binding PatientPhone, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextPrimary}" />
                             </TextBlock>
-                            <Border Background="#E2E8F0" CornerRadius="4" Padding="6,2" VerticalAlignment="Center"
+                            <Border Background="{DynamicResource Theme.SurfaceMuted}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center"
                                     Visibility="{Binding IsVipPatient, Converter={StaticResource WhenTrue}}">
                                 <TextBlock Text="{Binding PatientTierName}" Style="{StaticResource Clinic.Text.Footer}"
-                                           FontWeight="SemiBold" Foreground="#334155" />
+                                           FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" />
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding PatientName}" Style="{StaticResource Clinic.Text.BodyStrong}"
-                                       Foreground="#0F172A" />
+                                       Foreground="{DynamicResource Theme.TextPrimary}" />
                             <TextBlock Text="{Binding PatientAgeGender}" Margin="6,0,0,0"
-                                       Style="{StaticResource Clinic.Text.Caption}" Foreground="#64748B"
+                                       Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextMuted}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </DockPanel>
 
-                    <Border Height="1" Background="#E2E8F0" Margin="0,0,0,8" />
+                    <Border Height="1" Background="{DynamicResource Theme.SurfaceMuted}" Margin="0,0,0,8" />
 
                     <!-- 2-Column Appointment Info -->
                     <Grid Margin="0,0,0,6">
@@ -101,32 +101,32 @@
                             <ColumnDefinition Width="12" />
                             <ColumnDefinition Width="1*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Style="{StaticResource Clinic.Text.Caption}" Foreground="#475569" TextWrapping="Wrap">
+                        <TextBlock Grid.Column="0" Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap">
                             <Run Text="Thời gian hẹn: " />
-                            <Run Text="{Binding AppointmentTimeSummary, Mode=OneWay}" FontWeight="SemiBold" Foreground="#1E293B" />
+                            <Run Text="{Binding AppointmentTimeSummary, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextPrimary}" />
                         </TextBlock>
-                        <TextBlock Grid.Column="2" Style="{StaticResource Clinic.Text.Caption}" Foreground="#475569" TextWrapping="Wrap">
+                        <TextBlock Grid.Column="2" Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap">
                             <Run Text="Chuyên khoa: " />
-                            <Run Text="{Binding SpecialtyName, Mode=OneWay}" FontWeight="SemiBold" Foreground="#1E293B" />
+                            <Run Text="{Binding SpecialtyName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextPrimary}" />
                         </TextBlock>
                     </Grid>
 
-                    <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="#475569" Margin="0,0,0,4">
+                    <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,4">
                         <Run Text="Bác sĩ phụ trách: " />
-                        <Run Text="{Binding DoctorName, Mode=OneWay}" FontWeight="SemiBold" Foreground="#1E293B" />
+                        <Run Text="{Binding DoctorName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextPrimary}" />
                     </TextBlock>
 
-                    <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="#475569" TextWrapping="Wrap">
+                    <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap">
                         <Run Text="Lý do khám: " />
-                        <Run Text="{Binding AppointmentReason, Mode=OneWay}" FontStyle="Italic" Foreground="#334155" />
+                        <Run Text="{Binding AppointmentReason, Mode=OneWay}" FontStyle="Italic" Foreground="{DynamicResource Theme.TextBody}" />
                     </TextBlock>
                 </StackPanel>
             </Border>
 
             <!-- SECTION 2: THÔNG TIN HỦY LỊCH (BẮT BUỘC THEO BR-12) -->
-            <TextBlock Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#1E293B" Margin="0,0,0,4">
+            <TextBlock Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,0,0,4">
                 <Run Text="Lý do hủy lịch hẹn " />
-                <Run Text="*" Foreground="#DC2626" />
+                <Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
             </TextBlock>
             <ComboBox Style="{StaticResource Clinic.ComboBox}" VerticalContentAlignment="Center"
                       ItemsSource="{Binding ReasonCategories}"
@@ -134,7 +134,7 @@
                       AutomationProperties.Name="Chọn lý do hủy lịch hẹn" />
 
             <TextBlock Text="Chi tiết lý do hủy lịch:" Style="{StaticResource Clinic.Text.BodyStrong}"
-                       Foreground="#334155" Margin="0,12,0,4" />
+                       Foreground="{DynamicResource Theme.TextBody}" Margin="0,12,0,4" />
             <TextBox x:Name="ReasonInput" Style="{StaticResource Clinic.TextBox}"
                      MinHeight="82" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"
                      MaxLength="200"
@@ -143,10 +143,10 @@
 
             <DockPanel Margin="0,6,0,0">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding CharacterCountDisplay}"
-                           Style="{StaticResource Clinic.Text.Footer}" Foreground="#475569" />
-                <TextBlock Style="{StaticResource Clinic.Text.Footer}" FontStyle="Italic" Foreground="#64748B">
+                           Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextSecondary}" />
+                <TextBlock Style="{StaticResource Clinic.Text.Footer}" FontStyle="Italic" Foreground="{DynamicResource Theme.TextMuted}">
                     <Run Text="Ghi nhận bởi: " />
-                    <Run Text="{Binding RecordedByDisplay, Mode=OneWay}" Foreground="#334155" />
+                    <Run Text="{Binding RecordedByDisplay, Mode=OneWay}" Foreground="{DynamicResource Theme.TextBody}" />
                 </TextBlock>
             </DockPanel>
 
@@ -154,18 +154,18 @@
             <TextBlock Text="{Binding FormError}" Style="{StaticResource FieldError}" />
 
             <!-- SECTION 3: IMPORTANT NOTICE BOX (Figma #FFFBEB / #FDE68A) -->
-            <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="4"
+            <Border Background="{DynamicResource Theme.WarningBgSoft}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="4"
                     Padding="12,10" Margin="0,12,0,0">
-                <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="#78350F" TextWrapping="Wrap">
+                <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.WarningFg}" TextWrapping="Wrap">
                     <Run Text="Lưu ý quan trọng: " FontWeight="Bold" />
                     <Run Text="Sau khi xác nhận hủy, khung giờ " />
-                    <Run Text="{Binding SlotTimeText, Mode=OneWay}" FontWeight="Bold" Foreground="#DC2626" />
+                    <Run Text="{Binding SlotTimeText, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Theme.DangerFg}" />
                     <Run Text=" ngày " />
                     <Run Text="{Binding SlotDateText, Mode=OneWay}" FontWeight="Bold" />
                     <Run Text=" của " />
                     <Run Text="{Binding DoctorName, Mode=OneWay}" FontWeight="Bold" />
                     <Run Text=" sẽ tự động được giải phóng thành " />
-                    <Run Text="Ô TRỐNG" FontWeight="Bold" Foreground="#047857" />
+                    <Run Text="Ô TRỐNG" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
                     <Run Text=" để tiếp nhận bệnh nhân khác." />
                 </TextBlock>
             </Border>

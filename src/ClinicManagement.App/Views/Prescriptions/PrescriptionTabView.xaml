@@ -9,7 +9,7 @@
         <Style x:Key="RxSectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextBody}" />
             <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
 
@@ -18,12 +18,12 @@
             <Setter Property="MinHeight" Value="24" />
             <Setter Property="Padding" Value="8,0" />
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Background" Value="#EFF6FF" />
-            <Setter Property="BorderBrush" Value="#BFDBFE" />
-            <Setter Property="Foreground" Value="#00589E" />
+            <Setter Property="Background" Value="{DynamicResource Theme.SurfaceTinted}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.InfoBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}" />
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#DBEAFE" />
+                    <Setter Property="Background" Value="{DynamicResource Theme.InfoBg}" />
                     <Setter Property="BorderBrush" Value="#60A5FA" />
                 </Trigger>
             </Style.Triggers>
@@ -32,8 +32,8 @@
         <Style x:Key="StepperButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
             <Setter Property="Width" Value="22" />
             <Setter Property="Height" Value="24" />
-            <Setter Property="Background" Value="#F1F5F9" />
-            <Setter Property="Foreground" Value="#0B1C30" />
+            <Setter Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="BorderThickness" Value="0" />
@@ -46,8 +46,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#DCE9FF" />
-                                <Setter Property="Foreground" Value="#00589E" />
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Theme.SurfaceTintedStrong}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4" />
@@ -64,13 +64,13 @@
             <Setter Property="Padding" Value="8,0" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Background" Value="#FFF1F2" />
-            <Setter Property="BorderBrush" Value="#FECACA" />
-            <Setter Property="Foreground" Value="#BA1A1A" />
+            <Setter Property="Background" Value="{DynamicResource Theme.DangerBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#FEE2E2" />
-                    <Setter Property="BorderBrush" Value="#F87171" />
+                    <Setter Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBorder}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -81,12 +81,12 @@
             <Setter Property="Padding" Value="9,0" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
             <Setter Property="BorderBrush" Value="#D97706" />
-            <Setter Property="Foreground" Value="#92400E" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.WarningFg}" />
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#FEF3C7" />
+                    <Setter Property="Background" Value="{DynamicResource Theme.WarningBg}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -94,32 +94,32 @@
 
     <StackPanel>
         <!-- 1. Clinical Diagnosis Context Strip -->
-        <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" Padding="10,7" Margin="0,0,0,10">
+        <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="5" Padding="10,7" Margin="0,0,0,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
-                    <Border Background="#DCFCE7" BorderBrush="#86EFAC" BorderThickness="1" CornerRadius="3" Padding="7,2" Margin="0,0,6,0">
-                        <TextBlock Text="KHÁM NGOẠI TRÚ" FontSize="10" FontWeight="Bold" Foreground="#065F46" />
+                    <Border Background="{DynamicResource Theme.SuccessBgStrong}" BorderBrush="{DynamicResource Theme.SuccessBorder}" BorderThickness="1" CornerRadius="3" Padding="7,2" Margin="0,0,6,0">
+                        <TextBlock Text="KHÁM NGOẠI TRÚ" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
                     </Border>
-                    <Border Background="#EFF4FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="3" Padding="7,2">
-                        <TextBlock Text="{Binding PrescriptionBadgeLabel}" FontSize="10" FontWeight="Bold" Foreground="#00589E" />
+                    <Border Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.InfoBorder}" BorderThickness="1" CornerRadius="3" Padding="7,2">
+                        <TextBlock Text="{Binding PrescriptionBadgeLabel}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
                     </Border>
                 </StackPanel>
 
                 <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12">
-                    <Run Text="Chẩn đoán lâm sàng: " FontWeight="Bold" Foreground="#00589E" />
-                    <Run Text="{Binding DiagnosisDisplay, Mode=OneWay}" Foreground="#0B1C30" FontWeight="SemiBold" />
+                    <Run Text="Chẩn đoán lâm sàng: " FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
+                    <Run Text="{Binding DiagnosisDisplay, Mode=OneWay}" Foreground="{DynamicResource Theme.TextPrimary}" FontWeight="SemiBold" />
                 </TextBlock>
             </DockPanel>
         </Border>
 
         <!-- 2. Read-only / Locked Notice (REC-03 or BR-09) -->
-        <Border Background="#FFFBEB" BorderBrush="#FCD34D" BorderThickness="1" CornerRadius="5" Padding="10,7" Margin="0,0,0,10"
+        <Border Background="{DynamicResource Theme.WarningBgSoft}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="5" Padding="10,7" Margin="0,0,0,10"
                 Visibility="{Binding IsPrescriptionReadOnly, Converter={StaticResource WhenTrue}}">
-            <TextBlock Text="{Binding ReadOnlyNotice}" FontSize="12" FontWeight="SemiBold" Foreground="#92400E" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ReadOnlyNotice}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.WarningFg}" TextWrapping="Wrap" />
         </Border>
 
         <!-- 3. Quick-Add Medicine Picker Card (RX-01, RX-02, RX-06) -->
-        <Border Background="#FAFCFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,10"
+        <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,10"
                 Visibility="{Binding CanEditPrescription, Converter={StaticResource WhenTrue}}">
             <StackPanel>
                 <!-- Row 1: Search Medicine + Quantity + Add Button -->
@@ -135,7 +135,7 @@
                     <!-- Searchable Medicine Input + Dropdown Popup -->
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="TÌM &amp; CHỌN THUỐC TRONG DANH MỤC *" Style="{StaticResource RxSectionLabel}" />
-                        <Border x:Name="MedicineSearchBorder" Height="32" Background="#FFFFFF" BorderBrush="#CBD5E1"
+                        <Border x:Name="MedicineSearchBorder" Height="32" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}"
                                 BorderThickness="1" CornerRadius="4">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -159,7 +159,7 @@
                                              PreviewKeyDown="OnSearchInputKeyDown"
                                              AutomationProperties.Name="Tìm thuốc theo tên hoặc hoạt chất" />
                                     <TextBlock Text="Nhập tên thuốc hoặc hoạt chất để chọn nhanh..."
-                                               FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"
+                                               FontSize="12" Foreground="{DynamicResource Theme.TextMuted}" VerticalAlignment="Center"
                                                Margin="4,0,0,0" IsHitTestVisible="False">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
@@ -174,7 +174,7 @@
                                     </TextBlock>
                                 </Grid>
 
-                                <Button Grid.Column="2" Content="▾" FontSize="11" Foreground="#475569"
+                                <Button Grid.Column="2" Content="▾" FontSize="11" Foreground="{DynamicResource Theme.TextSecondary}"
                                         Background="Transparent" BorderThickness="0" Cursor="Hand"
                                         ToolTip="Mở danh mục thuốc"
                                         Click="OnToggleDropdownClicked" />
@@ -189,7 +189,7 @@
                                StaysOpen="False"
                                AllowsTransparency="True"
                                IsOpen="{Binding IsDropdownOpen, Mode=TwoWay}">
-                            <Border Background="#FFFFFF" BorderBrush="#94A3B8" BorderThickness="1" CornerRadius="6"
+                            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1" CornerRadius="6"
                                     Width="{Binding ActualWidth, ElementName=MedicineSearchBorder}"
                                     MinWidth="470" MaxHeight="270" Padding="0,4">
                                 <Border.Effect>
@@ -205,14 +205,14 @@
                                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                             <Setter Property="Padding" Value="10,6" />
                                             <Setter Property="Cursor" Value="Hand" />
-                                            <Setter Property="BorderBrush" Value="#F1F5F9" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderSubtle}" />
                                             <Setter Property="BorderThickness" Value="0,0,0,1" />
                                             <Style.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#EFF6FF" />
+                                                    <Setter Property="Background" Value="{DynamicResource Theme.SurfaceTinted}" />
                                                 </Trigger>
                                                 <Trigger Property="IsSelected" Value="True">
-                                                    <Setter Property="Background" Value="#DBEAFE" />
+                                                    <Setter Property="Background" Value="{DynamicResource Theme.InfoBg}" />
                                                 </Trigger>
                                             </Style.Triggers>
                                         </Style>
@@ -224,13 +224,13 @@
                                                     <Border CornerRadius="3" Padding="6,2" Margin="0,0,5,0">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
-                                                                <Setter Property="Background" Value="#ECFDF5" />
+                                                                <Setter Property="Background" Value="{DynamicResource Theme.SuccessBg}" />
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding IsLowStock}" Value="True">
-                                                                        <Setter Property="Background" Value="#FEF3C7" />
+                                                                        <Setter Property="Background" Value="{DynamicResource Theme.WarningBg}" />
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding IsOutOfStock}" Value="True">
-                                                                        <Setter Property="Background" Value="#FEE2E2" />
+                                                                        <Setter Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -238,13 +238,13 @@
                                                         <TextBlock Text="{Binding StockBadgeText}" FontSize="10.5" FontWeight="Bold">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                                                                    <Setter Property="Foreground" Value="#047857" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsLowStock}" Value="True">
-                                                                            <Setter Property="Foreground" Value="#B45309" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Theme.WarningFg}" />
                                                                         </DataTrigger>
                                                                         <DataTrigger Binding="{Binding IsOutOfStock}" Value="True">
-                                                                            <Setter Property="Foreground" Value="#BA1A1A" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
@@ -252,15 +252,15 @@
                                                         </TextBlock>
                                                     </Border>
                                                     <TextBlock Text="{Binding PriceDisplay}" FontSize="11" FontWeight="SemiBold"
-                                                               Foreground="#475569" VerticalAlignment="Center" MinWidth="78" TextAlignment="Right" />
+                                                               Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center" MinWidth="78" TextAlignment="Right" />
                                                 </StackPanel>
 
                                                 <StackPanel VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" Foreground="#0B1C30" />
-                                                        <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="3" Background="#DCFCE7" VerticalAlignment="Center"
+                                                        <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" />
+                                                        <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="3" Background="{DynamicResource Theme.SuccessBgStrong}" VerticalAlignment="Center"
                                                                 Visibility="{Binding IsInsuranceCovered, Converter={StaticResource WhenTrue}}">
-                                                            <TextBlock Text="BHYT" FontSize="9.5" FontWeight="Bold" Foreground="#065F46" />
+                                                            <TextBlock Text="BHYT" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
                                                         </Border>
                                                         <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="3" Background="#BA1A1A" VerticalAlignment="Center"
                                                                 ToolTip="{Binding AllergyTooltip}"
@@ -268,7 +268,7 @@
                                                             <TextBlock Text="{Binding AllergyWarningText, StringFormat='⚠ {0}'}" FontSize="9.5" FontWeight="Bold" Foreground="#FFFFFF" />
                                                         </Border>
                                                     </StackPanel>
-                                                    <TextBlock Text="{Binding ActiveIngredient}" FontSize="11" Foreground="#64748B" Margin="0,1,0,0" />
+                                                    <TextBlock Text="{Binding ActiveIngredient}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,1,0,0" />
                                                 </StackPanel>
                                             </DockPanel>
                                         </DataTemplate>
@@ -299,14 +299,14 @@
                 </Grid>
 
                 <!-- Selected Medicine Meta + Pre-add Allergy Warning -->
-                <TextBlock Text="{Binding SelectedMedicineSummary}" FontSize="11" Foreground="#00589E" FontWeight="Medium"
+                <TextBlock Text="{Binding SelectedMedicineSummary}" FontSize="11" Foreground="{DynamicResource Theme.AccentText}" FontWeight="Medium"
                            Margin="0,5,0,0"
                            Visibility="{Binding HasSelectedMedicine, Converter={StaticResource WhenTrue}}" />
 
-                <Border Margin="0,6,0,0" Background="#FFF1F2" BorderBrush="#F87171" BorderThickness="1" CornerRadius="4" Padding="9,5"
+                <Border Margin="0,6,0,0" Background="{DynamicResource Theme.DangerBg}" BorderBrush="{DynamicResource Theme.DangerBorder}" BorderThickness="1" CornerRadius="4" Padding="9,5"
                         Visibility="{Binding SelectedMedicineHasAllergy, Converter={StaticResource WhenTrue}}">
                     <TextBlock Text="{Binding SelectedMedicineAllergyNotice}" FontSize="11.5" FontWeight="Bold"
-                               Foreground="#9F1239" TextWrapping="Wrap" />
+                               Foreground="{DynamicResource Theme.DangerFg}" TextWrapping="Wrap" />
                 </Border>
 
                 <!-- Row 2: Dosage + Quick Dosage Chips -->
@@ -328,17 +328,17 @@
                          AutomationProperties.Name="Liều dùng và cách dùng" />
 
                 <!-- Inline Picker Error -->
-                <TextBlock Text="{Binding PickerError}" FontSize="11.5" FontWeight="SemiBold" Foreground="#BA1A1A"
+                <TextBlock Text="{Binding PickerError}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.DangerFg}"
                            Margin="0,5,0,0" TextWrapping="Wrap"
                            Visibility="{Binding HasPickerError, Converter={StaticResource WhenTrue}}" />
             </StackPanel>
         </Border>
 
         <!-- 4. Prescribed Medicines Table (Zero-Overlap Inline Safety Banners) -->
-        <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" ClipToBounds="True" Margin="0,0,0,10">
+        <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="5" ClipToBounds="True" Margin="0,0,0,10">
             <StackPanel>
                 <!-- Table Header -->
-                <Border Background="#EFF4FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="10,7">
+                <Border Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1" Padding="10,7">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="30" />
@@ -348,12 +348,12 @@
                             <ColumnDefinition Width="86" />
                             <ColumnDefinition Width="52" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="STT" FontSize="10.5" FontWeight="Bold" Foreground="#475569" TextAlignment="Center" />
-                        <TextBlock Grid.Column="1" Text="TÊN THUỐC &amp; HOẠT CHẤT" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="6,0,0,0" />
-                        <TextBlock Grid.Column="2" Text="SL / TỒN KHO" FontSize="10.5" FontWeight="Bold" Foreground="#475569" TextAlignment="Center" />
-                        <TextBlock Grid.Column="3" Text="LIỀU DÙNG &amp; CÁCH DÙNG" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="8,0,0,0" />
-                        <TextBlock Grid.Column="4" Text="THÀNH TIỀN" FontSize="10.5" FontWeight="Bold" Foreground="#475569" TextAlignment="Right" Margin="0,0,6,0" />
-                        <TextBlock Grid.Column="5" Text="XÓA" FontSize="10.5" FontWeight="Bold" Foreground="#475569" TextAlignment="Center"
+                        <TextBlock Grid.Column="0" Text="STT" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" TextAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="TÊN THUỐC &amp; HOẠT CHẤT" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="6,0,0,0" />
+                        <TextBlock Grid.Column="2" Text="SL / TỒN KHO" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" TextAlignment="Center" />
+                        <TextBlock Grid.Column="3" Text="LIỀU DÙNG &amp; CÁCH DÙNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="8,0,0,0" />
+                        <TextBlock Grid.Column="4" Text="THÀNH TIỀN" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" TextAlignment="Right" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="5" Text="XÓA" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" TextAlignment="Center"
                                    Visibility="{Binding CanEditPrescription, Converter={StaticResource WhenTrue}}" />
                     </Grid>
                 </Border>
@@ -362,16 +362,16 @@
                 <ItemsControl ItemsSource="{Binding Items}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="10,8">
+                            <Border BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,0,0,1" Padding="10,8">
                                 <Border.Style>
                                     <Style TargetType="Border">
-                                        <Setter Property="Background" Value="#FFFFFF" />
+                                        <Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsStockExceeded}" Value="True">
-                                                <Setter Property="Background" Value="#FFFBEB" />
+                                                <Setter Property="Background" Value="{DynamicResource Theme.WarningBgSoft}" />
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding HasAllergyConflict}" Value="True">
-                                                <Setter Property="Background" Value="#FFF1F2" />
+                                                <Setter Property="Background" Value="{DynamicResource Theme.DangerBg}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -391,7 +391,7 @@
 
                                         <!-- STT -->
                                         <TextBlock Grid.Column="0" Text="{Binding Index}" FontSize="12" FontWeight="Bold"
-                                                   Foreground="#475569" TextAlignment="Center" VerticalAlignment="Center" />
+                                                   Foreground="{DynamicResource Theme.TextSecondary}" TextAlignment="Center" VerticalAlignment="Center" />
 
                                         <!-- Medicine Name & Active Ingredient -->
                                         <StackPanel Grid.Column="1" Margin="6,0,6,0" VerticalAlignment="Center">
@@ -399,29 +399,29 @@
                                                 <TextBlock Text="{Binding MedicineName}" FontSize="12.5" FontWeight="Bold" TextWrapping="Wrap">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                                                            <Setter Property="Foreground" Value="#0B1C30" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding HasAllergyConflict}" Value="True">
-                                                                    <Setter Property="Foreground" Value="#9F1239" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
                                                     </TextBlock.Style>
                                                 </TextBlock>
-                                                <Border Margin="5,1,0,0" Padding="5,1" CornerRadius="3" Background="#DCFCE7" VerticalAlignment="Center"
+                                                <Border Margin="5,1,0,0" Padding="5,1" CornerRadius="3" Background="{DynamicResource Theme.SuccessBgStrong}" VerticalAlignment="Center"
                                                         Visibility="{Binding IsInsuranceCovered, Converter={StaticResource WhenTrue}}">
-                                                    <TextBlock Text="BHYT" FontSize="9" FontWeight="Bold" Foreground="#065F46" />
+                                                    <TextBlock Text="BHYT" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
                                                 </Border>
                                             </WrapPanel>
-                                            <TextBlock Text="{Binding ActiveIngredient}" FontSize="11" Foreground="#64748B"
+                                            <TextBlock Text="{Binding ActiveIngredient}" FontSize="11" Foreground="{DynamicResource Theme.TextMuted}"
                                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                                                        ToolTip="{Binding ActiveIngredient}" />
-                                            <TextBlock Text="{Binding UnitPriceDisplay}" FontSize="10.5" Foreground="#94A3B8" Margin="0,1,0,0" />
+                                            <TextBlock Text="{Binding UnitPriceDisplay}" FontSize="10.5" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,1,0,0" />
                                         </StackPanel>
 
                                         <!-- Quantity Stepper + Real-Time Stock Caption -->
                                         <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4"
+                                            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="4"
                                                     Height="26" ClipToBounds="True" HorizontalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
                                                     <Button Content="−" Style="{StaticResource StepperButton}"
@@ -442,10 +442,10 @@
                                             <TextBlock Text="{Binding StockSummaryText}" FontSize="10" TextAlignment="Center" Margin="0,3,0,0">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                                                        <Setter Property="Foreground" Value="#64748B" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource Theme.TextMuted}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsStockExceeded}" Value="True">
-                                                                <Setter Property="Foreground" Value="#B45309" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource Theme.WarningFg}" />
                                                                 <Setter Property="FontWeight" Value="Bold" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
@@ -464,7 +464,7 @@
 
                                         <!-- Line Total -->
                                         <TextBlock Grid.Column="4" Text="{Binding LineTotalDisplay}" FontSize="12" FontWeight="Bold"
-                                                   Foreground="#0B1C30" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                   Foreground="{DynamicResource Theme.TextPrimary}" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" />
 
                                         <!-- Remove Action -->
                                         <Button Grid.Column="5" Content="Xóa" Style="{StaticResource DangerGhostButton}"
@@ -476,7 +476,7 @@
                                     </Grid>
 
                                     <!-- Full-Width Dedicated Allergy Warning Strip (RX-06 — zero overlap!) -->
-                                    <Border Margin="30,7,0,0" Background="#FEE2E2" BorderBrush="#F87171" BorderThickness="1"
+                                    <Border Margin="30,7,0,0" Background="{DynamicResource Theme.DangerBgStrong}" BorderBrush="{DynamicResource Theme.DangerBorder}" BorderThickness="1"
                                             CornerRadius="4" Padding="10,6"
                                             Visibility="{Binding HasAllergyConflict, Converter={StaticResource WhenTrue}}">
                                         <DockPanel>
@@ -487,12 +487,12 @@
                                                     Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}" />
                                             <TextBlock Text="{Binding AllergyConflictMessage}" FontSize="11.5" FontWeight="Bold"
-                                                       Foreground="#9F1239" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                       Foreground="{DynamicResource Theme.DangerFg}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </Border>
 
                                     <!-- Full-Width Dedicated Stock Overflow Strip (RX-02 — 1-click fix!) -->
-                                    <Border Margin="30,6,0,0" Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1"
+                                    <Border Margin="30,6,0,0" Background="{DynamicResource Theme.WarningBg}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1"
                                             CornerRadius="4" Padding="10,6"
                                             Visibility="{Binding IsStockExceeded, Converter={StaticResource WhenTrue}}">
                                         <DockPanel>
@@ -502,7 +502,7 @@
                                                     Command="{Binding DataContext.ClampRowStockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}" />
                                             <TextBlock Text="{Binding StockExceededMessage}" FontSize="11.5" FontWeight="SemiBold"
-                                                       Foreground="#92400E" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                       Foreground="{DynamicResource Theme.WarningFg}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </Border>
                                 </StackPanel>
@@ -525,16 +525,16 @@
                     </Border.Style>
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="Chưa có thuốc nào trong đơn" FontSize="13.5" FontWeight="SemiBold"
-                                   Foreground="#0B1C30" HorizontalAlignment="Center" />
+                                   Foreground="{DynamicResource Theme.TextPrimary}" HorizontalAlignment="Center" />
                         <TextBlock Text="Tìm và chọn thuốc từ danh mục phía trên, nhập số lượng và liều dùng rồi nhấn Thêm thuốc."
-                                   FontSize="11.5" Foreground="#64748B" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                   FontSize="11.5" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,4,0,0" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Border>
             </StackPanel>
         </Border>
 
         <!-- 5. Prescription Totals, Safety Summary & Save/Print Bar -->
-        <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" Padding="12,9">
+        <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="5" Padding="12,9">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                     <Button Content="In đơn thuốc" Style="{StaticResource Clinic.Button.Secondary}"
@@ -549,30 +549,30 @@
                 </StackPanel>
 
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock FontSize="12" Foreground="#334155" VerticalAlignment="Center" TextWrapping="Wrap">
-                        <Run Text="Tổng số thuốc kê: " /><Run Text="{Binding ItemCount, Mode=OneWay}" FontWeight="Bold" Foreground="#0B1C30" /><Run Text=" khoản   •   Tạm tính tiền thuốc: " /><Run Text="{Binding TotalMedicineCostDisplay, Mode=OneWay}" FontWeight="Bold" Foreground="#00589E" />
+                    <TextBlock FontSize="12" Foreground="{DynamicResource Theme.TextBody}" VerticalAlignment="Center" TextWrapping="Wrap">
+                        <Run Text="Tổng số thuốc kê: " /><Run Text="{Binding ItemCount, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" /><Run Text=" khoản   •   Tạm tính tiền thuốc: " /><Run Text="{Binding TotalMedicineCostDisplay, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
                     </TextBlock>
 
-                    <Border HorizontalAlignment="Left" Margin="0,4,0,0" Padding="7,1" CornerRadius="3" Background="#DCFCE7"
+                    <Border HorizontalAlignment="Left" Margin="0,4,0,0" Padding="7,1" CornerRadius="3" Background="{DynamicResource Theme.SuccessBgStrong}"
                             Visibility="{Binding HasEstimatedBhytCoverage, Converter={StaticResource WhenTrue}}">
-                        <TextBlock Text="{Binding EstimatedBhytCoverageDisplay}" FontSize="10.5" FontWeight="SemiBold" Foreground="#065F46" />
+                        <TextBlock Text="{Binding EstimatedBhytCoverageDisplay}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.SuccessFg}" />
                     </Border>
 
-                    <TextBlock Text="{Binding SafetyAlertSummary}" FontSize="11.5" FontWeight="Bold" Foreground="#BA1A1A"
+                    <TextBlock Text="{Binding SafetyAlertSummary}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Theme.DangerFg}"
                                Margin="0,3,0,0" TextWrapping="Wrap"
                                Visibility="{Binding HasAnyAlert, Converter={StaticResource WhenTrue}}" />
 
                     <TextBlock Text="{Binding StatusMessage}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
-                                <Setter Property="Foreground" Value="#475569" />
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsStatusSuccess}" Value="True">
-                                        <Setter Property="Foreground" Value="#006C4C" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
                                         <Setter Property="FontWeight" Value="SemiBold" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsStatusError}" Value="True">
-                                        <Setter Property="Foreground" Value="#BA1A1A" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
                                         <Setter Property="FontWeight" Value="SemiBold" />
                                     </DataTrigger>
                                 </Style.Triggers>

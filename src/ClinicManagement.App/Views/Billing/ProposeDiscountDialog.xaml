@@ -26,19 +26,19 @@
     </Window.Resources>
 
     <DockPanel>
-        <Border DockPanel.Dock="Top" Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="16,12">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1" Padding="16,12">
             <DockPanel>
-                <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="6" Background="#FEF3C7"
+                <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="6" Background="{DynamicResource Theme.WarningBg}"
                         Margin="0,0,12,0" VerticalAlignment="Center">
                     <TextBlock Text="%" HorizontalAlignment="Center" VerticalAlignment="Center"
-                               FontSize="16" FontWeight="Bold" Foreground="#B45309" />
+                               FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Theme.WarningFg}" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="ĐỀ XUẤT GIẢM GIÁ THỦ CÔNG" Style="{StaticResource Clinic.Text.BodyStrong}"
-                               Foreground="#1E293B" />
-                    <TextBlock Margin="0,2,0,0" Style="{StaticResource Clinic.Text.Caption}" Foreground="#64748B">
+                               Foreground="{DynamicResource Theme.TextPrimary}" />
+                    <TextBlock Margin="0,2,0,0" Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextMuted}">
                         <Run Text="Hóa đơn: " />
-                        <Run Text="{Binding InvoiceCode, Mode=OneWay}" FontWeight="SemiBold" Foreground="#334155" />
+                        <Run Text="{Binding InvoiceCode, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" />
                         <Run Text=" • " />
                         <Run Text="{Binding PatientSummary, Mode=OneWay}" />
                     </TextBlock>
@@ -46,32 +46,32 @@
             </DockPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,12">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,1,0,0" Padding="16,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Hủy" Style="{StaticResource Clinic.Button.Secondary}" IsCancel="True"
-                        Background="White" MinWidth="96" Margin="0,0,8,0" />
+                        Background="{DynamicResource Theme.Surface}" MinWidth="96" Margin="0,0,8,0" />
                 <Button Content="Gửi Admin duyệt" Style="{StaticResource Clinic.Button.Primary}" IsDefault="True"
                         MinWidth="156" Command="{Binding SubmitCommand}" />
             </StackPanel>
         </Border>
 
         <StackPanel Margin="16">
-            <TextBlock Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#1E293B" Margin="0,0,0,4">
+            <TextBlock Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,0,0,4">
                 <Run Text="Số tiền đề xuất giảm (VNĐ) " />
-                <Run Text="*" Foreground="#DC2626" />
+                <Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
             </TextBlock>
             <TextBox x:Name="AmountInput" Style="{StaticResource Clinic.TextBox}" VerticalContentAlignment="Center"
                      Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                      AutomationProperties.Name="Số tiền đề xuất giảm" />
-            <TextBlock Margin="0,4,0,0" Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B">
+            <TextBlock Margin="0,4,0,0" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}">
                 <Run Text="Tối đa cho phép: " />
-                <Run Text="{Binding MaxAllowedDisplay, Mode=OneWay}" FontWeight="SemiBold" Foreground="#00589E" />
+                <Run Text="{Binding MaxAllowedDisplay, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" />
             </TextBlock>
             <TextBlock Text="{Binding AmountError}" Style="{StaticResource FieldError}" />
 
-            <TextBlock Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#1E293B" Margin="0,12,0,4">
+            <TextBlock Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,12,0,4">
                 <Run Text="Lý do đề xuất giảm giá " />
-                <Run Text="*" Foreground="#DC2626" />
+                <Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
             </TextBlock>
             <TextBox Style="{StaticResource Clinic.TextBox}" MinHeight="78" TextWrapping="Wrap"
                      AcceptsReturn="True" VerticalContentAlignment="Top" MaxLength="200"
@@ -79,16 +79,16 @@
                      AutomationProperties.Name="Lý do đề xuất giảm giá" />
             <DockPanel Margin="0,4,0,0">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding CharCountDisplay}"
-                           Style="{StaticResource Clinic.Text.Footer}" Foreground="#64748B" />
+                           Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" />
                 <TextBlock Text="Bắt buộc ghi rõ lý do theo quy định BR-08."
-                           Style="{StaticResource Clinic.Text.Footer}" FontStyle="Italic" Foreground="#64748B" />
+                           Style="{StaticResource Clinic.Text.Footer}" FontStyle="Italic" Foreground="{DynamicResource Theme.TextMuted}" />
             </DockPanel>
             <TextBlock Text="{Binding ReasonError}" Style="{StaticResource FieldError}" />
             <TextBlock Text="{Binding FormError}" Style="{StaticResource FieldError}" />
 
-            <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="4"
+            <Border Background="{DynamicResource Theme.WarningBgSoft}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="4"
                     Padding="10,8" Margin="0,12,0,0">
-                <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="#78350F" TextWrapping="Wrap"
+                <TextBlock Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.WarningFg}" TextWrapping="Wrap"
                            Text="Khoản giảm giá thủ công sẽ ở trạng thái Chờ Admin duyệt và chưa tự động trừ vào hóa đơn cho đến khi Quản trị viên phê duyệt (INV-03, BR-08)." />
             </Border>
         </StackPanel>
