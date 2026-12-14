@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -10,6 +11,7 @@ using ClinicManagement.App.Services.Catalogs;
 using ClinicManagement.App.Services.Dashboard;
 using ClinicManagement.App.Services.Finance;
 using ClinicManagement.App.Services.MedicalRecords;
+using ClinicManagement.App.Services.Notifications;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.Services.Prescriptions;
 using ClinicManagement.App.Services.Schedules;
@@ -65,6 +67,7 @@ public partial class App : Application
     private readonly IStaffManagementService _staffService;
     private readonly IWorkScheduleService _workScheduleService;
     private readonly IFinanceService _financeService;
+    private readonly INotificationService _notificationService;
     private readonly JsonUserSettingsService _userSettingsService;
     private MainViewModel? _activeShellViewModel;
 
@@ -80,10 +83,11 @@ public partial class App : Application
             _passwordHasher,
             _sessionContext,
             _authorizationService);
+        _notificationService = new JsonNotificationService();
         _patientService = new InMemoryPatientService(_authorizationService);
         _insuranceLookupService = new MockInsuranceLookupService();
         _appointmentService = new InMemoryAppointmentService(_authorizationService);
-        _billingService = new InMemoryBillingService(_authorizationService);
+        _billingService = new InMemoryBillingService(_authorizationService, _notificationService);
         _medicalRecordService = new SmartMedicalRecordService(
             new EfCoreMedicalRecordService(CreateDbContext, _sessionContext, _authorizationService),
             new InMemoryMedicalRecordService(_sessionContext, _authorizationService));
@@ -95,8 +99,8 @@ public partial class App : Application
             new InMemoryDashboardService(_authorizationService));
         _catalogService = new InMemoryClinicCatalogService(_authorizationService);
         _staffService = new InMemoryStaffManagementService(_authorizationService);
-        _workScheduleService = new InMemoryWorkScheduleService(_sessionContext, _authorizationService);
-        _financeService = new InMemoryFinanceService(_authorizationService);
+        _workScheduleService = new InMemoryWorkScheduleService(_sessionContext, _authorizationService, _notificationService);
+        _financeService = new InMemoryFinanceService(_authorizationService, _notificationService);
         _userSettingsService = new JsonUserSettingsService();
         _userSettingsService.SettingsChanged += HandleUserSettingsChanged;
     }
@@ -147,14 +151,14 @@ public partial class App : Application
             var previewPatientService = new InMemoryPatientService(authorizationService: null);
             var previewInsuranceService = new MockInsuranceLookupService();
             var previewAppointmentService = new InMemoryAppointmentService(authorizationService: null);
-            var previewBillingService = new InMemoryBillingService(authorizationService: null);
+            var previewBillingService = new InMemoryBillingService(authorizationService: null, _notificationService);
             var previewMedicalRecordService = new InMemoryMedicalRecordService(sessionContext: null, authorizationService: null);
             var previewPrescriptionService = new InMemoryPrescriptionService(authorizationService: null);
             var previewDashboardService = new InMemoryDashboardService(authorizationService: null);
             var previewCatalogService = new InMemoryClinicCatalogService(authorizationService: null);
             var previewStaffService = new InMemoryStaffManagementService(authorizationService: null);
-            var previewScheduleService = new InMemoryWorkScheduleService(sessionContext: null, authorizationService: null);
-            var previewFinanceService = new InMemoryFinanceService(authorizationService: null);
+            var previewScheduleService = new InMemoryWorkScheduleService(sessionContext: null, authorizationService: null, _notificationService);
+            var previewFinanceService = new InMemoryFinanceService(authorizationService: null, _notificationService);
             var previewUserName = role switch
             {
                 ShellRole.Admin => "Quản trị viên (Xem thử)",
@@ -215,7 +219,9 @@ public partial class App : Application
                         onChangePassword: null,
                         onLogout: null),
                     _ => item
-                });
+                },
+                notificationService: _notificationService,
+                doctorId: role == ShellRole.Doctor ? 1 : null);
 
             _activeShellViewModel = previewShell;
             var previewWindow = new MainWindow(previewShell);
@@ -252,8 +258,11 @@ public partial class App : Application
             session.FullName,
             ResolveAuthorizedModule,
             HandleLogout,
-            HandleChangePassword);
+            HandleChangePassword,
+            _notificationService,
+            session.DoctorId);
 
+        _activeShellViewModel?.DetachNotifications();
         _activeShellViewModel = shellViewModel;
         var shellWindow = new MainWindow(shellViewModel);
         shellWindow.ApplyPreferences(_userSettingsService, _userSettingsService.Current);
@@ -277,6 +286,7 @@ public partial class App : Application
     private void HandleLogout()
     {
         var previousWindow = MainWindow;
+        _activeShellViewModel?.DetachNotifications();
         _activeShellViewModel = null;
         _authService.Logout();
 
@@ -1368,7 +1378,8 @@ public partial class App : Application
             doctorId,
             doctorDisplayName,
             shift => OpenShiftChangeRequestDialog(scheduleService, shift),
-            ExportDoctorMonthShiftsToCsv);
+            ExportDoctorMonthShiftsToIcs,
+            OpenExternalUrl);
 
     private (WorkShiftItem? Created, string? Message) OpenAssignShiftDialog(
         IWorkScheduleService scheduleService,
@@ -1465,14 +1476,18 @@ public partial class App : Application
         return Path.GetFileName(dialog.FileName);
     }
 
-    private string? ExportDoctorMonthShiftsToCsv(IReadOnlyList<WorkShiftItem> shifts, int year, int month)
+    private string? ExportDoctorMonthShiftsToIcs(
+        IReadOnlyList<WorkShiftItem> shifts,
+        string doctorDisplayName,
+        int year,
+        int month)
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Xuất lịch làm việc cá nhân",
-            Filter = "CSV (Excel UTF-8)|*.csv",
-            DefaultExt = ".csv",
-            FileName = $"MedClinic_LichTruc_{year}{month:D2}.csv"
+            Title = "Xuất lịch trực bác sĩ ra Calendar (.ics)",
+            Filter = "iCalendar (*.ics)|*.ics",
+            DefaultExt = ".ics",
+            FileName = $"MedClinic_LichTruc_{year}{month:D2}.ics"
         };
 
         if (dialog.ShowDialog(MainWindow) != true)
@@ -1480,23 +1495,22 @@ public partial class App : Application
             return null;
         }
 
-        var builder = new StringBuilder();
-        builder.AppendLine("Ngày,Thứ,Khung giờ,Buổi,Thời lượng,Số lịch hẹn,Trạng thái,Người duyệt");
-        foreach (var s in shifts)
+        var icsContent = IcsCalendarExportBuilder.BuildIcs(shifts, doctorDisplayName, year, month);
+        File.WriteAllText(dialog.FileName, icsContent, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        return Path.GetFileName(dialog.FileName);
+    }
+
+    private static void OpenExternalUrl(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
         {
-            builder.AppendLine(string.Join(",",
-                EscapeCsv(s.WorkDateDisplay),
-                EscapeCsv(s.DayOfWeekVi),
-                EscapeCsv(s.TimeRangeDisplay),
-                EscapeCsv(s.SessionLabel),
-                EscapeCsv(s.DurationDisplay),
-                s.BookedAppointmentsCount.ToString(),
-                EscapeCsv(s.Status),
-                EscapeCsv(s.ApprovedByName)));
+            return;
         }
 
-        File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-        return Path.GetFileName(dialog.FileName);
+        Process.Start(new ProcessStartInfo(url)
+        {
+            UseShellExecute = true
+        });
     }
 
     private DiscountApprovalsViewModel CreateDiscountApprovalsViewModel(

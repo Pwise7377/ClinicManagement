@@ -44,7 +44,8 @@ public sealed partial class DoctorMyShiftsViewModel : ObservableObject
     private readonly IWorkScheduleService _scheduleService;
     private readonly int _doctorId;
     private readonly Func<WorkShiftItem, (WorkShiftItem? Updated, string? Message)> _openChangeRequestDialog;
-    private readonly Func<IReadOnlyList<WorkShiftItem>, int, int, string?>? _exportCsv;
+    private readonly Func<IReadOnlyList<WorkShiftItem>, string, int, int, string?>? _exportCalendar;
+    private readonly Action<string>? _openExternalUrl;
     private List<WorkShiftItem> _monthShifts = [];
 
     public DoctorMyShiftsViewModel(
@@ -52,13 +53,15 @@ public sealed partial class DoctorMyShiftsViewModel : ObservableObject
         int doctorId,
         string doctorDisplayName,
         Func<WorkShiftItem, (WorkShiftItem? Updated, string? Message)> openChangeRequestDialog,
-        Func<IReadOnlyList<WorkShiftItem>, int, int, string?>? exportCsv = null)
+        Func<IReadOnlyList<WorkShiftItem>, string, int, int, string?>? exportCalendar = null,
+        Action<string>? openExternalUrl = null)
     {
         _scheduleService = scheduleService ?? throw new ArgumentNullException(nameof(scheduleService));
         _doctorId = doctorId;
         DoctorDisplayName = string.IsNullOrWhiteSpace(doctorDisplayName) ? "Bác sĩ" : doctorDisplayName;
         _openChangeRequestDialog = openChangeRequestDialog ?? throw new ArgumentNullException(nameof(openChangeRequestDialog));
-        _exportCsv = exportCsv;
+        _exportCalendar = exportCalendar;
+        _openExternalUrl = openExternalUrl;
 
         var today = DateOnly.FromDateTime(DateTime.Today);
         _displayYear = today.Year;
@@ -231,31 +234,57 @@ public sealed partial class DoctorMyShiftsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ExportExcel()
+    private void ExportCalendar()
     {
-        if (_exportCsv is null)
+        if (_exportCalendar is null)
         {
-            SetStatus("Chức năng xuất CSV chưa khả dụng trong chế độ xem thử.", isError: true);
+            SetStatus("Chức năng xuất tệp lịch (.ics) chưa khả dụng trong chế độ xem thử.", isError: true);
             return;
         }
 
         if (_monthShifts.Count == 0)
         {
-            SetStatus("Không có ca làm việc nào trong tháng này để xuất.", isError: true);
+            SetStatus("Không có ca làm việc nào trong tháng này để xuất lịch.", isError: true);
             return;
         }
 
         try
         {
-            var file = _exportCsv(_monthShifts, DisplayYear, DisplayMonth);
+            var file = _exportCalendar(_monthShifts, DoctorDisplayName, DisplayYear, DisplayMonth);
             if (!string.IsNullOrWhiteSpace(file))
             {
-                SetStatus($"Đã xuất lịch làm việc tháng {DisplayMonth:D2}/{DisplayYear} ra tệp: {file}", isError: false);
+                SetStatus($"Đã xuất {_monthShifts.Count} ca trực tháng {DisplayMonth:D2}/{DisplayYear} ra tệp Calendar \"{file}\" — sẵn sàng nhập vào Google Calendar / Outlook.", isError: false);
             }
         }
         catch (Exception ex)
         {
-            SetStatus($"Không thể xuất tệp CSV: {ex.Message}", isError: true);
+            SetStatus($"Không thể xuất tệp Calendar (.ics): {ex.Message}", isError: true);
+        }
+    }
+
+    [RelayCommand]
+    private void AddShiftToGoogleCalendar(WorkShiftItem? shift)
+    {
+        if (shift is null)
+        {
+            return;
+        }
+
+        if (_openExternalUrl is null)
+        {
+            SetStatus("Không thể mở trình duyệt trong môi trường hiện tại.", isError: true);
+            return;
+        }
+
+        try
+        {
+            var url = IcsCalendarExportBuilder.BuildGoogleCalendarUrl(shift);
+            _openExternalUrl(url);
+            SetStatus($"Đã mở Google Calendar để thêm nhanh ca trực {shift.TimeRangeDisplay} ngày {shift.WorkDateDisplay}.", isError: false);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Không thể mở Google Calendar: {ex.Message}", isError: true);
         }
     }
 

@@ -1,5 +1,7 @@
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
+using ClinicManagement.App.Services.Notifications;
+using ClinicManagement.App.ViewModels;
 
 namespace ClinicManagement.App.Services.Schedules;
 
@@ -7,6 +9,7 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
 {
     private readonly ISessionContext? _sessionContext;
     private readonly IAuthorizationService? _authorizationService;
+    private readonly INotificationService? _notificationService;
     private readonly List<ScheduleSpecialtyOption> _specialties;
     private readonly List<ScheduleDoctorOption> _doctors;
     private readonly List<ShiftRecord> _shifts;
@@ -16,10 +19,12 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
 
     public InMemoryWorkScheduleService(
         ISessionContext? sessionContext,
-        IAuthorizationService? authorizationService)
+        IAuthorizationService? authorizationService,
+        INotificationService? notificationService = null)
     {
         _sessionContext = sessionContext;
         _authorizationService = authorizationService;
+        _notificationService = notificationService;
         _specialties = CreateSeedSpecialties();
         _doctors = CreateSeedDoctors();
         _shifts = CreateSeedShifts(out _nextShiftId);
@@ -229,6 +234,16 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
         };
         _shifts.Add(created);
 
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Doctor,
+            Category: NotificationCategories.Schedule,
+            Severity: NotificationSeverities.Info,
+            Title: $"Phân ca trực mới — {created.WorkDate:dd/MM/yyyy}",
+            Message: $"{created.ApprovedByName} đã xếp ca {created.StartTime:HH\\:mm}–{created.EndTime:HH\\:mm} cho bạn.",
+            TargetModuleId: "my-shifts",
+            ActorName: created.ApprovedByName,
+            TargetDoctorId: created.DoctorId));
+
         return Task.FromResult(ScheduleOperationResult<WorkShiftItem>.Success(
             $"Đã xếp ca {created.StartTime:HH\\:mm}–{created.EndTime:HH\\:mm} ngày {created.WorkDate:dd/MM/yyyy} cho {doctor.FullName}.",
             ToShiftItem(created)));
@@ -276,6 +291,16 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
         avail.Status = AvailabilityStatuses.Approved;
 
         var doc = _doctors.FirstOrDefault(d => d.DoctorId == avail.DoctorId);
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Doctor,
+            Category: NotificationCategories.Schedule,
+            Severity: NotificationSeverities.Success,
+            Title: $"Đã duyệt lịch rảnh ngày {avail.WorkDate:dd/MM/yyyy}",
+            Message: $"{created.ApprovedByName} đã duyệt khung {avail.StartTime:HH\\:mm}–{avail.EndTime:HH\\:mm} thành ca trực chính thức.",
+            TargetModuleId: "my-shifts",
+            ActorName: created.ApprovedByName,
+            TargetDoctorId: avail.DoctorId));
+
         return Task.FromResult(ScheduleOperationResult<WorkShiftItem>.Success(
             $"Đã duyệt lịch rảnh và tạo ca chính thức ngày {avail.WorkDate:dd/MM/yyyy} cho {doc?.FullName ?? "bác sĩ"}.",
             ToShiftItem(created)));
@@ -296,6 +321,16 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
 
         avail.Status = AvailabilityStatuses.Rejected;
         avail.RejectReason = string.IsNullOrWhiteSpace(reason) ? "Không phù hợp phân bổ nhân sự" : reason.Trim();
+
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Doctor,
+            Category: NotificationCategories.Schedule,
+            Severity: NotificationSeverities.Danger,
+            Title: $"Từ chối đăng ký lịch rảnh ngày {avail.WorkDate:dd/MM/yyyy}",
+            Message: $"Khung {avail.StartTime:HH\\:mm}–{avail.EndTime:HH\\:mm} chưa được duyệt. Lý do: {avail.RejectReason}",
+            TargetModuleId: "availability",
+            ActorName: "Quản trị viên",
+            TargetDoctorId: avail.DoctorId));
 
         return Task.FromResult(ScheduleOperationResult<DoctorAvailabilityItem>.Success(
             $"Đã từ chối đăng ký lịch rảnh ngày {avail.WorkDate:dd/MM/yyyy}.",
@@ -321,6 +356,16 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
         }
 
         _shifts.Remove(shift);
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Doctor,
+            Category: NotificationCategories.Schedule,
+            Severity: NotificationSeverities.Success,
+            Title: $"Đã duyệt hủy ca ngày {shift.WorkDate:dd/MM/yyyy}",
+            Message: $"Yêu cầu hủy ca {shift.StartTime:HH\\:mm}–{shift.EndTime:HH\\:mm} của bạn đã được Admin chấp thuận.",
+            TargetModuleId: "my-shifts",
+            ActorName: "Quản trị viên",
+            TargetDoctorId: shift.DoctorId));
+
         return Task.FromResult(ScheduleOperationResult<bool>.Success(
             $"Đã duyệt hủy ca ngày {shift.WorkDate:dd/MM/yyyy} ({shift.StartTime:HH\\:mm}–{shift.EndTime:HH\\:mm}).",
             true));
@@ -340,6 +385,16 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
 
         shift.Status = WorkShiftStatuses.Approved;
         shift.ChangeRequestReason = string.Empty;
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Doctor,
+            Category: NotificationCategories.Schedule,
+            Severity: NotificationSeverities.Warning,
+            Title: $"Giữ nguyên ca trực ngày {shift.WorkDate:dd/MM/yyyy}",
+            Message: $"Admin chưa chấp thuận yêu cầu đổi/hủy ca {shift.StartTime:HH\\:mm}–{shift.EndTime:HH\\:mm}.",
+            TargetModuleId: "my-shifts",
+            ActorName: "Quản trị viên",
+            TargetDoctorId: shift.DoctorId));
+
         return Task.FromResult(ScheduleOperationResult<WorkShiftItem>.Success(
             $"Đã từ chối yêu cầu đổi/hủy; giữ nguyên ca ngày {shift.WorkDate:dd/MM/yyyy}.",
             ToShiftItem(shift)));
@@ -420,6 +475,16 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
         };
         _availabilities.Add(created);
 
+        var docName = _doctors.FirstOrDefault(d => d.DoctorId == effectiveDoctorId)?.FullName ?? "Bác sĩ";
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Admin,
+            Category: NotificationCategories.Schedule,
+            Severity: NotificationSeverities.Info,
+            Title: $"Đăng ký lịch rảnh mới — {docName}",
+            Message: $"{docName} đăng ký khung {created.StartTime:HH\\:mm}–{created.EndTime:HH\\:mm} ngày {created.WorkDate:dd/MM/yyyy}.",
+            TargetModuleId: "shifts",
+            ActorName: docName));
+
         return Task.FromResult(ScheduleOperationResult<DoctorAvailabilityItem>.Success(
             $"Đã gửi đăng ký lịch rảnh ngày {created.WorkDate:dd/MM/yyyy} ({created.StartTime:HH\\:mm}–{created.EndTime:HH\\:mm}) — Chờ Admin duyệt.",
             ToAvailabilityItem(created)));
@@ -472,6 +537,16 @@ public sealed class InMemoryWorkScheduleService : IWorkScheduleService
 
         shift.Status = WorkShiftStatuses.ChangeRequested;
         shift.ChangeRequestReason = request.Reason.Trim();
+
+        var docName = _doctors.FirstOrDefault(d => d.DoctorId == shift.DoctorId)?.FullName ?? "Bác sĩ";
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Admin,
+            Category: NotificationCategories.Schedule,
+            Severity: NotificationSeverities.Warning,
+            Title: $"Yêu cầu đổi/hủy ca — {docName}",
+            Message: $"{docName} xin đổi/hủy ca {shift.StartTime:HH\\:mm}–{shift.EndTime:HH\\:mm} ngày {shift.WorkDate:dd/MM/yyyy}. Lý do: {shift.ChangeRequestReason}",
+            TargetModuleId: "shifts",
+            ActorName: docName));
 
         return Task.FromResult(ScheduleOperationResult<WorkShiftItem>.Success(
             $"Đã gửi yêu cầu đổi/hủy ca ngày {shift.WorkDate:dd/MM/yyyy} tới Admin xét duyệt.",

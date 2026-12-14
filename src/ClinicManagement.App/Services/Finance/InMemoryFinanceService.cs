@@ -1,18 +1,25 @@
+using System.Globalization;
 using ClinicManagement.App.Services.Authorization;
 using ClinicManagement.App.Services.Billing;
+using ClinicManagement.App.Services.Notifications;
+using ClinicManagement.App.ViewModels;
 
 namespace ClinicManagement.App.Services.Finance;
 
 public sealed class InMemoryFinanceService : IFinanceService
 {
     private readonly IAuthorizationService? _authorizationService;
+    private readonly INotificationService? _notificationService;
     private readonly List<DiscountRecord> _discounts;
     private readonly List<IncomeSpecialtyOption> _specialties;
     private readonly List<DoctorCompProfile> _doctors;
 
-    public InMemoryFinanceService(IAuthorizationService? authorizationService)
+    public InMemoryFinanceService(
+        IAuthorizationService? authorizationService,
+        INotificationService? notificationService = null)
     {
         _authorizationService = authorizationService;
+        _notificationService = notificationService;
         _discounts = CreateSeedDiscounts();
         _specialties = CreateSeedSpecialties();
         _doctors = CreateSeedDoctorProfiles();
@@ -97,8 +104,18 @@ public sealed class InMemoryFinanceService : IFinanceService
         target.ReviewedAt = DateTime.Now;
         target.ReviewNote = string.IsNullOrWhiteSpace(request.ReviewNote) ? "Đã phê duyệt giảm giá thủ công" : request.ReviewNote.Trim();
 
+        var viAmount = string.Format(CultureInfo.GetCultureInfo("vi-VN"), "{0:N0} đ", target.ProposedManualDiscount);
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Receptionist,
+            Category: NotificationCategories.Discount,
+            Severity: NotificationSeverities.Success,
+            Title: $"Đã duyệt giảm giá — {target.InvoiceCode}",
+            Message: $"{target.ReviewedByName} đã duyệt giảm {viAmount} cho BN {target.PatientName}. Sẵn sàng thu tiền.",
+            TargetModuleId: "invoices",
+            ActorName: target.ReviewedByName));
+
         return Task.FromResult(FinanceOperationResult<DiscountApprovalItem>.Success(
-            $"Đã duyệt giảm giá {target.ProposedManualDiscount:N0} đ cho hóa đơn {target.InvoiceCode} ({target.PatientName}).",
+            $"Đã duyệt giảm giá {viAmount} cho hóa đơn {target.InvoiceCode} ({target.PatientName}).",
             ToDiscountItem(target)));
     }
 
@@ -134,6 +151,15 @@ public sealed class InMemoryFinanceService : IFinanceService
         target.ReviewedByName = string.IsNullOrWhiteSpace(request.ReviewerName) ? "Quản trị viên" : request.ReviewerName;
         target.ReviewedAt = DateTime.Now;
         target.ReviewNote = request.ReviewNote.Trim();
+
+        _notificationService?.Publish(new PublishNotificationRequest(
+            TargetRole: ShellRole.Receptionist,
+            Category: NotificationCategories.Discount,
+            Severity: NotificationSeverities.Danger,
+            Title: $"Từ chối giảm giá — {target.InvoiceCode}",
+            Message: $"{target.ReviewedByName} từ chối đề xuất giảm giá cho BN {target.PatientName}. Lý do: {target.ReviewNote}",
+            TargetModuleId: "invoices",
+            ActorName: target.ReviewedByName));
 
         return Task.FromResult(FinanceOperationResult<DiscountApprovalItem>.Success(
             $"Đã từ chối đề xuất giảm giá cho hóa đơn {target.InvoiceCode}.",
