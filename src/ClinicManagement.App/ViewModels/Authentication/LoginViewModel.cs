@@ -2,6 +2,7 @@ using System.Collections;
 using System.ComponentModel;
 using System.Security;
 using ClinicManagement.App.Services.Authentication;
+using ClinicManagement.App.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -38,8 +39,15 @@ public partial class LoginViewModel : ObservableObject, INotifyDataErrorInfo
     private string _notice = string.Empty;
 
     [ObservableProperty]
+    private bool _isNoticeError;
+
+    [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(LoginCommand))]
+    [NotifyPropertyChangedFor(nameof(LoginButtonText))]
     private bool _isBusy;
+
+    public string LoginButtonText => IsBusy ? "Đang xác thực..." : "Đăng nhập";
+    public string SupportPhoneDisplay => ClinicPrintProfile.ClinicPhone;
 
     public Func<SecureString?>? PasswordProvider { get; set; }
 
@@ -66,6 +74,7 @@ public partial class LoginViewModel : ObservableObject, INotifyDataErrorInfo
     {
         SetProperty(ref _hasPasswordPresent, hasPassword, nameof(HasPassword));
         Notice = string.Empty;
+        IsNoticeError = false;
         if (hasPassword)
         {
             PasswordError = string.Empty;
@@ -75,6 +84,7 @@ public partial class LoginViewModel : ObservableObject, INotifyDataErrorInfo
     partial void OnUsernameChanged(string value)
     {
         Notice = string.Empty;
+        IsNoticeError = false;
         if (!string.IsNullOrWhiteSpace(value))
         {
             UsernameError = string.Empty;
@@ -92,11 +102,13 @@ public partial class LoginViewModel : ObservableObject, INotifyDataErrorInfo
         if (UsernameError.Length != 0 || PasswordError.Length != 0)
         {
             Notice = string.Empty;
+            IsNoticeError = false;
             return;
         }
 
         if (_authService is null)
         {
+            IsNoticeError = true;
             Notice = "Chức năng xác thực chưa được kết nối.";
             return;
         }
@@ -106,11 +118,13 @@ public partial class LoginViewModel : ObservableObject, INotifyDataErrorInfo
         {
             PasswordError = "Vui lòng nhập mật khẩu.";
             Notice = string.Empty;
+            IsNoticeError = false;
             return;
         }
 
         IsBusy = true;
         Notice = string.Empty;
+        IsNoticeError = false;
 
         try
         {
@@ -121,6 +135,7 @@ public partial class LoginViewModel : ObservableObject, INotifyDataErrorInfo
                 return;
             }
 
+            IsNoticeError = true;
             Notice = result.ErrorMessage;
         }
         finally
@@ -132,6 +147,7 @@ public partial class LoginViewModel : ObservableObject, INotifyDataErrorInfo
     [RelayCommand]
     private void ForgotPassword()
     {
-        Notice = "Vui lòng liên hệ bộ phận hỗ trợ theo số 1900 6868 để được cấp lại mật khẩu.";
+        IsNoticeError = false;
+        Notice = $"Vui lòng liên hệ bộ phận hỗ trợ theo số {ClinicPrintProfile.ClinicPhone} để được cấp lại mật khẩu.";
     }
 }
