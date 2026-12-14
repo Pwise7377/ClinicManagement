@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
         <ImageBrush x:Key="SignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/SignOut.png" Stretch="Uniform" />
         <ImageBrush x:Key="DoctorSignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/DoctorSignOut.png" Stretch="Uniform" />
         <ImageBrush x:Key="ReceptionSignOutMask" ImageSource="/ClinicManagement.App;component/Assets/Shell/ReceptionSignOut.png" Stretch="Uniform" />
@@ -22,6 +23,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="FocusVisualStyle" Value="{DynamicResource Clinic.FocusVisual}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+            <Setter Property="ToolTip" Value="{Binding Title}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
@@ -69,9 +71,89 @@
 
     <DockPanel Background="{DynamicResource Shell.Surface}">
         <TextBlock DockPanel.Dock="Top" Text="{Binding SectionTitle}" Margin="12,12,12,4"
-                   Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Shell.Text}" />
-        <Border DockPanel.Dock="Bottom" Style="{StaticResource Clinic.Card}" Margin="{StaticResource Clinic.Space.XXS}"
+                   Foreground="{DynamicResource Shell.Text}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <!-- Compact Account Strip (when Sidebar is collapsed) -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Clinic.Card}" Margin="4" Padding="4,6"
+                Background="{DynamicResource Shell.Panel}" BorderBrush="{DynamicResource Shell.Divider}"
+                Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource WhenTrue}}">
+            <StackPanel HorizontalAlignment="Center">
+                <Border Width="{StaticResource Clinic.Size.Avatar}" Height="{StaticResource Clinic.Size.Avatar}"
+                        HorizontalAlignment="Center" CornerRadius="12" Margin="0,0,0,4"
+                        Background="{DynamicResource Shell.Active}" ToolTip="{Binding DisplayName}">
+                    <Grid>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding AvatarInitials}"
+                                   Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="{DynamicResource Shell.OnActive}" />
+                        <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}" Fill="{DynamicResource Shell.OnActive}">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Role}" Value="Doctor">
+                                            <Setter Property="OpacityMask" Value="{StaticResource DoctorAvatarMask}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Role}" Value="Receptionist">
+                                            <Setter Property="OpacityMask" Value="{StaticResource ReceptionAvatarMask}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Role}" Value="Admin"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Rectangle.Style>
+                        </Rectangle>
+                    </Grid>
+                </Border>
+                <Button Style="{StaticResource Clinic.Button}" Command="{Binding ChangePasswordCommand}"
+                        Padding="0" BorderThickness="0" Width="32" Height="30" MinHeight="30" Background="Transparent"
+                        ToolTip="Đổi mật khẩu" AutomationProperties.Name="Đổi mật khẩu">
+                    <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
+                               OpacityMask="{StaticResource ChangePasswordMask}" Fill="{DynamicResource Shell.Text}" />
+                </Button>
+                <Button Style="{StaticResource Clinic.Button}" Command="{Binding LogoutCommand}"
+                        Padding="0" BorderThickness="0" Width="32" Height="30" MinHeight="30" Background="Transparent"
+                        ToolTip="Đăng xuất" AutomationProperties.Name="Đăng xuất">
+                    <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
+                               Fill="{DynamicResource Shell.Text}">
+                        <Rectangle.Style>
+                            <Style TargetType="Rectangle">
+                                <Setter Property="OpacityMask" Value="{StaticResource SignOutMask}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Role}" Value="Doctor">
+                                        <Setter Property="OpacityMask" Value="{StaticResource DoctorSignOutMask}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Role}" Value="Receptionist">
+                                        <Setter Property="OpacityMask" Value="{StaticResource ReceptionSignOutMask}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Rectangle.Style>
+                    </Rectangle>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Full Account Card (when Sidebar is expanded) -->
+        <Border DockPanel.Dock="Bottom" Margin="{StaticResource Clinic.Space.XXS}"
                 Background="{DynamicResource Shell.Panel}" BorderBrush="{DynamicResource Shell.Divider}">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource Clinic.Card}">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource Clinic.Button}" Command="{Binding ChangePasswordCommand}"
@@ -153,11 +235,34 @@
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <DockPanel>
-                        <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}" Margin="0,0,8,0"
+                        <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
                                    Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Setter Property="Margin" Value="0,0,8,0" />
+                                    <Setter Property="HorizontalAlignment" Value="Left" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.IsSidebarCollapsed, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                            <Setter Property="Margin" Value="0" />
+                                            <Setter Property="HorizontalAlignment" Value="Center" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Rectangle.Style>
                             <Rectangle.OpacityMask><ImageBrush ImageSource="{Binding IconUri}" Stretch="Uniform" /></Rectangle.OpacityMask>
                         </Rectangle>
-                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.IsSidebarCollapsed, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </DockPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>

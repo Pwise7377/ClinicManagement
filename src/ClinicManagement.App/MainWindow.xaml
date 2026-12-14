@@ -16,7 +16,8 @@
         xmlns:dashboardViews="clr-namespace:ClinicManagement.App.Views.Dashboard"
         xmlns:layout="clr-namespace:ClinicManagement.App.Views.Layout"
         Title="{Binding CurrentPageTitle, StringFormat='MedClinic — {0}'}" Language="vi-VN"
-        Style="{StaticResource Clinic.Window}" Width="1280" Height="800" MinWidth="640" MinHeight="320"
+        Style="{StaticResource Clinic.Window}" Width="1280" Height="800" MinWidth="1040" MinHeight="620"
+        SizeChanged="OnWindowSizeChanged"
         UseLayoutRounding="True" WindowStartupLocation="CenterScreen">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="{StaticResource Clinic.Size.Header}" ResizeBorderThickness="5" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
@@ -51,7 +52,7 @@
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
         <layout:HeaderView Height="{StaticResource Clinic.Size.Header}" Grid.ColumnSpan="2" />
-        <layout:SidebarView Grid.Row="1" Width="{StaticResource Clinic.Size.Sidebar}">
+        <layout:SidebarView Grid.Row="1" Width="{Binding SidebarWidth}">
             <layout:SidebarView.Style>
                 <Style TargetType="layout:SidebarView">
                     <Style.Triggers>

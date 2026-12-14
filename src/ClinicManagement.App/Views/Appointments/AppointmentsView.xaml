@@ -134,19 +134,20 @@
                 <!-- Right: Uniform Compact Date Navigator (locked Height=30 across both tabs) -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
                     <Button Content="{Binding PreviousButtonLabel}" Style="{StaticResource Clinic.Button.Secondary}"
-                            Height="30" MinHeight="30" MinWidth="104" Padding="10,0" Margin="0,0,4,0"
+                            Height="30" MinHeight="30" MinWidth="84" Padding="8,0" Margin="0,0,4,0"
                             VerticalAlignment="Center" Command="{Binding PreviousPeriodCommand}" />
                     <Button Content="Hôm nay" Style="{StaticResource Clinic.Button.Primary}"
-                            Height="30" MinHeight="30" MinWidth="78" Padding="10,0" Margin="0,0,4,0"
+                            Height="30" MinHeight="30" MinWidth="68" Padding="8,0" Margin="0,0,4,0"
                             VerticalAlignment="Center" Command="{Binding GoToTodayCommand}" />
                     <Button Content="{Binding NextButtonLabel}" Style="{StaticResource Clinic.Button.Secondary}"
-                            Height="30" MinHeight="30" MinWidth="104" Padding="10,0" Margin="0,0,8,0"
+                            Height="30" MinHeight="30" MinWidth="84" Padding="8,0" Margin="0,0,6,0"
                             VerticalAlignment="Center" Command="{Binding NextPeriodCommand}" />
-                    <DatePicker Style="{StaticResource Clinic.DatePicker}" Width="132" Height="30" MinHeight="30"
-                                Padding="6,2" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,10,0"
+                    <DatePicker Style="{StaticResource Clinic.DatePicker}" Width="120" Height="30" MinHeight="30"
+                                Padding="6,2" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,0"
                                 SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
                                 AutomationProperties.Name="Chọn ngày lịch hẹn" />
-                    <TextBlock Text="{Binding PeriodHeading}" VerticalAlignment="Center"
+                    <TextBlock Text="{Binding PeriodHeading}" VerticalAlignment="Center" MaxWidth="156"
+                               TextTrimming="CharacterEllipsis"
                                Style="{StaticResource Clinic.Text.TableHeader}" Foreground="{DynamicResource Shell.Ink}" />
                     <Border Margin="8,0,0,0" Padding="6,2" CornerRadius="4" VerticalAlignment="Center"
                             Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="1"
@@ -442,6 +443,8 @@
                               SelectionMode="Single"
                               GridLinesVisibility="Horizontal"
                               HeadersVisibility="Column"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
                               BorderThickness="0"
                               RowHeight="56">
                         <DataGrid.Columns>
@@ -468,7 +471,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="HỌ VÀ TÊN BỆNH NHÂN" Width="1.6*">
+                            <DataGridTemplateColumn Header="HỌ VÀ TÊN BỆNH NHÂN" Width="1.6*" MinWidth="175">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center" Margin="8,0">
@@ -495,8 +498,8 @@
 
                             <DataGridTextColumn Header="SĐT" Binding="{Binding PatientPhone}" ElementStyle="{StaticResource CellText}" Width="112" />
                             <DataGridTextColumn Header="CHUYÊN KHOA" Binding="{Binding SpecialtyName}" ElementStyle="{StaticResource CellText}" Width="120" />
-                            <DataGridTextColumn Header="BÁC SĨ PHỤ TRÁCH" Binding="{Binding DoctorName}" ElementStyle="{StaticResource CellText}" Width="1.15*" />
-                            <DataGridTextColumn Header="LÝ DO KHÁM" Binding="{Binding Reason}" ElementStyle="{StaticResource CellText}" Width="1.35*" />
+                            <DataGridTextColumn Header="BÁC SĨ PHỤ TRÁCH" Binding="{Binding DoctorName}" ElementStyle="{StaticResource CellText}" Width="1.15*" MinWidth="135" />
+                            <DataGridTextColumn Header="LÝ DO KHÁM" Binding="{Binding Reason}" ElementStyle="{StaticResource CellText}" Width="1.35*" MinWidth="150" />
 
                             <DataGridTemplateColumn Header="TRẠNG THÁI" Width="104">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -552,12 +555,13 @@
             <!-- ======================================================================= -->
             <Grid Visibility="{Binding IsWeekView, Converter={StaticResource WhenTrue}}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="336" />
+                    <ColumnDefinition Width="0.68*" MinWidth="540" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="0.32*" MinWidth="260" MaxWidth="420" />
                 </Grid.ColumnDefinitions>
 
                 <!-- LEFT: Weekly Time-Slot Grid -->
-                <DockPanel Grid.Column="0" Margin="8,8,6,8">
+                <DockPanel Grid.Column="0" Margin="8,8,2,8">
                     <!-- B1. Grid Filter & Legend Bar -->
                     <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Surface}"
                             BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="1,1,1,0"
@@ -992,8 +996,11 @@
                     </Border>
                 </DockPanel>
 
+                <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                              Background="Transparent" ResizeBehavior="PreviousAndNext" Cursor="SizeWE" />
+
                 <!-- RIGHT: Inspector & Quick Action Panel (Figma 12:7349 right panel refined) -->
-                <Border Grid.Column="1" Margin="0,8,8,8" Padding="0" Style="{StaticResource Clinic.Card}"
+                <Border Grid.Column="2" Margin="0,8,8,8" Padding="0" Style="{StaticResource Clinic.Card}"
                         Background="{DynamicResource Shell.Surface}" BorderBrush="{DynamicResource Shell.Divider}"
                         CornerRadius="4">
                     <DockPanel>
