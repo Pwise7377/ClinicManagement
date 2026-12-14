@@ -16,6 +16,6 @@
     <sys:Double x:Key="Clinic.Size.Icon">16</sys:Double>
     <sys:Double x:Key="Clinic.Size.Avatar">32</sys:Double>
     <sys:Double x:Key="Clinic.Size.Sidebar">240</sys:Double>
-    <sys:Double x:Key="Clinic.Size.Header">44</sys:Double>
+    <sys:Double x:Key="Clinic.Size.Header">34</sys:Double>
     <sys:Double x:Key="Clinic.Size.Footer">24</sys:Double>
 </ResourceDictionary>

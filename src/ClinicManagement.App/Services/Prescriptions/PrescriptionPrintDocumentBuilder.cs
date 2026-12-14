@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
 using ClinicManagement.App.Services.MedicalRecords;
+using ClinicManagement.App.Services.Settings;
 
 namespace ClinicManagement.App.Services.Prescriptions;
 
@@ -58,19 +59,19 @@ public static class PrescriptionPrintDocumentBuilder
             Foreground = InkBrush,
             PagePadding = new Thickness(40),
             ColumnWidth = double.PositiveInfinity,
-            PageWidth = 793.7,
+            PageWidth = ClinicPrintProfile.DefaultPageWidth,
             Background = Brushes.White
         };
 
         // 1. Clinic Header
         var header = new Paragraph { Margin = new Thickness(0, 0, 0, 10) };
-        header.Inlines.Add(new Run("PHÒNG KHÁM ĐA KHOA NGOẠI TRÚ MEDCLINIC\n")
+        header.Inlines.Add(new Run($"{ClinicPrintProfile.ClinicName}\n")
         {
             FontSize = 14.5,
             FontWeight = FontWeights.Bold,
             Foreground = BrandBrush
         });
-        header.Inlines.Add(new Run("Địa chỉ: Khu phố 6, P. Linh Trung, TP. Thủ Đức, TP.HCM  •  Hotline: 1900 6868")
+        header.Inlines.Add(new Run(ClinicPrintProfile.HeaderAddressLine)
         {
             FontSize = 10.5,
             Foreground = MutedBrush

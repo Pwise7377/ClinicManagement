@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using ClinicManagement.App.Services.Settings;
 using ClinicManagement.App.ViewModels;
 
 namespace ClinicManagement.App;
@@ -31,6 +32,16 @@ public partial class MainWindow : Window
         if (DataContext is MainViewModel viewModel)
         {
             viewModel.ApplyResponsiveSidebar(e.NewSize.Width);
+        }
+    }
+
+    public void ApplyPreferences(JsonUserSettingsService settingsService, UserPreferences preferences)
+    {
+        settingsService.ApplyThemeResources(Application.Current?.Resources, Resources, preferences);
+        if (DataContext is MainViewModel viewModel)
+        {
+            var effectiveWidth = ActualWidth > 0 ? ActualWidth : Width;
+            viewModel.ApplyUiPreferences(preferences, effectiveWidth);
         }
     }
 

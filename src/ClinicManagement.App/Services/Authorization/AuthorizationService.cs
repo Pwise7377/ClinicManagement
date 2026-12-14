@@ -57,15 +57,15 @@ public sealed class AuthorizationService : IAuthorizationService
             [AccountRoles.Admin] =
             [
                 "overview", "shifts", "patients", "staff", "specialties",
-                "medicines", "services", "discounts", "income", "accounts"
+                "medicines", "services", "discounts", "income", "accounts", "settings"
             ],
             [AccountRoles.Receptionist] =
             [
-                "appointments", "patients", "invoices", "doctor-schedule"
+                "appointments", "patients", "invoices", "doctor-schedule", "settings"
             ],
             [AccountRoles.Doctor] =
             [
-                "examination", "availability", "my-shifts"
+                "examination", "availability", "my-shifts", "settings"
             ]
         };
 

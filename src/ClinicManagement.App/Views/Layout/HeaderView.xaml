@@ -3,69 +3,141 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
     <UserControl.Resources>
-        <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
+        <Style x:Key="CaptionButton" TargetType="Button">
             <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
             <Setter Property="CommandTarget" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}}" />
             <Setter Property="Foreground" Value="{DynamicResource Shell.Ink}" />
-            <Setter Property="Width" Value="40" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="{StaticResource Clinic.Size.Header}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ChromeBg" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChromeBg" Property="Background" Value="#18000000" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ChromeBg" Property="Background" Value="#28000000" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ChromeBg" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChromeBg" Property="Background" Value="#E81123" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ChromeBg" Property="Background" Value="#C50F1F" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SidebarToggleButton" TargetType="Button">
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Visibility" Value="Visible" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ToggleBg" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ToggleBg" Property="Background" Value="#18000000" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ToggleBg" Property="Background" Value="#28000000" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Role}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
-    <DockPanel Background="{DynamicResource Shell.Bar}" LastChildFill="True">
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,12,0">
-            <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}"
-                    AutomationProperties.Name="Thu nhỏ" ToolTip="Thu nhỏ">
-                <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
-                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
-                    <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Minimize.png" /></Rectangle.OpacityMask>
-                </Rectangle>
-            </Button>
-            <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MaximizeWindowCommand}"
-                    AutomationProperties.Name="Phóng to hoặc khôi phục" ToolTip="Phóng to hoặc khôi phục">
-                <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
-                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
-                    <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Maximize.png" /></Rectangle.OpacityMask>
-                </Rectangle>
-            </Button>
-            <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.CloseWindowCommand}"
-                    AutomationProperties.Name="Đóng" ToolTip="Đóng">
-                <Rectangle Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}"
-                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
-                    <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Close.png" /></Rectangle.OpacityMask>
-                </Rectangle>
-            </Button>
-        </StackPanel>
-        <DockPanel Margin="8,0,12,0" VerticalAlignment="Center">
-            <Button Command="{Binding ToggleSidebarCommand}"
-                    shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                    Width="32" Height="32" MinHeight="32" Padding="0" Margin="0,0,6,0"
-                    Background="Transparent" BorderThickness="0"
-                    ToolTip="{Binding SidebarToggleTooltip}"
-                    AutomationProperties.Name="Thu gọn hoặc mở rộng thanh điều hướng">
-                <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource Clinic.Button}">
-                        <Setter Property="Visibility" Value="Visible" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Role}" Value="{x:Null}">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-                <Path Width="15" Height="12" Stretch="Uniform"
-                      Fill="{DynamicResource Shell.Ink}"
-                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                      Data="M0,0 H18 V2 H0 Z M0,5 H18 V7 H0 Z M0,10 H18 V12 H0 Z" />
-            </Button>
-            <Border Width="24" Height="24" Background="{DynamicResource Shell.Brand}" CornerRadius="{StaticResource Clinic.Radius.Control}" VerticalAlignment="Center">
-                <Image Width="{StaticResource Clinic.Size.Icon}" Height="{StaticResource Clinic.Size.Icon}" Source="/ClinicManagement.App;component/Assets/Shell/Brand.png" />
-            </Border>
-            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource Clinic.Text.BodyStrong}"
-                       Foreground="{DynamicResource Shell.Ink}"
-                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                       Text="MEDCLINIC V4.2 - HỆ THỐNG QUẢN LÝ PHÒNG KHÁM NGOẠI TRÚ" />
+
+    <Border Background="{DynamicResource Shell.Bar}" BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1">
+        <DockPanel LastChildFill="True">
+            <!-- Windows 11 style flush-right caption buttons -->
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}"
+                        AutomationProperties.Name="Thu nhỏ" ToolTip="Thu nhỏ">
+                    <Rectangle Width="11" Height="11"
+                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                        <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Minimize.png" /></Rectangle.OpacityMask>
+                    </Rectangle>
+                </Button>
+                <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MaximizeWindowCommand}"
+                        AutomationProperties.Name="Phóng to hoặc khôi phục" ToolTip="Phóng to hoặc khôi phục">
+                    <Rectangle Width="11" Height="11"
+                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                        <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Maximize.png" /></Rectangle.OpacityMask>
+                    </Rectangle>
+                </Button>
+                <Button Style="{StaticResource CloseCaptionButton}" Command="{x:Static SystemCommands.CloseWindowCommand}"
+                        AutomationProperties.Name="Đóng" ToolTip="Đóng">
+                    <Rectangle Width="11" Height="11"
+                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                        <Rectangle.OpacityMask><ImageBrush Stretch="Uniform" ImageSource="/ClinicManagement.App;component/Assets/Shell/Close.png" /></Rectangle.OpacityMask>
+                    </Rectangle>
+                </Button>
+            </StackPanel>
+
+            <!-- Compact brand title area -->
+            <DockPanel Margin="8,0,10,0" VerticalAlignment="Center">
+                <Button Command="{Binding ToggleSidebarCommand}"
+                        Style="{StaticResource SidebarToggleButton}"
+                        ToolTip="{Binding SidebarToggleTooltip}"
+                        AutomationProperties.Name="Thu gọn hoặc mở rộng thanh điều hướng">
+                    <Path Width="13" Height="10" Stretch="Uniform"
+                          Fill="{DynamicResource Shell.Ink}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Data="M0,0 H18 V1.8 H0 Z M0,4.5 H18 V6.3 H0 Z M0,9 H18 V10.8 H0 Z" />
+                </Button>
+                <Border Width="20" Height="20" Background="{DynamicResource Shell.Brand}" CornerRadius="4" VerticalAlignment="Center">
+                    <Image Width="13" Height="13" Source="/ClinicManagement.App;component/Assets/Shell/Brand.png" />
+                </Border>
+                <TextBlock Margin="7,0,0,0" VerticalAlignment="Center"
+                           Style="{StaticResource Clinic.FontDefaults}"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Shell.Ink}"
+                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                           Text="MedClinic V4.2 · Hệ thống quản lý phòng khám ngoại trú" />
+            </DockPanel>
         </DockPanel>
-    </DockPanel>
+    </Border>
 </UserControl>

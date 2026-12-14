@@ -13,6 +13,7 @@ using ClinicManagement.App.Services.MedicalRecords;
 using ClinicManagement.App.Services.Patients;
 using ClinicManagement.App.Services.Prescriptions;
 using ClinicManagement.App.Services.Schedules;
+using ClinicManagement.App.Services.Settings;
 using ClinicManagement.App.Services.Staff;
 using ClinicManagement.App.ViewModels;
 using ClinicManagement.App.ViewModels.Admin;
@@ -25,6 +26,7 @@ using ClinicManagement.App.ViewModels.Finance;
 using ClinicManagement.App.ViewModels.MedicalRecords;
 using ClinicManagement.App.ViewModels.Patients;
 using ClinicManagement.App.ViewModels.Schedules;
+using ClinicManagement.App.ViewModels.Settings;
 using ClinicManagement.App.ViewModels.Staff;
 using ClinicManagement.App.Views.Admin;
 using ClinicManagement.App.Views.Appointments;
@@ -63,6 +65,7 @@ public partial class App : Application
     private readonly IStaffManagementService _staffService;
     private readonly IWorkScheduleService _workScheduleService;
     private readonly IFinanceService _financeService;
+    private readonly JsonUserSettingsService _userSettingsService;
     private MainViewModel? _activeShellViewModel;
 
     public App()
@@ -94,6 +97,8 @@ public partial class App : Application
         _staffService = new InMemoryStaffManagementService(_authorizationService);
         _workScheduleService = new InMemoryWorkScheduleService(_sessionContext, _authorizationService);
         _financeService = new InMemoryFinanceService(_authorizationService);
+        _userSettingsService = new JsonUserSettingsService();
+        _userSettingsService.SettingsChanged += HandleUserSettingsChanged;
     }
 
     internal ISessionContext SessionContext => _sessionContext;
@@ -102,6 +107,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        _userSettingsService.ApplyThemeResources(Resources, windowResources: null, _userSettingsService.Current);
         var startupWindow = CreateStartupWindow(e.Args);
         MainWindow = startupWindow;
         MainWindow.Show();
@@ -201,16 +207,32 @@ public partial class App : Application
                         previewBillingService,
                         previewUserName),
                     "examination" => CreateExaminationViewModel(previewMedicalRecordService, previewPrescriptionService),
+                    "settings" => CreateSettingsViewModel(
+                        role,
+                        previewUserName,
+                        username: string.Empty,
+                        moduleTitles: previewShell?.NavigationItems.Select(n => n.Title).ToList() ?? [],
+                        onChangePassword: null,
+                        onLogout: null),
                     _ => item
                 });
 
             _activeShellViewModel = previewShell;
+            var previewWindow = new MainWindow(previewShell);
+            previewWindow.ApplyPreferences(_userSettingsService, _userSettingsService.Current);
             if (!string.IsNullOrWhiteSpace(initialModuleId))
             {
-                NavigateToModule(previewShell, initialModuleId);
+                if (string.Equals(initialModuleId, "settings", StringComparison.OrdinalIgnoreCase))
+                {
+                    previewShell.OpenSettings();
+                }
+                else
+                {
+                    NavigateToModule(previewShell, initialModuleId);
+                }
             }
 
-            return new MainWindow(previewShell);
+            return previewWindow;
         }
 #endif
         return CreateLoginWindow();
@@ -234,9 +256,22 @@ public partial class App : Application
 
         _activeShellViewModel = shellViewModel;
         var shellWindow = new MainWindow(shellViewModel);
+        shellWindow.ApplyPreferences(_userSettingsService, _userSettingsService.Current);
         MainWindow = shellWindow;
         shellWindow.Show();
         previousWindow?.Close();
+    }
+
+    private void HandleUserSettingsChanged(object? sender, UserPreferences preferences)
+    {
+        if (MainWindow is MainWindow shellWindow)
+        {
+            shellWindow.ApplyPreferences(_userSettingsService, preferences);
+        }
+        else
+        {
+            _userSettingsService.ApplyThemeResources(Resources, windowResources: null, preferences);
+        }
     }
 
     private void HandleLogout()
@@ -428,8 +463,39 @@ public partial class App : Application
             return CreateBillingViewModel(_billingService, cashierName);
         }
 
+        if (string.Equals(item.Id, "settings", StringComparison.Ordinal))
+        {
+            var session = _sessionContext.CurrentSession
+                ?? throw new UnauthorizedAccessException("Phiên đăng nhập không hợp lệ.");
+            var moduleTitles = _activeShellViewModel?.NavigationItems.Select(n => n.Title).ToList() ?? [];
+            return CreateSettingsViewModel(
+                session.ShellRole,
+                session.FullName,
+                session.Username,
+                moduleTitles,
+                HandleChangePassword,
+                HandleLogout);
+        }
+
         return item;
     }
+
+    private SettingsViewModel CreateSettingsViewModel(
+        ShellRole role,
+        string displayName,
+        string username,
+        IReadOnlyList<string> moduleTitles,
+        Action? onChangePassword,
+        Action? onLogout) =>
+        new(
+            _userSettingsService,
+            role,
+            displayName,
+            username,
+            moduleTitles,
+            onChangePassword,
+            onLogout,
+            ConfirmAction);
 
     private DashboardViewModel CreateDashboardViewModel(
         IDashboardService dashboardService,
