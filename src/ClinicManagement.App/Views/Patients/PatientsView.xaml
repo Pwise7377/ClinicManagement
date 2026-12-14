@@ -385,15 +385,15 @@
                 BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1" Padding="12,7">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="180" />
+                    <ColumnDefinition Width="*" MinWidth="130" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="108" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="96" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="102" />
                     <ColumnDefinition Width="6" />
                     <ColumnDefinition Width="116" />
-                    <ColumnDefinition Width="6" />
-                    <ColumnDefinition Width="104" />
-                    <ColumnDefinition Width="6" />
-                    <ColumnDefinition Width="110" />
-                    <ColumnDefinition Width="6" />
-                    <ColumnDefinition Width="124" />
                     <ColumnDefinition Width="6" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="6" />
@@ -553,7 +553,7 @@
                                   SelectionMode="Single"
                                   GridLinesVisibility="None"
                                   HeadersVisibility="Column"
-                                  HorizontalScrollBarVisibility="Disabled"
+                                  HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Auto"
                                   BorderThickness="0"
                                   RowHeight="50"

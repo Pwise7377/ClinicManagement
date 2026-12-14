@@ -14,6 +14,7 @@ public partial class CreateAppointmentDialog : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        MaxHeight = Math.Max(480, SystemParameters.WorkArea.Height - 36);
         if (DataContext is CreateAppointmentViewModel viewModel &&
             viewModel.InitializeCommand.CanExecute(null))
         {

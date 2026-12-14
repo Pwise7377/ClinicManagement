@@ -10,6 +10,8 @@ public sealed class MainViewModel : ObservableObject
     private readonly Action? _onChangePassword;
     private NavigationItem? _selectedItem;
     private object? _currentViewModel;
+    private bool _isSidebarCollapsed;
+    private bool _hasManualSidebarOverride;
 
     public MainViewModel() : this(null, string.Empty) { }
 
@@ -26,6 +28,7 @@ public sealed class MainViewModel : ObservableObject
         _onChangePassword = onChangePassword;
         LogoutCommand = new RelayCommand(ExecuteLogout, () => _onLogout is not null);
         ChangePasswordCommand = new RelayCommand(ExecuteChangePassword, () => _onChangePassword is not null);
+        ToggleSidebarCommand = new RelayCommand(ToggleSidebar, () => Role.HasValue);
         var words = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         Initials = (words.Length switch
         {
@@ -57,6 +60,41 @@ public sealed class MainViewModel : ObservableObject
     public string DisplayName { get; }
     public IRelayCommand LogoutCommand { get; }
     public IRelayCommand ChangePasswordCommand { get; }
+    public IRelayCommand ToggleSidebarCommand { get; }
+
+    public bool IsSidebarCollapsed
+    {
+        get => _isSidebarCollapsed;
+        private set
+        {
+            if (SetProperty(ref _isSidebarCollapsed, value))
+            {
+                OnPropertyChanged(nameof(SidebarWidth));
+                OnPropertyChanged(nameof(SidebarToggleTooltip));
+            }
+        }
+    }
+
+    public double SidebarWidth => IsSidebarCollapsed ? 60.0 : 240.0;
+    public string SidebarToggleTooltip => IsSidebarCollapsed
+        ? "Mở rộng thanh điều hướng"
+        : "Thu gọn thanh điều hướng";
+
+    public void ApplyResponsiveSidebar(double windowWidth)
+    {
+        if (!Role.HasValue || _hasManualSidebarOverride || windowWidth <= 0)
+        {
+            return;
+        }
+
+        IsSidebarCollapsed = windowWidth < 1180.0;
+    }
+
+    private void ToggleSidebar()
+    {
+        _hasManualSidebarOverride = true;
+        IsSidebarCollapsed = !IsSidebarCollapsed;
+    }
 
     private void ExecuteLogout() => _onLogout?.Invoke();
     private void ExecuteChangePassword() => _onChangePassword?.Invoke();

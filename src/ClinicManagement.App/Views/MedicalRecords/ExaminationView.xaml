@@ -467,7 +467,7 @@
                                   SelectionMode="Single"
                                   GridLinesVisibility="None"
                                   HeadersVisibility="Column"
-                                  HorizontalScrollBarVisibility="Disabled"
+                                  HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Auto"
                                   BorderThickness="0"
                                   RowHeight="54"
@@ -850,10 +850,13 @@
             <!-- 2.4 Split Workspace (Left History Timeline + Right Clinical Tabs) -->
             <Grid Margin="10">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="308" />
-                    <ColumnDefinition Width="10" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="0.28*" MinWidth="240" MaxWidth="380" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="0.72*" MinWidth="500" />
                 </Grid.ColumnDefinitions>
+
+                <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                              Background="Transparent" ResizeBehavior="PreviousAndNext" Cursor="SizeWE" />
 
                 <!-- LEFT COLUMN: CHRONOLOGICAL CLINICAL HISTORY (REC-02) -->
                 <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" ClipToBounds="True">

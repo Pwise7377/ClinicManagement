@@ -12,5 +12,9 @@ public partial class PatientFormDialog : Window
         DataContext = viewModel;
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e) => FullNameInput.Focus();
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        MaxHeight = Math.Max(480, SystemParameters.WorkArea.Height - 36);
+        FullNameInput.Focus();
+    }
 }

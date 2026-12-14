@@ -160,13 +160,13 @@
             <StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.4*" />
+                        <ColumnDefinition Width="1.4*" MinWidth="140" />
                         <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="168" />
+                        <ColumnDefinition Width="146" />
                         <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="138" />
+                        <ColumnDefinition Width="124" />
                         <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="220" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="8" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="6" />
@@ -264,10 +264,13 @@
                 <!-- 2-Column Cashier Workspace -->
                 <Grid Margin="10" Visibility="{Binding HasActiveInvoice, Converter={StaticResource WhenTrue}}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="352" />
+                        <ColumnDefinition Width="0.66*" MinWidth="460" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="0.34*" MinWidth="296" MaxWidth="440" />
                     </Grid.ColumnDefinitions>
+
+                    <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                  Background="Transparent" ResizeBehavior="PreviousAndNext" Cursor="SizeWE" />
 
                     <!-- LEFT PANE (~66%): Patient Admin Card + Itemized Table + Shortcut Strip -->
                     <DockPanel Grid.Column="0">

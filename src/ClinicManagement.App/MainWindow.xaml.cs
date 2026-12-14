@@ -26,6 +26,14 @@ public partial class MainWindow : Window
         SetResourceReference(HighContrastModeProperty, SystemParameters.HighContrastKey);
     }
 
+    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel)
+        {
+            viewModel.ApplyResponsiveSidebar(e.NewSize.Width);
+        }
+    }
+
     private static void OnContrastChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var window = (MainWindow)sender;

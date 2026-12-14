@@ -4,6 +4,7 @@
              xmlns:controls="clr-namespace:ClinicManagement.App.Controls"
              Language="vi-VN"
              Loaded="OnLoaded"
+             SizeChanged="OnDashboardSizeChanged"
              PreviewKeyDown="OnPreviewKeyDown"
              Focusable="False">
     <UserControl.Resources>
@@ -249,20 +250,10 @@
         <!-- =============================================================== -->
         <ScrollViewer x:Name="MainScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="12,10,12,14">
-                <!-- ROW 1: 4 EQUAL KPI SUMMARY CARDS (DSH-01) -->
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
+                <!-- ROW 1: 4 EQUAL KPI SUMMARY CARDS (DSH-01, responsive 4-col / 2x2) -->
+                <UniformGrid x:Name="KpiGrid" Columns="4" Margin="0,0,-10,0">
                     <!-- KPI 1: Lượt khám hôm nay -->
-                    <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                    <Border Margin="0,0,10,10" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,6">
                                 <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="6" Background="#DCE9FF" Margin="0,0,10,0">
@@ -307,7 +298,7 @@
                     </Border>
 
                     <!-- KPI 2: Doanh thu hôm nay -->
-                    <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                    <Border Margin="0,0,10,10" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,6">
                                 <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="6" Background="#D1FAE5" Margin="0,0,10,0">
@@ -350,7 +341,7 @@
                     </Border>
 
                     <!-- KPI 3: Lịch hẹn sắp tới -->
-                    <Border Grid.Column="4" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                    <Border Margin="0,0,10,10" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,6">
                                 <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="6" Background="#E0E7FF" Margin="0,0,10,0">
@@ -374,7 +365,7 @@
                     </Border>
 
                     <!-- KPI 4: Tổng doanh thu kỳ chọn -->
-                    <Border Grid.Column="6" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                    <Border Margin="0,0,10,10" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12,10">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,6">
                                 <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="6" Background="#FEF3C7" Margin="0,0,10,0">
@@ -394,7 +385,7 @@
                             <TextBlock Text="{Binding PeriodRevenueSubtitle}" FontSize="11" Foreground="#475569" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
-                </Grid>
+                </UniformGrid>
 
                 <!-- ROW 2: REVENUE / VISITS TREND CHART (DSH-02/03) + REVENUE DONUT -->
                 <Grid Margin="0,0,0,10">
@@ -831,7 +822,7 @@
                                   CanUserResizeRows="False"
                                   HeadersVisibility="Column"
                                   GridLinesVisibility="None"
-                                  HorizontalScrollBarVisibility="Disabled"
+                                  HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Disabled"
                                   BorderThickness="0"
                                   RowHeight="42"
