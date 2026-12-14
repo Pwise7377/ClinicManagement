@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
+using ClinicManagement.App.Services.Settings;
 
 namespace ClinicManagement.App.Services.Billing;
 
@@ -33,19 +34,19 @@ public static class InvoicePrintDocumentBuilder
             Foreground = InkBrush,
             PagePadding = new Thickness(44),
             ColumnWidth = double.PositiveInfinity,
-            PageWidth = 793.7, // A4 width at 96 DPI
+            PageWidth = ClinicPrintProfile.DefaultPageWidth,
             Background = Brushes.White
         };
 
         // 1. Clinic Header
         var headerParagraph = new Paragraph { Margin = new Thickness(0, 0, 0, 12) };
-        headerParagraph.Inlines.Add(new Run("PHÒNG KHÁM ĐA KHOA NGOẠI TRÚ MEDCLINIC\n")
+        headerParagraph.Inlines.Add(new Run($"{ClinicPrintProfile.ClinicName}\n")
         {
             FontSize = 15,
             FontWeight = FontWeights.Bold,
             Foreground = BrandBrush
         });
-        headerParagraph.Inlines.Add(new Run("Địa chỉ: Khu phố 6, P. Linh Trung, TP. Thủ Đức, TP.HCM  •  Hotline: 1900 6868")
+        headerParagraph.Inlines.Add(new Run(ClinicPrintProfile.HeaderAddressLine)
         {
             FontSize = 11,
             Foreground = MutedBrush

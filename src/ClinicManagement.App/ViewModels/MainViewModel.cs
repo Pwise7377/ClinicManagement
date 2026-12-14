@@ -1,3 +1,4 @@
+using ClinicManagement.App.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -12,6 +13,10 @@ public sealed class MainViewModel : ObservableObject
     private object? _currentViewModel;
     private bool _isSidebarCollapsed;
     private bool _hasManualSidebarOverride;
+    private bool _isSettingsSelected;
+    private string _sidebarMode = SidebarBehaviorModes.Auto;
+    private double _uiScaleFactor = 1.0;
+    private static readonly NavigationItem SettingsNavigationItem = new("settings", "Cài đặt", "Overview");
 
     public MainViewModel() : this(null, string.Empty) { }
 
@@ -29,6 +34,7 @@ public sealed class MainViewModel : ObservableObject
         LogoutCommand = new RelayCommand(ExecuteLogout, () => _onLogout is not null);
         ChangePasswordCommand = new RelayCommand(ExecuteChangePassword, () => _onChangePassword is not null);
         ToggleSidebarCommand = new RelayCommand(ToggleSidebar, () => Role.HasValue);
+        OpenSettingsCommand = new RelayCommand(OpenSettings, () => Role.HasValue);
         var words = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         Initials = (words.Length switch
         {
@@ -61,6 +67,19 @@ public sealed class MainViewModel : ObservableObject
     public IRelayCommand LogoutCommand { get; }
     public IRelayCommand ChangePasswordCommand { get; }
     public IRelayCommand ToggleSidebarCommand { get; }
+    public IRelayCommand OpenSettingsCommand { get; }
+
+    public bool IsSettingsSelected
+    {
+        get => _isSettingsSelected;
+        private set => SetProperty(ref _isSettingsSelected, value);
+    }
+
+    public double UiScaleFactor
+    {
+        get => _uiScaleFactor;
+        private set => SetProperty(ref _uiScaleFactor, value);
+    }
 
     public bool IsSidebarCollapsed
     {
@@ -87,7 +106,46 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
+        if (!string.Equals(_sidebarMode, SidebarBehaviorModes.Auto, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         IsSidebarCollapsed = windowWidth < 1180.0;
+    }
+
+    public void ApplyUiPreferences(UserPreferences preferences, double currentWindowWidth = 0)
+    {
+        var normalized = (preferences ?? UserPreferences.Default).Normalize();
+        UiScaleFactor = normalized.UiScalePercent / 100.0;
+        _sidebarMode = normalized.SidebarMode;
+        _hasManualSidebarOverride = false;
+
+        if (!Role.HasValue)
+        {
+            return;
+        }
+
+        IsSidebarCollapsed = normalized.SidebarMode switch
+        {
+            SidebarBehaviorModes.Expanded => false,
+            SidebarBehaviorModes.Collapsed => true,
+            _ => currentWindowWidth > 0 && currentWindowWidth < 1180.0
+        };
+    }
+
+    public void OpenSettings()
+    {
+        if (!Role.HasValue)
+        {
+            return;
+        }
+
+        var content = _resolveContent(SettingsNavigationItem);
+        SetProperty(ref _selectedItem, null, nameof(SelectedItem));
+        IsSettingsSelected = true;
+        CurrentViewModel = content;
+        OnPropertyChanged(nameof(CurrentPageTitle));
     }
 
     private void ToggleSidebar()
@@ -107,6 +165,13 @@ public sealed class MainViewModel : ObservableObject
         ShellRole.Receptionist => "Lễ tân",
         _ => string.Empty
     };
+    public string RoleDisplayBadge => Role switch
+    {
+        ShellRole.Admin => "Quản trị viên",
+        ShellRole.Doctor => "Bác sĩ",
+        ShellRole.Receptionist => "Lễ tân",
+        _ => string.Empty
+    };
     public string SectionTitle => Role == ShellRole.Admin ? "PHÂN HỆ ADMIN" : $"PHÂN HỆ {RoleName.ToUpperInvariant()}".TrimEnd();
     public IReadOnlyList<NavigationItem> NavigationItems { get; }
     public NavigationItem? SelectedItem
@@ -114,19 +179,20 @@ public sealed class MainViewModel : ObservableObject
         get => _selectedItem;
         set
         {
-            if (value == null || !NavigationItems.Contains(value) || value == _selectedItem)
+            if (value == null || !NavigationItems.Contains(value) || (value == _selectedItem && !IsSettingsSelected))
             {
                 return;
             }
 
             var content = _resolveContent(value);
             SetProperty(ref _selectedItem, value);
+            IsSettingsSelected = false;
             CurrentViewModel = content;
             OnPropertyChanged(nameof(CurrentPageTitle));
         }
     }
 
-    public string CurrentPageTitle => SelectedItem?.Title ?? "Chưa đăng nhập";
+    public string CurrentPageTitle => IsSettingsSelected ? "Cài đặt" : SelectedItem?.Title ?? "Chưa đăng nhập";
     public object? CurrentViewModel
     {
         get => _currentViewModel;

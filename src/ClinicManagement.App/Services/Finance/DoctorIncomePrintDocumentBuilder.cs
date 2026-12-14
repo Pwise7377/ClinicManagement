@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
+using ClinicManagement.App.Services.Settings;
 
 namespace ClinicManagement.App.Services.Finance;
 
@@ -24,18 +25,24 @@ public static class DoctorIncomePrintDocumentBuilder
             FontFamily = ReportFont,
             FontSize = 11.5,
             Foreground = InkBrush,
-            PageWidth = 793.7, // A4 @ 96 DPI
+            PageWidth = ClinicPrintProfile.DefaultPageWidth,
             PagePadding = new Thickness(42, 36, 42, 36),
             ColumnWidth = double.PositiveInfinity
         };
 
         // Header banner
-        doc.Blocks.Add(new Paragraph(new Run("PHÒNG KHÁM ĐA KHOA MEDCLINIC"))
+        doc.Blocks.Add(new Paragraph(new Run(ClinicPrintProfile.ClinicName))
         {
             FontSize = 11,
             FontWeight = FontWeights.Bold,
             Foreground = BrandBrush,
             Margin = new Thickness(0, 0, 0, 2)
+        });
+        doc.Blocks.Add(new Paragraph(new Run(ClinicPrintProfile.HeaderAddressLine))
+        {
+            FontSize = 9.5,
+            Foreground = MutedBrush,
+            Margin = new Thickness(0, 0, 0, 6)
         });
 
         doc.Blocks.Add(new Paragraph(new Run($"BÁO CÁO THU NHẬP BÁC SĨ — {snapshot.MonthDisplay.ToUpperInvariant()}"))
