@@ -6,7 +6,7 @@
 | Họ tên | GitHub |
 |---|---|
 | Phạm Minh Phát | [@PwiseV](https://github.com/PwiseV) |
-| Nguyễn Tấn Phát | _(điền username)_ |
+| Nguyễn Tấn Phát | [@TanPhat-88](https://github.com/TanPhat-88) |
 
 ## Tính năng chính
 - Phân quyền 3 vai trò: **Admin**, **Bác sĩ**, **Lễ tân**
