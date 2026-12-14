@@ -33,7 +33,29 @@ public partial class LoginView : UserControl
         }
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e) => UsernameInput.Focus();
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        UpdateResponsiveLayout(ActualWidth);
+        UsernameInput.Focus();
+    }
+
+    private void OnViewSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateResponsiveLayout(e.NewSize.Width);
+    }
+
+    private void UpdateResponsiveLayout(double width)
+    {
+        if (width <= 0)
+        {
+            return;
+        }
+
+        var showHero = width >= 720.0;
+        HeroColumn.Width = showHero ? new GridLength(0.45, GridUnitType.Star) : new GridLength(0);
+        HeroPanel.Visibility = showHero ? Visibility.Visible : Visibility.Collapsed;
+        CompactBrandHeader.Visibility = showHero ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private void OnPasswordChanged(object sender, RoutedEventArgs e)
     {
@@ -43,6 +65,11 @@ public partial class LoginView : UserControl
             viewModel.UpdatePasswordPresence(password.Length > 0);
         }
 
+        Preview.InvalidateVisual();
+    }
+
+    private void OnRevealToggled(object sender, RoutedEventArgs e)
+    {
         Preview.InvalidateVisual();
     }
 
