@@ -114,11 +114,11 @@
                             <controls:ShortcutHelpItem KeyGesture="F5" Description="Làm mới lịch tháng" />
                         </controls:ShortcutHelpButton.Shortcuts>
                     </controls:ShortcutHelpButton>
-                    <Button Content="Xuất Excel"
-                            Command="{Binding ExportExcelCommand}"
-                            Style="{StaticResource Clinic.Button.Secondary}"
-                            Height="30" MinHeight="30" Padding="10,0" FontSize="12" Margin="0,0,6,0"
-                            ToolTip="Xuất lịch trực tháng hiện tại ra CSV (UTF-8)" />
+                    <Button Content="Xuất Calendar (.ics)"
+                            Command="{Binding ExportCalendarCommand}"
+                            Style="{StaticResource Clinic.Button.Primary}"
+                            Height="30" MinHeight="30" Padding="11,0" FontSize="12" Margin="0,0,6,0"
+                            ToolTip="Xuất toàn bộ ca trực tháng ra tệp chuẩn .ics để nhập vào Google Calendar, Outlook hoặc Apple Calendar" />
                     <Button Content="Làm mới"
                             Command="{Binding LoadCommand}"
                             Style="{StaticResource Clinic.Button.Secondary}"
@@ -380,12 +380,21 @@
                                                     </TextBlock>
                                                 </Border>
 
-                                                <Button Content="Yêu cầu đổi / hủy ca"
-                                                        Command="{Binding DataContext.RequestChangeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        IsEnabled="{Binding CanRequestChange}"
-                                                        Style="{StaticResource ChangeRequestButton}"
-                                                        HorizontalAlignment="Left" />
+                                                <WrapPanel Orientation="Horizontal">
+                                                    <Button Content="+ Google Calendar"
+                                                            Command="{Binding DataContext.AddShiftToGoogleCalendarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Style="{StaticResource Clinic.Button.Secondary}"
+                                                            Height="28" MinHeight="28" Padding="9,0" FontSize="11"
+                                                            Margin="0,0,6,4"
+                                                            ToolTip="Mở trình duyệt để thêm nhanh ca trực này vào Google Calendar" />
+                                                    <Button Content="Yêu cầu đổi / hủy ca"
+                                                            Command="{Binding DataContext.RequestChangeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            IsEnabled="{Binding CanRequestChange}"
+                                                            Style="{StaticResource ChangeRequestButton}"
+                                                            Margin="0,0,0,4" />
+                                                </WrapPanel>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>

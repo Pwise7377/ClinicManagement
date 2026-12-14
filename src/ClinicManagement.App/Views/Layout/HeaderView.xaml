@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+
+        <Geometry x:Key="BellIconGeometry">M12,22 C13.1,22 14,21.1 14,20 L10,20 C10,21.1 10.9,22 12,22 Z M18,16 L18,11 C18,7.93 16.36,5.36 13.5,4.68 L13.5,4 C13.5,3.17 12.83,2.5 12,2.5 C11.17,2.5 10.5,3.17 10.5,4 L10.5,4.68 C7.63,5.36 6,7.92 6,11 L6,16 L4,18 L4,19 L20,19 L20,18 L18,16 Z</Geometry>
+
         <Style x:Key="CaptionButton" TargetType="Button">
             <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
             <Setter Property="CommandTarget" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -55,36 +59,122 @@
             </Setter>
         </Style>
 
-        <Style x:Key="SidebarToggleButton" TargetType="Button">
+        <Style x:Key="HeaderToolButton" TargetType="Button">
             <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
             <Setter Property="Width" Value="28" />
             <Setter Property="Height" Value="26" />
-            <Setter Property="Margin" Value="0,0,6,0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Visibility" Value="Visible" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="ToggleBg" Background="{TemplateBinding Background}" CornerRadius="4">
+                        <Border x:Name="ToolBg" Background="{TemplateBinding Background}" CornerRadius="5">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ToggleBg" Property="Background" Value="#18000000" />
+                                <Setter TargetName="ToolBg" Property="Background" Value="#18000000" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ToggleBg" Property="Background" Value="#28000000" />
+                                <Setter TargetName="ToolBg" Property="Background" Value="#28000000" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SidebarToggleButton" TargetType="Button" BasedOn="{StaticResource HeaderToolButton}">
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Visibility" Value="Visible" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Role}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PopupFilterPill" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="PillBg" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillBg" Property="Background" Value="#E2E8F0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PopupLinkButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource Shell.Active}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="LinkBg" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="LinkBg" Property="Background" Value="#EFF6FF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NotificationRowButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="RowBg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#F1F5F9" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding Role}" Value="{x:Null}">
-                    <Setter Property="Visibility" Value="Collapsed" />
+                <DataTrigger Binding="{Binding IsUnread}" Value="True">
+                    <Setter Property="Background" Value="#F0F7FF" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -92,8 +182,177 @@
 
     <Border Background="{DynamicResource Shell.Bar}" BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1">
         <DockPanel LastChildFill="True">
-            <!-- Windows 11 style flush-right caption buttons -->
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <!-- Right: Notification Bell + Windows 11 Caption Buttons -->
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Notification Bell + Popup -->
+                <Grid VerticalAlignment="Center" Margin="0,0,6,0"
+                      Visibility="{Binding HasNotifications, Converter={StaticResource WhenTrue}}">
+                    <Button x:Name="NotificationBellButton"
+                            Style="{StaticResource HeaderToolButton}"
+                            Width="32" Height="26"
+                            Command="{Binding Notifications.TogglePopupCommand}"
+                            ToolTip="{Binding Notifications.BellTooltip}"
+                            AutomationProperties.Name="Thông báo hệ thống">
+                        <Grid Width="26" Height="22">
+                            <Path Width="14" Height="15" Stretch="Uniform"
+                                  Fill="{DynamicResource Shell.Ink}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Data="{StaticResource BellIconGeometry}" />
+                            <Border Background="#DC2626" CornerRadius="7" MinWidth="14" Height="14" Padding="3,0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-1,-1,0"
+                                    BorderBrush="{DynamicResource Shell.Bar}" BorderThickness="1"
+                                    Visibility="{Binding Notifications.HasUnread, Converter={StaticResource WhenTrue}}">
+                                <TextBlock Text="{Binding Notifications.UnreadBadgeText}"
+                                           FontSize="8.5" FontWeight="Bold" Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </Button>
+
+                    <Popup IsOpen="{Binding Notifications.IsOpen, Mode=TwoWay}"
+                           PlacementTarget="{Binding ElementName=NotificationBellButton}"
+                           Placement="Bottom"
+                           HorizontalOffset="-348"
+                           VerticalOffset="6"
+                           StaysOpen="False"
+                           AllowsTransparency="True"
+                           PopupAnimation="Fade">
+                        <Border Width="382" MaxHeight="470"
+                                Background="#FFFFFF"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Margin="6">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.18" Color="#0F172A" />
+                            </Border.Effect>
+                            <DockPanel>
+                                <!-- Popup Header -->
+                                <Border DockPanel.Dock="Top" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                                        Padding="12,10" CornerRadius="10,10,0,0">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,8">
+                                            <Button DockPanel.Dock="Right" Content="Đọc tất cả"
+                                                    Style="{StaticResource PopupLinkButton}"
+                                                    Command="{Binding Notifications.MarkAllAsReadCommand}" />
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="Thông báo" FontSize="13.5" FontWeight="Bold" Foreground="#0B1C30" />
+                                                <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="10" Background="#FEE2E2"
+                                                        Visibility="{Binding Notifications.HasUnread, Converter={StaticResource WhenTrue}}">
+                                                    <TextBlock Text="{Binding Notifications.HeaderSummaryText}" FontSize="10" FontWeight="Bold" Foreground="#991B1B" />
+                                                </Border>
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <!-- Filter Pills -->
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Tất cả" Command="{Binding Notifications.ShowAllCommand}" Margin="0,0,4,0">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PopupFilterPill}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Notifications.IsShowingAll}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource Shell.Active}" />
+                                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            <Button Content="Chưa đọc" Command="{Binding Notifications.ShowUnreadCommand}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PopupFilterPill}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Notifications.ShowUnreadOnly}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource Shell.Active}" />
+                                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Popup Footer -->
+                                <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0"
+                                        Padding="12,7" CornerRadius="0,0,10,10">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Đóng"
+                                                Style="{StaticResource PopupLinkButton}"
+                                                Foreground="#475569"
+                                                Command="{Binding Notifications.ClosePopupCommand}" />
+                                        <Button Content="Xóa thông báo đã đọc"
+                                                Style="{StaticResource PopupLinkButton}"
+                                                Foreground="#64748B"
+                                                Command="{Binding Notifications.ClearReadCommand}"
+                                                HorizontalAlignment="Left" />
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Notifications List -->
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="330">
+                                    <Grid>
+                                        <ItemsControl ItemsSource="{Binding Notifications.VisibleNotifications}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource NotificationRowButton}"
+                                                            Command="{Binding DataContext.Notifications.OpenNotificationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="4" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <Border Grid.Column="0" Background="{Binding AccentHex}" />
+
+                                                            <StackPanel Grid.Column="1" Margin="11,9,12,9">
+                                                                <DockPanel Margin="0,0,0,3">
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding RelativeTimeDisplay}"
+                                                                               FontSize="10" Foreground="#64748B" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <Ellipse Width="7" Height="7" Fill="{Binding AccentHex}" Margin="0,0,6,0"
+                                                                                 Visibility="{Binding IsUnread, Converter={StaticResource WhenTrue}}" />
+                                                                        <Border Background="{Binding BadgeBackgroundHex}" CornerRadius="4" Padding="5,1">
+                                                                            <TextBlock Text="{Binding Category}" FontSize="9.5" FontWeight="Bold"
+                                                                                       Foreground="{Binding BadgeForegroundHex}" />
+                                                                        </Border>
+                                                                    </StackPanel>
+                                                                </DockPanel>
+
+                                                                <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold"
+                                                                           Foreground="#0B1C30" TextWrapping="Wrap" Margin="0,1,0,2" />
+                                                                <TextBlock Text="{Binding Message}" FontSize="11" Foreground="#475569"
+                                                                           TextWrapping="Wrap" Margin="0,0,0,4" />
+                                                                <TextBlock Text="{Binding TargetModuleLabel}" FontSize="10.5" FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource Shell.Active}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <!-- Empty state -->
+                                        <StackPanel Margin="20,28" HorizontalAlignment="Center"
+                                                    Visibility="{Binding Notifications.IsEmpty, Converter={StaticResource WhenTrue}}">
+                                            <TextBlock Text="Không có thông báo" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="#334155" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding Notifications.EmptyStateText}" FontSize="11"
+                                                       Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+
+                <!-- Subtle separator between Notification Bell and Window Caption Buttons -->
+                <Rectangle Width="1" Height="16" Fill="#28000000" VerticalAlignment="Center" Margin="0,0,2,0"
+                           Visibility="{Binding HasNotifications, Converter={StaticResource WhenTrue}}" />
+
                 <Button Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}"
                         AutomationProperties.Name="Thu nhỏ" ToolTip="Thu nhỏ">
                     <Rectangle Width="11" Height="11"

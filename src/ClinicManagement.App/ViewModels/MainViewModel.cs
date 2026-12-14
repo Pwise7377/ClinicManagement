@@ -1,4 +1,6 @@
+using ClinicManagement.App.Services.Notifications;
 using ClinicManagement.App.Services.Settings;
+using ClinicManagement.App.ViewModels.Notifications;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -25,7 +27,9 @@ public sealed class MainViewModel : ObservableObject
         string displayName,
         Func<NavigationItem, object>? resolveContent = null,
         Action? onLogout = null,
-        Action? onChangePassword = null)
+        Action? onChangePassword = null,
+        INotificationService? notificationService = null,
+        int? doctorId = null)
     {
         Role = role;
         DisplayName = displayName;
@@ -60,10 +64,20 @@ public sealed class MainViewModel : ObservableObject
             _ => []
         };
         SelectedItem = NavigationItems.FirstOrDefault();
+        if (role.HasValue && notificationService is not null)
+        {
+            Notifications = new NotificationCenterViewModel(
+                notificationService,
+                role.Value,
+                doctorId,
+                NavigateToModuleId);
+        }
     }
 
     public ShellRole? Role { get; }
     public string DisplayName { get; }
+    public NotificationCenterViewModel? Notifications { get; }
+    public bool HasNotifications => Notifications is not null;
     public IRelayCommand LogoutCommand { get; }
     public IRelayCommand ChangePasswordCommand { get; }
     public IRelayCommand ToggleSidebarCommand { get; }
@@ -147,6 +161,29 @@ public sealed class MainViewModel : ObservableObject
         CurrentViewModel = content;
         OnPropertyChanged(nameof(CurrentPageTitle));
     }
+
+    public void NavigateToModuleId(string? moduleId)
+    {
+        if (string.IsNullOrWhiteSpace(moduleId))
+        {
+            return;
+        }
+
+        if (string.Equals(moduleId, "settings", StringComparison.OrdinalIgnoreCase))
+        {
+            OpenSettings();
+            return;
+        }
+
+        var target = NavigationItems.FirstOrDefault(
+            nav => string.Equals(nav.Id, moduleId, StringComparison.OrdinalIgnoreCase));
+        if (target is not null)
+        {
+            SelectedItem = target;
+        }
+    }
+
+    public void DetachNotifications() => Notifications?.Detach();
 
     private void ToggleSidebar()
     {
