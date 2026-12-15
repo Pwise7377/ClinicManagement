@@ -61,7 +61,7 @@ public partial class App : Application
             _passwordHasher,
             _sessionContext,
             _authorizationService);
-        _patientService = new InMemoryPatientService(_authorizationService);
+        _patientService = new EfCorePatientService(CreateDbContext, _authorizationService);
         _insuranceLookupService = new MockInsuranceLookupService();
         _appointmentService = new InMemoryAppointmentService(_authorizationService);
         _billingService = new InMemoryBillingService(_authorizationService);
