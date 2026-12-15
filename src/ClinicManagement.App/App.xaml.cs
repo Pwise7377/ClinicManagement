@@ -54,7 +54,7 @@ public partial class App : Application
             _passwordHasher,
             _sessionContext,
             _authorizationService);
-        var patientService = new InMemoryPatientService(_authorizationService);
+        var patientService = new EfCorePatientService(CreateDbContext, _authorizationService);
         var insuranceLookupService = new MockInsuranceLookupService();
         var appointmentService = new InMemoryAppointmentService(_authorizationService);
         var billingService = new InMemoryBillingService(_authorizationService, _notificationService);

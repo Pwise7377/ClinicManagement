@@ -23,6 +23,8 @@ public class PatientConfiguration : IEntityTypeConfiguration<Patient>
             .IsRequired();
         builder.Property(x => x.CreatedAt)
             .HasDefaultValueSql("SYSUTCDATETIME()");
+        builder.Property(x => x.LastUpdatedAt);
+        builder.Property(x => x.LastUpdatedBy).HasMaxLength(100);
 
         // FK
         builder.HasOne(x => x.PatientTier)

@@ -14,6 +14,8 @@ public class Patient
 
     public bool IsDeleted { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime? LastUpdatedAt { get; set; }
+    public string? LastUpdatedBy { get; set; }
 
     public ICollection<InsuranceCard> InsuranceCards { get; set; } = new List<InsuranceCard>();
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
