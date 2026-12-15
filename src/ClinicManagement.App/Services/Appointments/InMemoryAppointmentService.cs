@@ -12,7 +12,9 @@ public sealed class InMemoryAppointmentService : IAppointmentService
     private readonly object _sync = new();
     private readonly List<SpecialtyOption> _specialties;
     private readonly List<DoctorOption> _doctors;
+    private readonly List<AppointmentPatientOption> _patients;
     private readonly List<AppointmentRecord> _records;
+    private int _nextAppointmentId;
 
     public InMemoryAppointmentService(IAuthorizationService? authorizationService)
     {
@@ -36,7 +38,9 @@ public sealed class InMemoryAppointmentService : IAppointmentService
             new DoctorOption(5, "BS. Võ Hoàng Nam", 5, "Mắt")
         ];
 
+        _patients = CreateSamplePatients();
         _records = CreateSampleAppointments();
+        _nextAppointmentId = _records.Count == 0 ? 1 : _records.Max(r => r.AppointmentId) + 1;
     }
 
     public bool IsMockDataSource => true;
@@ -238,6 +242,214 @@ public sealed class InMemoryAppointmentService : IAppointmentService
                 $"Đã cập nhật lịch hẹn {FormatCode(record.AppointmentId)} sang trạng thái \"{newStatus}\"."));
         }
     }
+
+    public Task<IReadOnlyList<AppointmentPatientOption>> SearchPatientsAsync(
+        string? keyword,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureCanViewAppointments();
+        var term = keyword?.Trim() ?? string.Empty;
+
+        IEnumerable<AppointmentPatientOption> query = _patients;
+        if (term.Length > 0)
+        {
+            query = query.Where(p =>
+                p.PatientCode.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                p.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                p.Phone.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        IReadOnlyList<AppointmentPatientOption> result = query
+            .OrderBy(p => p.PatientId)
+            .ToList();
+
+        return Task.FromResult(result);
+    }
+
+    public Task<IReadOnlyList<DoctorScheduleSlot>> GetDoctorScheduleSlotsAsync(
+        int doctorId,
+        DateOnly date,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureCanViewAppointments();
+
+        TimeOnly[] standardStarts =
+        [
+            new(7, 30), new(8, 0), new(8, 30), new(9, 0), new(9, 30), new(10, 0), new(10, 30), new(11, 0),
+            new(13, 30), new(14, 0), new(14, 30), new(15, 0), new(15, 30), new(16, 0), new(16, 30)
+        ];
+
+        lock (_sync)
+        {
+            var dayStart = date.ToDateTime(TimeOnly.MinValue);
+            var dayEnd = date.AddDays(1).ToDateTime(TimeOnly.MinValue);
+
+            var activeAppointments = _records
+                .Where(r =>
+                    r.DoctorId == doctorId &&
+                    r.StartTime >= dayStart &&
+                    r.StartTime < dayEnd &&
+                    r.Status is not (AppointmentStatuses.Cancelled or AppointmentStatuses.NoShow))
+                .OrderBy(r => r.StartTime)
+                .ToList();
+
+            var slots = new List<DoctorScheduleSlot>(standardStarts.Length);
+            foreach (var start in standardStarts)
+            {
+                var end = start.AddMinutes(30);
+                var withinShift = IsWithinDoctorShift(doctorId, date, start, end);
+                var slotStartDt = date.ToDateTime(start);
+                var slotEndDt = date.ToDateTime(end);
+
+                var conflict = activeAppointments.FirstOrDefault(other =>
+                    slotStartDt < other.EndTime && slotEndDt > other.StartTime);
+
+                string? conflictSummary = null;
+                if (!withinShift)
+                {
+                    conflictSummary = date.DayOfWeek == DayOfWeek.Sunday
+                        ? "Chủ Nhật phòng khám không có ca trực được duyệt (BR-02)."
+                        : "Ngoài khung giờ làm việc đã duyệt của bác sĩ (BR-02).";
+                }
+                else if (conflict is not null)
+                {
+                    conflictSummary = $"Trùng lịch {conflict.StartTime:HH:mm}–{conflict.EndTime:HH:mm} ({conflict.PatientName})";
+                }
+
+                slots.Add(new DoctorScheduleSlot(
+                    start,
+                    end,
+                    withinShift,
+                    conflict is not null,
+                    conflictSummary));
+            }
+
+            return Task.FromResult<IReadOnlyList<DoctorScheduleSlot>>(slots);
+        }
+    }
+
+    public Task<OperationResult> CreateAppointmentAsync(
+        CreateAppointmentRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        _authorizationService?.EnsureAuthorized(ClinicPermission.ManageAppointments);
+        ArgumentNullException.ThrowIfNull(request);
+
+        var reason = request.Reason?.Trim() ?? string.Empty;
+        if (reason.Length == 0 || reason.Length > 200)
+        {
+            return Task.FromResult(OperationResult.Failure("Vui lòng nhập lý do khám (tối đa 200 ký tự)."));
+        }
+
+        if (request.EndTime <= request.StartTime)
+        {
+            return Task.FromResult(OperationResult.Failure("Giờ kết thúc phải lớn hơn giờ bắt đầu."));
+        }
+
+        if (request.StartTime < DateTime.Now.AddMinutes(-5))
+        {
+            return Task.FromResult(OperationResult.Failure("Không thể đặt lịch hẹn trong quá khứ (BR-02)."));
+        }
+
+        var patient = _patients.FirstOrDefault(p => p.PatientId == request.PatientId);
+        if (patient is null)
+        {
+            return Task.FromResult(OperationResult.Failure("Vui lòng chọn bệnh nhân hợp lệ."));
+        }
+
+        var doctor = _doctors.FirstOrDefault(d => d.DoctorId == request.DoctorId);
+        if (doctor is null)
+        {
+            return Task.FromResult(OperationResult.Failure("Vui lòng chọn bác sĩ phụ trách hợp lệ."));
+        }
+
+        var bookingDate = DateOnly.FromDateTime(request.StartTime);
+        var startOnly = TimeOnly.FromDateTime(request.StartTime);
+        var endOnly = TimeOnly.FromDateTime(request.EndTime);
+        if (!IsWithinDoctorShift(doctor.DoctorId, bookingDate, startOnly, endOnly))
+        {
+            return Task.FromResult(OperationResult.Failure(
+                $"{doctor.FullName} không có ca làm việc được duyệt trong khung {startOnly:HH:mm}–{endOnly:HH:mm} ngày {bookingDate:dd/MM/yyyy} (BR-02 / BR-16)."));
+        }
+
+        lock (_sync)
+        {
+            var conflict = _records.FirstOrDefault(other =>
+                other.DoctorId == request.DoctorId &&
+                other.Status is not (AppointmentStatuses.Cancelled or AppointmentStatuses.NoShow) &&
+                request.StartTime < other.EndTime &&
+                request.EndTime > other.StartTime);
+
+            if (conflict is not null)
+            {
+                return Task.FromResult(OperationResult.Failure(
+                    $"{doctor.FullName} đã có lịch hẹn trùng lúc {conflict.StartTime:HH:mm}–{conflict.EndTime:HH:mm} ({conflict.PatientName}) theo BR-01. Vui lòng chọn giờ khác."));
+            }
+
+            var newId = _nextAppointmentId++;
+            var record = new AppointmentRecord
+            {
+                AppointmentId = newId,
+                PatientId = patient.PatientId,
+                PatientCode = patient.PatientCode,
+                PatientName = patient.FullName,
+                PatientAge = patient.Age,
+                PatientGender = patient.Gender,
+                Phone = patient.Phone,
+                PatientAddress = patient.Address,
+                PatientTierName = patient.TierName,
+                PatientTierDiscountPercent = patient.TierDiscountPercent,
+                IsReturningPatient = patient.IsReturningPatient,
+                InsuranceSummary = patient.InsuranceSummary,
+                DoctorId = doctor.DoctorId,
+                StartTime = request.StartTime,
+                EndTime = request.EndTime,
+                Reason = reason,
+                Status = AppointmentStatuses.Scheduled,
+                IsFollowUp = false,
+                CreatedAt = DateTime.Now
+            };
+
+            _records.Add(record);
+
+            return Task.FromResult(OperationResult.Success(
+                $"Đã đặt lịch hẹn {FormatCode(record.AppointmentId)} cho {patient.FullName} lúc {record.StartTime:HH:mm dd/MM/yyyy} ({doctor.FullName})."));
+        }
+    }
+
+    private static bool IsWithinDoctorShift(int doctorId, DateOnly date, TimeOnly start, TimeOnly end)
+    {
+        if (date.DayOfWeek == DayOfWeek.Sunday)
+        {
+            return false;
+        }
+
+        // Morning shift: 07:30 - 11:30; Afternoon shift: 13:30 - 17:00
+        var inMorning = start >= new TimeOnly(7, 30) && end <= new TimeOnly(11, 30);
+        var inAfternoon = start >= new TimeOnly(13, 30) && end <= new TimeOnly(17, 0);
+
+        // Demo edge case: Doctor #5 (Mắt) works morning shift only on Saturdays so UI can showcase shift boundary
+        if (doctorId == 5 && date.DayOfWeek == DayOfWeek.Saturday)
+        {
+            return inMorning;
+        }
+
+        return inMorning || inAfternoon;
+    }
+
+    private static List<AppointmentPatientOption> CreateSamplePatients() =>
+    [
+        new(1, "BN0001", "Nguyễn Minh Quân", 34, "Nam", "0912345678", "128 Nguyễn Thị Minh Khai, Quận 3, TP.HCM", "VIP", 5m, true, "DN4791234567890 • Mức hưởng 80%"),
+        new(2, "BN0002", "Trần Thị Thu Hà", 39, "Nữ", "0987654321", "45 Võ Văn Ngân, TP. Thủ Đức, TP.HCM", "VVIP", 10m, true, "GD4799876543210 • Mức hưởng 100%"),
+        new(3, "BN0003", "Lê Hoàng Phúc", 25, "Nam", "0903112233", "19 Lý Thường Kiệt, Quận 10, TP.HCM", "Thường", 0m, false, null),
+        new(4, "BN0004", "Phạm Ngọc Mai", 31, "Nữ", "0934556677", "72 Phan Xích Long, Phú Nhuận, TP.HCM", "VIP", 5m, true, "HS4790011223344 • Hết hạn BHYT"),
+        new(5, "BN0005", "Võ Thanh Tùng", 47, "Nam", "0978223344", "310 Cách Mạng Tháng 8, Quận 3, TP.HCM", "Thường", 0m, true, "TE1795566778899 • Mức hưởng 50%"),
+        new(6, "BN0006", "Đỗ Khánh Linh", 22, "Nữ", "0909887766", "14 Nguyễn Huệ, Quận 1, TP.HCM", "Thường", 0m, false, null),
+        new(7, "BN0007", "Bùi Quốc Bảo", 43, "Nam", "0918776655", "88 Hoàng Diệu 2, TP. Thủ Đức, TP.HCM", "VIP", 5m, true, "DN4793344556677 • Mức hưởng 80%"),
+        new(8, "BN0008", "Hoàng Mỹ Duyên", 28, "Nữ", "0961239876", "52 Lê Văn Sỹ, Tân Bình, TP.HCM", "Thường", 0m, true, null),
+        new(9, "BN0009", "Đặng Gia Huy", 36, "Nam", "0932119988", "205 Điện Biên Phủ, Bình Thạnh, TP.HCM", "VVIP", 10m, true, "CC1798899001122 • Mức hưởng 100%"),
+        new(10, "BN0010", "Lý Thanh Thảo", 24, "Nữ", "0945667788", "99 Pasteur, Quận 1, TP.HCM", "Thường", 0m, false, null)
+    ];
 
     private void EnsureCanViewAppointments()
     {

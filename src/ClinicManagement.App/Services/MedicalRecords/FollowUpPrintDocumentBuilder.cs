@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
+using ClinicManagement.App.Services.Settings;
 
 namespace ClinicManagement.App.Services.MedicalRecords;
 
@@ -37,18 +38,18 @@ public static class FollowUpPrintDocumentBuilder
             Foreground = InkBrush,
             PagePadding = new Thickness(44),
             ColumnWidth = double.PositiveInfinity,
-            PageWidth = 793.7,
+            PageWidth = ClinicPrintProfile.DefaultPageWidth,
             Background = Brushes.White
         };
 
         var header = new Paragraph { Margin = new Thickness(0, 0, 0, 12) };
-        header.Inlines.Add(new Run("PHÒNG KHÁM ĐA KHOA NGOẠI TRÚ MEDCLINIC\n")
+        header.Inlines.Add(new Run($"{ClinicPrintProfile.ClinicName}\n")
         {
             FontSize = 15,
             FontWeight = FontWeights.Bold,
             Foreground = BrandBrush
         });
-        header.Inlines.Add(new Run("Địa chỉ: Khu phố 6, P. Linh Trung, TP. Thủ Đức, TP.HCM  •  Hotline: 1900 6868")
+        header.Inlines.Add(new Run(ClinicPrintProfile.HeaderAddressLine)
         {
             FontSize = 11,
             Foreground = MutedBrush

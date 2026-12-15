@@ -1,5 +1,8 @@
+using System.Globalization;
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
+using ClinicManagement.App.Services.Notifications;
+using ClinicManagement.App.ViewModels;
 
 namespace ClinicManagement.App.Services.Billing;
 
@@ -10,12 +13,16 @@ namespace ClinicManagement.App.Services.Billing;
 public sealed class InMemoryBillingService : IBillingService
 {
     private readonly IAuthorizationService? _authorizationService;
+    private readonly INotificationService? _notificationService;
     private readonly object _sync = new();
     private readonly List<InvoiceRecord> _records;
 
-    public InMemoryBillingService(IAuthorizationService? authorizationService)
+    public InMemoryBillingService(
+        IAuthorizationService? authorizationService,
+        INotificationService? notificationService = null)
     {
         _authorizationService = authorizationService;
+        _notificationService = notificationService;
         _records = CreateSampleInvoices();
     }
 
@@ -161,8 +168,18 @@ public sealed class InMemoryBillingService : IBillingService
             record.ManualDiscountReason = reason;
             record.ManualDiscountStatus = ManualDiscountStatuses.Pending;
 
+            var viAmount = string.Format(CultureInfo.GetCultureInfo("vi-VN"), "{0:N0} đ", record.ManualDiscount);
+            _notificationService?.Publish(new PublishNotificationRequest(
+                TargetRole: ShellRole.Admin,
+                Category: NotificationCategories.Discount,
+                Severity: NotificationSeverities.Warning,
+                Title: $"Đề xuất giảm giá mới — {record.InvoiceCode}",
+                Message: $"{record.CashierName} đề xuất giảm {viAmount} cho BN {record.PatientName}. Lý do: {reason}",
+                TargetModuleId: "discounts",
+                ActorName: record.CashierName));
+
             return Task.FromResult(OperationResult.Success(
-                $"Đã gửi đề xuất giảm giá {record.ManualDiscount:N0} đ lên Admin duyệt (BR-08)."));
+                $"Đã gửi đề xuất giảm giá {viAmount} lên Admin duyệt (BR-08)."));
         }
     }
 

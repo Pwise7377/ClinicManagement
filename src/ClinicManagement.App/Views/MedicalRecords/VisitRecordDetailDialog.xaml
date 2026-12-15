@@ -11,7 +11,7 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         UseLayoutRounding="True"
-        Background="#F8FAFC">
+        Background="{DynamicResource Theme.SurfaceSubtle}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="WhenTrue" />
     </Window.Resources>
@@ -31,13 +31,13 @@
         </Border>
 
         <!-- Footer -->
-        <Border DockPanel.Dock="Bottom" Background="#EFF4FF" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0" Padding="16,10">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="16,10">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Đóng" Style="{StaticResource Clinic.Button.Primary}"
                         Height="30" MinHeight="30" MinWidth="92" IsCancel="True" IsDefault="True"
                         ToolTip="Đóng cửa sổ chi tiết bệnh án (Esc)" />
                 <TextBlock Text="Hồ sơ lâm sàng chỉ hiển thị cho Bác sĩ và Quản trị viên (BR-13)."
-                           FontSize="11.5" FontStyle="Italic" Foreground="#475569" VerticalAlignment="Center" />
+                           FontSize="11.5" FontStyle="Italic" Foreground="{DynamicResource Theme.TextSecondary}" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
 
@@ -45,7 +45,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="16,14">
                 <!-- Metadata Card -->
-                <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,12">
+                <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -59,91 +59,91 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" Grid.Column="0">
-                            <TextBlock Text="BÁC SĨ PHỤ TRÁCH" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
-                            <TextBlock Text="{Binding DoctorAndSpecialty}" FontSize="12.5" FontWeight="SemiBold" Foreground="#0B1C30" Margin="0,2,0,0" />
+                            <TextBlock Text="BÁC SĨ PHỤ TRÁCH" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextMuted}" />
+                            <TextBlock Text="{Binding DoctorAndSpecialty}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,2,0,0" />
                         </StackPanel>
 
                         <StackPanel Grid.Row="0" Grid.Column="2">
-                            <TextBlock Text="NGÀY TÁI KHÁM DỰ KIẾN" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
-                            <TextBlock Text="{Binding FollowUpDisplay}" FontSize="12.5" FontWeight="SemiBold" Foreground="#00589E" Margin="0,2,0,0" />
+                            <TextBlock Text="NGÀY TÁI KHÁM DỰ KIẾN" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextMuted}" />
+                            <TextBlock Text="{Binding FollowUpDisplay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,2,0,0" />
                         </StackPanel>
 
                         <StackPanel Grid.Row="2" Grid.Column="0">
-                            <TextBlock Text="LÝ DO ĐẾN KHÁM" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
-                            <TextBlock Text="{Binding AppointmentReason}" FontSize="12" Foreground="#334155" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock Text="LÝ DO ĐẾN KHÁM" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextMuted}" />
+                            <TextBlock Text="{Binding AppointmentReason}" FontSize="12" Foreground="{DynamicResource Theme.TextBody}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         </StackPanel>
 
                         <StackPanel Grid.Row="2" Grid.Column="2">
-                            <TextBlock Text="HÓA ĐƠN LIÊN KẾT (REC-04)" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
-                            <TextBlock Text="{Binding InvoiceSummary}" FontSize="12" FontWeight="SemiBold" Foreground="#006C4C" Margin="0,2,0,0" />
+                            <TextBlock Text="HÓA ĐƠN LIÊN KẾT (REC-04)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextMuted}" />
+                            <TextBlock Text="{Binding InvoiceSummary}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.SuccessFg}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                 </Border>
 
                 <!-- Clinical Details Card -->
-                <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" Padding="14,12" Margin="0,0,0,12">
+                <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="5" Padding="14,12" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="THÔNG TIN KHÁM &amp; CHẨN ĐOÁN LÂM SÀNG" FontSize="11.5" FontWeight="Bold" Foreground="#00589E" Margin="0,0,0,10" />
+                        <TextBlock Text="THÔNG TIN KHÁM &amp; CHẨN ĐOÁN LÂM SÀNG" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,0,0,10" />
 
-                        <TextBlock Text="Triệu chứng lâm sàng" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" />
-                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,4,0,10">
-                            <TextBlock Text="{Binding Symptoms}" FontSize="12.5" Foreground="#0B1C30" TextWrapping="Wrap" />
+                        <TextBlock Text="Triệu chứng lâm sàng" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" />
+                        <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,4,0,10">
+                            <TextBlock Text="{Binding Symptoms}" FontSize="12.5" Foreground="{DynamicResource Theme.TextPrimary}" TextWrapping="Wrap" />
                         </Border>
 
-                        <TextBlock Text="Chẩn đoán xác định" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" />
-                        <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,4,0,10">
-                            <TextBlock Text="{Binding Diagnosis}" FontSize="13" FontWeight="Bold" Foreground="#00589E" TextWrapping="Wrap" />
+                        <TextBlock Text="Chẩn đoán xác định" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" />
+                        <Border Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.InfoBorder}" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,4,0,10">
+                            <TextBlock Text="{Binding Diagnosis}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" TextWrapping="Wrap" />
                         </Border>
 
-                        <TextBlock Text="Lời dặn &amp; ghi chú điều trị" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" />
-                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,4,0,0">
-                            <TextBlock Text="{Binding Note}" FontSize="12.5" Foreground="#334155" TextWrapping="Wrap" />
+                        <TextBlock Text="Lời dặn &amp; ghi chú điều trị" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" />
+                        <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding Note}" FontSize="12.5" Foreground="{DynamicResource Theme.TextBody}" TextWrapping="Wrap" />
                         </Border>
                     </StackPanel>
                 </Border>
 
                 <!-- Linked Services & Prescription Card (REC-04) -->
-                <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" Padding="14,12">
+                <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="5" Padding="14,12">
                     <StackPanel>
-                        <TextBlock Text="ĐƠN THUỐC &amp; DỊCH VỤ CẬN LÂM SÀNG (REC-04)" FontSize="11.5" FontWeight="Bold" Foreground="#00589E" Margin="0,0,0,8" />
+                        <TextBlock Text="ĐƠN THUỐC &amp; DỊCH VỤ CẬN LÂM SÀNG (REC-04)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,0,0,8" />
 
-                        <TextBlock Text="Dịch vụ cận lâm sàng:" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" />
-                        <TextBlock Text="{Binding ServicesSummary}" FontSize="12" Foreground="#475569" TextWrapping="Wrap" Margin="0,3,0,10" />
+                        <TextBlock Text="Dịch vụ cận lâm sàng:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" />
+                        <TextBlock Text="{Binding ServicesSummary}" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" TextWrapping="Wrap" Margin="0,3,0,10" />
 
-                        <TextBlock Text="Đơn thuốc kê trong lượt khám:" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
+                        <TextBlock Text="Đơn thuốc kê trong lượt khám:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" Margin="0,0,0,6" />
 
-                        <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" ClipToBounds="True"
+                        <Border BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="4" ClipToBounds="True"
                                 Visibility="{Binding HasPrescription, Converter={StaticResource WhenTrue}}">
                             <StackPanel>
-                                <Border Background="#EFF4FF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="10,6">
+                                <Border Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1" Padding="10,6">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="1.4*" />
                                             <ColumnDefinition Width="72" />
                                             <ColumnDefinition Width="1.6*" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="TÊN THUỐC" FontSize="10.5" FontWeight="Bold" Foreground="#475569" />
-                                        <TextBlock Grid.Column="1" Text="SỐ LƯỢNG" FontSize="10.5" FontWeight="Bold" Foreground="#475569" HorizontalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Text="LIỀU DÙNG &amp; HƯỚNG DẪN" FontSize="10.5" FontWeight="Bold" Foreground="#475569" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Column="0" Text="TÊN THUỐC" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Text="SỐ LƯỢNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="LIỀU DÙNG &amp; HƯỚNG DẪN" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="8,0,0,0" />
                                     </Grid>
                                 </Border>
                                 <ItemsControl ItemsSource="{Binding Model.PrescriptionItems}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="10,6">
+                                            <Border BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,0,0,1" Padding="10,6">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="1.4*" />
                                                         <ColumnDefinition Width="72" />
                                                         <ColumnDefinition Width="1.6*" />
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0" Text="{Binding MedicineName}" FontSize="12" FontWeight="SemiBold" Foreground="#0B1C30" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                                    <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="#00589E" FontWeight="SemiBold">
+                                                    <TextBlock Grid.Column="0" Text="{Binding MedicineName}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                    <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.AccentText}" FontWeight="SemiBold">
                                                         <Run Text="{Binding Quantity, Mode=OneWay}" />
                                                         <Run Text=" " />
                                                         <Run Text="{Binding Unit, Mode=OneWay}" />
                                                     </TextBlock>
-                                                    <TextBlock Grid.Column="2" Text="{Binding Dosage}" FontSize="12" Foreground="#334155" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Dosage}" FontSize="12" Foreground="{DynamicResource Theme.TextBody}" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -152,7 +152,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10,8">
+                        <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="10,8">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -163,7 +163,7 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock Text="Chưa có đơn thuốc nào được kê cho lượt khám này." FontSize="12" FontStyle="Italic" Foreground="#64748B" />
+                            <TextBlock Text="Chưa có đơn thuốc nào được kê cho lượt khám này." FontSize="12" FontStyle="Italic" Foreground="{DynamicResource Theme.TextMuted}" />
                         </Border>
                     </StackPanel>
                 </Border>

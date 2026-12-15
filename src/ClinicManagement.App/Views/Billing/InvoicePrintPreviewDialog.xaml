@@ -14,25 +14,25 @@
         Background="{DynamicResource Clinic.Brush.Surface}">
     <DockPanel>
         <!-- Top Print Action Bar -->
-        <Border DockPanel.Dock="Top" Background="#EFF4FF" BorderBrush="#C1C7D3" BorderThickness="0,0,0,1" Padding="14,10">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1" Padding="14,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="Đóng" Style="{StaticResource Clinic.Button.Secondary}" IsCancel="True"
-                            Background="White" Height="32" MinHeight="32" MinWidth="86" Margin="0,0,8,0" />
+                            Background="{DynamicResource Theme.Surface}" Height="32" MinHeight="32" MinWidth="86" Margin="0,0,8,0" />
                     <Button Content="In / Xuất PDF..." Style="{StaticResource Clinic.Button.Primary}" IsDefault="True"
                             Height="32" MinHeight="32" MinWidth="148" Click="OnPrintClick" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="TitleHeader" Text="Xem trước bản in hóa đơn"
-                               Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#0B1C30" />
+                               Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="{DynamicResource Theme.TextPrimary}" />
                     <TextBlock Text="Chọn máy in vật lý hoặc 'Microsoft Print to PDF' để xuất file PDF (NFR-08)."
-                               Style="{StaticResource Clinic.Text.Footer}" Foreground="#414751" />
+                               Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextSecondary}" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <!-- FlowDocument Preview -->
-        <Border Background="#E2E8F0" Padding="16">
+        <Border Background="{DynamicResource Theme.SurfaceMuted}" Padding="16">
             <FlowDocumentScrollViewer x:Name="DocumentViewer"
                                       IsToolBarVisible="True"
                                       VerticalScrollBarVisibility="Auto"

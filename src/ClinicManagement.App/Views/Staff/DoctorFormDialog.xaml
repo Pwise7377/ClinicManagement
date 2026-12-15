@@ -1,0 +1,192 @@
+<Window x:Class="ClinicManagement.App.Views.Staff.DoctorFormDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding DialogTitle}"
+        Language="vi-VN"
+        Style="{StaticResource Clinic.Window}"
+        Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Loaded="OnLoaded"
+        PreviewKeyDown="OnPreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="DialogLabel" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Caption}">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextBody}" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+
+        <Style x:Key="DialogInput" TargetType="TextBox" BasedOn="{StaticResource Clinic.TextBox}">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style.Triggers>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Theme.SurfaceMuted}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DialogError" TargetType="TextBlock" BasedOn="{StaticResource Clinic.Text.Footer}">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Background="{DynamicResource Theme.Canvas}">
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="#00589E" Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="{Binding DialogTitle}" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" />
+                <TextBlock Text="Thiết lập hồ sơ bác sĩ, chuyên khoa phụ trách, lương cứng &amp; tỷ lệ chia doanh thu và tài khoản (STF-01, STF-03, STF-04)."
+                           FontSize="11.5" Foreground="#DCE9FF" Margin="0,2,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0" Padding="16,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Hủy" IsCancel="True"
+                        Style="{StaticResource Clinic.Button.Secondary}"
+                        Height="32" MinHeight="32" Padding="14,0" FontSize="12.5" Margin="0,0,8,0" />
+                <Button Content="Lưu hồ sơ bác sĩ" IsDefault="True"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource Clinic.Button.Primary}"
+                        Height="32" MinHeight="32" Padding="16,0" FontSize="12.5" />
+            </StackPanel>
+        </Border>
+
+        <!-- Body -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,14">
+            <StackPanel>
+                <Border Background="{DynamicResource Theme.DangerBg}" BorderBrush="{DynamicResource Theme.DangerBorder}" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding FormError}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding FormError}" FontSize="12" Foreground="{DynamicResource Theme.DangerFg}" TextWrapping="Wrap" />
+                </Border>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="MÃ BÁC SĨ" Style="{StaticResource DialogLabel}" />
+                        <TextBox Text="{Binding CodeDisplay, Mode=OneWay}" Style="{StaticResource DialogInput}" IsReadOnly="True" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource DialogLabel}">
+                            <Run Text="CHUYÊN KHOA CHÍNH (BR-04) " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
+                        </TextBlock>
+                        <ComboBox ItemsSource="{Binding Specialties}"
+                                  SelectedItem="{Binding SelectedSpecialty}"
+                                  DisplayMemberPath="Name"
+                                  Style="{StaticResource Clinic.ComboBox}"
+                                  Height="32" MinHeight="32" FontSize="12.5" Padding="8,0" VerticalContentAlignment="Center" />
+                        <TextBlock Text="{Binding SpecialtyError}" Style="{StaticResource DialogError}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.35*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource DialogLabel}">
+                            <Run Text="HỌ VÀ TÊN BÁC SĨ " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
+                        </TextBlock>
+                        <TextBox x:Name="FullNameBox"
+                                 Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource DialogInput}" />
+                        <TextBlock Text="{Binding FullNameError}" Style="{StaticResource DialogError}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource DialogLabel}">
+                            <Run Text="SỐ ĐIỆN THOẠI " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
+                        </TextBlock>
+                        <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource DialogInput}" />
+                        <TextBlock Text="{Binding PhoneError}" Style="{StaticResource DialogError}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Compensation section (STF-04) -->
+                <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="CHÍNH SÁCH LƯƠNG &amp; CHIA DOANH THU (STF-04)"
+                                   FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,0,0,8" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.4*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Style="{StaticResource DialogLabel}">
+                                    <Run Text="LƯƠNG CỨNG / THÁNG (VNĐ) " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
+                                </TextBlock>
+                                <TextBox Text="{Binding BaseSalaryText, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource DialogInput}" />
+                                <TextBlock Text="{Binding SalaryPreview}" FontSize="11" Foreground="{DynamicResource Theme.AccentText}" Margin="0,3,0,0" />
+                                <TextBlock Text="{Binding SalaryError}" Style="{StaticResource DialogError}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource DialogLabel}">
+                                    <Run Text="TỶ LỆ CHIA DOANH THU (%) " /><Run Text="*" Foreground="{DynamicResource Theme.DangerFg}" />
+                                </TextBlock>
+                                <TextBox Text="{Binding RevenueShareText, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource DialogInput}" />
+                                <TextBlock Text="{Binding RevenueShareError}" Style="{StaticResource DialogError}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource Theme.SurfaceTinted}" CornerRadius="4" Padding="8,6" Margin="0,8,0,0">
+                            <TextBlock Text="{Binding CompensationFormulaPreview}" FontSize="11" Foreground="{DynamicResource Theme.TextBody}" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Account Link (STF-03) -->
+                <TextBlock Text="GẮN TÀI KHOẢN ĐĂNG NHẬP VAI TRÒ BÁC SĨ (STF-03)" Style="{StaticResource DialogLabel}" />
+                <ComboBox ItemsSource="{Binding AccountOptions}"
+                          SelectedItem="{Binding SelectedAccount}"
+                          DisplayMemberPath="DisplayLabel"
+                          Style="{StaticResource Clinic.ComboBox}"
+                          Height="32" MinHeight="32" FontSize="12.5" Padding="8,0" VerticalContentAlignment="Center"
+                          Margin="0,0,0,10" />
+
+                <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,9">
+                    <CheckBox IsChecked="{Binding IsActive, Mode=TwoWay}"
+                              Content="Đang làm việc (cho phép xếp ca trực và tiếp nhận khám bệnh)"
+                              FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.SuccessFg}" />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

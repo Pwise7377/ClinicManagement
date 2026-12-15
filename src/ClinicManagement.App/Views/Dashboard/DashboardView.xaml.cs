@@ -20,6 +20,11 @@ public partial class DashboardView : UserControl
         }
     }
 
+    private void OnDashboardSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        KpiGrid.Columns = e.NewSize.Width < 960 ? 2 : 4;
+    }
+
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (DataContext is not DashboardViewModel vm)

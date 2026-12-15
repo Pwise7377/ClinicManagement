@@ -1,0 +1,535 @@
+<UserControl x:Class="ClinicManagement.App.Views.Finance.DiscountApprovalsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClinicManagement.App.Controls"
+             Language="vi-VN"
+             Loaded="OnLoaded"
+             SizeChanged="OnViewSizeChanged"
+             PreviewKeyDown="OnPreviewKeyDown"
+             Focusable="False">
+    <UserControl.InputBindings>
+        <KeyBinding Key="F4" Command="{Binding ApproveSelectedCommand}" />
+        <KeyBinding Key="F5" Command="{Binding LoadCommand}" />
+    </UserControl.InputBindings>
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+
+        <Style x:Key="EmeraldButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="#006C4C" />
+            <Setter Property="BorderBrush" Value="#005A3F" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#005A3F" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RowApproveButton" TargetType="Button" BasedOn="{StaticResource Clinic.FontDefaults}">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="#006C4C" />
+            <Setter Property="BorderBrush" Value="#005A3F" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#005A3F" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RowRejectButton" TargetType="Button" BasedOn="{StaticResource RowApproveButton}">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
+            <Setter Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBorder}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <DockPanel Background="{DynamicResource Shell.Canvas}">
+        <!-- 1. TOP HEADER BAR -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Panel}"
+                BorderBrush="{DynamicResource Shell.Divider}" BorderThickness="0,0,0,1" Padding="14,9">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <controls:ShortcutHelpButton x:Name="DiscountsShortcutHelp"
+                                                 Margin="0,0,6,0"
+                                                 VerticalAlignment="Center"
+                                                 PopupHorizontalOffset="-260"
+                                                 HeaderTitle="Phím tắt Duyệt giảm giá">
+                        <controls:ShortcutHelpButton.Shortcuts>
+                            <controls:ShortcutHelpItem KeyGesture="F4" Description="Phê duyệt đề xuất đang chọn" />
+                            <controls:ShortcutHelpItem KeyGesture="Ctrl+F" Description="Tìm theo mã hóa đơn hoặc bệnh nhân" />
+                            <controls:ShortcutHelpItem KeyGesture="F5" Description="Làm mới danh sách đề xuất" />
+                        </controls:ShortcutHelpButton.Shortcuts>
+                    </controls:ShortcutHelpButton>
+                    <Button Content="Xuất Excel"
+                            Command="{Binding ExportExcelCommand}"
+                            Style="{StaticResource Clinic.Button.Secondary}"
+                            Height="30" MinHeight="30" Padding="10,0" FontSize="12" Margin="0,0,6,0"
+                            ToolTip="Xuất danh sách đề xuất giảm giá ra CSV (UTF-8)" />
+                    <Button Content="Làm mới"
+                            Command="{Binding LoadCommand}"
+                            Style="{StaticResource Clinic.Button.Secondary}"
+                            Height="30" MinHeight="30" Padding="10,0" FontSize="12" Margin="0,0,6,0"
+                            ToolTip="Tải lại danh sách đề xuất (F5)" />
+                    <Button Content="Duyệt đề xuất"
+                            Command="{Binding ApproveSelectedCommand}"
+                            Style="{StaticResource EmeraldButton}"
+                            ToolTip="Phê duyệt đề xuất giảm giá đang chọn (F4)" />
+                </StackPanel>
+
+                <Grid Margin="0,0,10,0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="6" Background="{DynamicResource Shell.Active}" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock Text="GG" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Duyệt Giảm Giá Thủ Công"
+                                       Style="{StaticResource Clinic.Text.CardTitle}"
+                                       FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource Shell.Ink}" />
+                            <Button Content="{Binding PendingBadgeText}"
+                                    Command="{Binding FilterPendingOnlyCommand}"
+                                    Style="{StaticResource Clinic.AlertPillButton}"
+                                    Margin="8,0,0,0"
+                                    Visibility="{Binding HasPendingRequests, Converter={StaticResource WhenTrue}}"
+                                    ToolTip="Nhấp để lọc nhanh các yêu cầu đang chờ duyệt" />
+                            <Border Margin="6,0,0,0" Padding="6,2" CornerRadius="4" Background="{DynamicResource Theme.WarningBg}"
+                                    Visibility="{Binding IsMockDataSource, Converter={StaticResource WhenTrue}}"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="Dữ liệu mẫu UI" Style="{StaticResource Clinic.Text.Caption}"
+                                           FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.WarningFg}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="Xét duyệt đề xuất giảm giá từ Lễ tân trước khi thu tiền hóa đơn, kiểm soát lý do và mức giảm (INV-03, BR-08, BR-09)."
+                                   Style="{StaticResource Clinic.Text.Caption}" FontSize="11.5" Foreground="{DynamicResource Theme.TextMuted}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- 2. STATUS TOAST -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Clinic.StatusToastBar}">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
+                        <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Border>
+
+        <!-- 3. KPI STRIP (RESPONSIVE 4 <-> 2 COLS) -->
+        <UniformGrid x:Name="KpiGrid" DockPanel.Dock="Top" Columns="4" Margin="14,10,14,0">
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,6">
+                <StackPanel>
+                    <TextBlock Text="CHỜ PHÊ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.WarningFg}" />
+                    <TextBlock Text="{Binding Stats.PendingCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.WarningFg}" Margin="0,2,0,0" />
+                    <TextBlock Text="Yêu cầu từ Lễ tân cần xử lý" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
+                <StackPanel>
+                    <TextBlock Text="TIỀN GIẢM CHỜ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" />
+                    <TextBlock Text="{Binding Stats.PendingDiscountTotalDisplay}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" Margin="0,2,0,0" />
+                    <TextBlock Text="Tổng giá trị đề xuất đang chờ" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,6,6">
+                <StackPanel>
+                    <TextBlock Text="ĐÃ PHÊ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" />
+                    <TextBlock Text="{Binding Stats.ApprovedCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.SuccessFg}" Margin="0,2,0,0" />
+                    <TextBlock Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis">
+                        <Run Text="Đã từ chối: " /><Run Text="{Binding Stats.RejectedCount, Mode=OneWay}" /><Run Text=" yêu cầu" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="3,0,0,6">
+                <StackPanel>
+                    <TextBlock Text="TỔNG GIẢM ĐÃ DUYỆT" Style="{StaticResource Clinic.Text.Caption}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
+                    <TextBlock Text="{Binding Stats.ApprovedDiscountTotalDisplay}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,2,0,0" />
+                    <TextBlock Text="Áp dụng lên hóa đơn khách hàng" Style="{StaticResource Clinic.Text.Footer}" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- 4. MASTER-DETAIL SPLIT WORKSPACE (65% / 35% + GRIDSPLITTER) -->
+        <Grid Margin="14,4,14,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.67*" MinWidth="540" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="0.33*" MinWidth="290" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: REQUESTS DATAGRID CARD -->
+            <Border Grid.Column="0" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
+                <DockPanel>
+                    <!-- Filter Bar -->
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,0,0,1"
+                            Padding="10,8" CornerRadius="6,6,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="160" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="154" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0">
+                                <TextBox x:Name="SearchBox"
+                                         Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource Clinic.TextBox.Compact}"
+                                         KeyDown="OnSearchBoxKeyDown" />
+                                <TextBlock Text="Tìm theo mã HĐ, bệnh nhân, lý do..."
+                                           IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,8,0"
+                                           FontSize="12" Foreground="{DynamicResource Theme.TextMuted}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+
+                            <ComboBox Grid.Column="2"
+                                      ItemsSource="{Binding StatusFilters}"
+                                      SelectedItem="{Binding SelectedStatusFilter}"
+                                      DisplayMemberPath="Label"
+                                      Style="{StaticResource Clinic.ComboBox.Compact}" />
+
+                            <StackPanel Grid.Column="4" Orientation="Horizontal">
+                                <Button Content="Tìm" Command="{Binding LoadCommand}"
+                                        Style="{StaticResource Clinic.Button.Primary}"
+                                        Height="30" MinHeight="30" Padding="10,0" FontSize="12" Margin="0,0,6,0" />
+                                <Button Content="Xóa lọc" Command="{Binding ClearFiltersCommand}"
+                                        Style="{StaticResource Clinic.Button.Secondary}"
+                                        Height="30" MinHeight="30" Padding="9,0" FontSize="12" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Footer Summary -->
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceTinted}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,1,0,0"
+                            Padding="12,7" CornerRadius="0,0,6,6">
+                        <TextBlock Text="{Binding ResultSummaryText}" Style="{StaticResource Clinic.Text.Caption}"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}" />
+                    </Border>
+
+                    <!-- Table -->
+                    <Grid>
+                        <DataGrid ItemsSource="{Binding Requests}"
+                                  SelectedItem="{Binding SelectedRequest, Mode=TwoWay}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  CanUserReorderColumns="False"
+                                  CanUserResizeRows="False"
+                                  SelectionMode="Single"
+                                  SelectionUnit="FullRow"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="None"
+                                  BorderThickness="0"
+                                  Background="{DynamicResource Theme.Surface}"
+                                  RowHeight="46"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Auto"
+                                  ColumnHeaderStyle="{StaticResource Clinic.DataGrid.ColumnHeader.Compact}"
+                                  RowStyle="{StaticResource Clinic.DataGrid.Row.Clean}"
+                                  CellStyle="{StaticResource Clinic.DataGrid.Cell.Centered}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="HÓA ĐƠN" Width="146" MinWidth="142">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="8,0">
+                                                <TextBlock Text="{Binding InvoiceCode}" FontWeight="Bold" FontSize="11.5" Foreground="{DynamicResource Theme.AccentText}" />
+                                                <TextBlock Text="{Binding RequestedAtDisplay}" FontSize="10" Foreground="{DynamicResource Theme.TextMuted}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="BỆNH NHÂN" Width="*" MinWidth="136">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="8,0">
+                                                <TextBlock Text="{Binding PatientName}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource Theme.TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="10.5" Foreground="{DynamicResource Theme.TextMuted}" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding PatientCode, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding PatientTierName, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="ĐỀ XUẤT GIẢM" Width="98" MinWidth="92">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="8,0" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding ProposedDiscountDisplay}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource Theme.DangerFg}" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding DiscountPercentDisplay}" FontSize="10" Foreground="{DynamicResource Theme.TextMuted}" HorizontalAlignment="Right" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="TRẠNG THÁI" Width="92" MinWidth="86">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="4" Padding="6,3" HorizontalAlignment="Left" Margin="6,0">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource Theme.WarningBg}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsApproved}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource Theme.SuccessBgStrong}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsRejected}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource Theme.DangerBgStrong}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding StatusDisplay}" FontSize="11" FontWeight="SemiBold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Clinic.FontDefaults}">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Theme.WarningFg}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsApproved}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Theme.SuccessFg}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsRejected}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Theme.DangerFg}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="XỬ LÝ" Width="122" MinWidth="118">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Button Content="Duyệt"
+                                                        Command="{Binding DataContext.ApproveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        IsEnabled="{Binding CanDecide}"
+                                                        Style="{StaticResource RowApproveButton}"
+                                                        Margin="0,0,5,0" />
+                                                <Button Content="Từ chối"
+                                                        Command="{Binding DataContext.RejectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        IsEnabled="{Binding CanDecide}"
+                                                        Style="{StaticResource RowRejectButton}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Không có yêu cầu giảm giá nào phù hợp với bộ lọc."
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   FontSize="12.5" Foreground="{DynamicResource Theme.TextMuted}"
+                                   Visibility="{Binding IsEmpty, Converter={StaticResource WhenTrue}}" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <!-- SPLITTER -->
+            <GridSplitter Grid.Column="1" Style="{StaticResource Clinic.GridSplitter.Vertical}" />
+
+            <!-- RIGHT: DETAIL & ARITHMETIC BREAKDOWN CARD -->
+            <Border Grid.Column="2" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Shell.Brand}" Padding="12,9" CornerRadius="5,5,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Thẩm định giảm giá (BR-06, BR-08)" FontSize="11" Foreground="#DCE9FF" />
+                            <TextBlock Text="{Binding SelectedRequest.InvoiceCode, FallbackValue='Chưa chọn hóa đơn'}"
+                                       FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Bottom Decision Bar -->
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="0,1,0,0"
+                            Padding="12,9" CornerRadius="0,0,5,5"
+                            Visibility="{Binding CanDecideSelected, Converter={StaticResource WhenTrue}}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Từ chối"
+                                    Command="{Binding RejectSelectedCommand}"
+                                    Style="{StaticResource Clinic.Button.Danger}"
+                                    Height="30" MinHeight="30" Padding="12,0" FontSize="12" Margin="0,0,8,0" />
+                            <Button Content="Phê duyệt giảm giá"
+                                    Command="{Binding ApproveSelectedCommand}"
+                                    Style="{StaticResource EmeraldButton}" />
+                        </StackPanel>
+                    </Border>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,10">
+                        <StackPanel Visibility="{Binding HasSelection, Converter={StaticResource WhenTrue}}">
+                            <!-- Patient & Requester info -->
+                            <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SelectedRequest.PatientName}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" />
+                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,2,0,0">
+                                        <Run Text="{Binding SelectedRequest.DoctorName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SelectedRequest.SpecialtyName, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,3,0,0">
+                                        <Run Text="Đề xuất bởi: " /><Run Text="{Binding SelectedRequest.RequestedByName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextBody}" /><Run Text=" (" /><Run Text="{Binding SelectedRequest.RequestedAtDisplay, Mode=OneWay}" /><Run Text=")" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Reason Callout -->
+                            <TextBlock Text="LÝ DO LỄ TÂN ĐỀ XUẤT" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,4" />
+                            <Border Background="{DynamicResource Theme.WarningBg}" BorderBrush="{DynamicResource Theme.WarningBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding SelectedRequest.Reason}" FontSize="12" Foreground="{DynamicResource Theme.WarningFg}" TextWrapping="Wrap" LineHeight="17" />
+                            </Border>
+
+                            <!-- BR-06 Arithmetic Breakdown -->
+                            <TextBlock Text="CHI TIẾT THANH TOÁN (BR-06)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" Margin="0,0,0,4" />
+                            <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.GrossTotalDisplay}" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="Tổng chi phí gốc" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.InsuranceAmountDisplay}" FontSize="12" Foreground="{DynamicResource Theme.SuccessFg}" />
+                                        <TextBlock Text="BHYT chi trả" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.TierDiscountDisplay}" FontSize="12" Foreground="{DynamicResource Theme.AccentText}" />
+                                        <TextBlock Text="Ưu đãi hạng khách hàng" FontSize="12" Foreground="{DynamicResource Theme.TextSecondary}" />
+                                    </DockPanel>
+                                    <Border Height="1" Background="{DynamicResource Theme.SurfaceMuted}" Margin="0,0,0,6" />
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.PatientPayBeforeDisplay}" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="Còn lại trước giảm tay" FontSize="12" Foreground="{DynamicResource Theme.TextBody}" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.ProposedDiscountDisplay}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource Theme.DangerFg}" />
+                                        <TextBlock Text="Đề xuất giảm thủ công" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.DangerFg}" />
+                                    </DockPanel>
+                                    <Border Background="{DynamicResource Theme.SurfaceTinted}" CornerRadius="4" Padding="8,6">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedRequest.ProjectedPatientPayDisplay}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentText}" />
+                                            <TextBlock Text="BN trả sau duyệt" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Theme.TextPrimary}" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Optional approval note when pending -->
+                            <StackPanel Visibility="{Binding CanDecideSelected, Converter={StaticResource WhenTrue}}">
+                                <TextBlock Text="GHI CHÚ PHÊ DUYỆT (TÙY CHỌN)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding ApprovalNote, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource Clinic.TextBox}"
+                                         Height="54" Padding="8,6" FontSize="12"
+                                         AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+                            </StackPanel>
+
+                            <!-- Audit result when already decided -->
+                            <Border Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="6" Padding="10,8"
+                                    Visibility="{Binding HasReviewHistory, Converter={StaticResource WhenTrue}}">
+                                <StackPanel>
+                                    <TextBlock Text="KẾT QUẢ XỬ LÝ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,0,0,4" />
+                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource Theme.TextBody}">
+                                        <Run Text="Người duyệt: " /><Run Text="{Binding SelectedRequest.ReviewedByName, Mode=OneWay}" FontWeight="SemiBold" />
+                                    </TextBlock>
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,2,0,4">
+                                        <Run Text="Thời gian: " /><Run Text="{Binding SelectedRequest.ReviewedAtDisplay, Mode=OneWay}" /><Run Text=" · Hóa đơn: " /><Run Text="{Binding SelectedRequest.InvoiceStatusDisplay, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding SelectedRequest.ReviewNote}" FontSize="11.5" Foreground="{DynamicResource Theme.TextPrimary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -11,9 +11,9 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         UseLayoutRounding="True"
-        Background="#F1F5F9">
+        Background="{DynamicResource Theme.SurfaceMuted}">
     <DockPanel>
-        <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="16,10">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="0,0,0,1" Padding="16,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="Đóng" Style="{StaticResource Clinic.Button.Secondary}"
@@ -22,9 +22,9 @@
                             Height="32" MinHeight="32" MinWidth="136" Click="OnPrintClicked" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="PreviewTitleText" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="#0B1C30" />
+                    <TextBlock x:Name="PreviewTitleText" Style="{StaticResource Clinic.Text.BodyStrong}" Foreground="{DynamicResource Theme.TextPrimary}" />
                     <TextBlock Text="Chọn máy in vật lý hoặc 'Microsoft Print to PDF' để xuất file PDF (NFR-08)."
-                               Style="{StaticResource Clinic.Text.Caption}" Foreground="#475569" Margin="0,2,0,0" />
+                               Style="{StaticResource Clinic.Text.Caption}" Foreground="{DynamicResource Theme.TextSecondary}" Margin="0,2,0,0" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -34,6 +34,6 @@
                                   IsToolBarVisible="True"
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Auto"
-                                  Background="#E2E8F0" />
+                                  Background="{DynamicResource Theme.SurfaceMuted}" />
     </DockPanel>
 </Window>
