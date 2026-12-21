@@ -18,5 +18,6 @@ namespace ClinicManagement.App.Models
         public int? ApprovedBy { get; set; }
         public Account? ApprovedByAccount { get; set; } 
         public string Status { get; set; } = string.Empty;
+        public string ChangeRequestReason { get; set; } = string.Empty;
     }
 }

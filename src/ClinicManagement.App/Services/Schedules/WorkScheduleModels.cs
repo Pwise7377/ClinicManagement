@@ -6,6 +6,14 @@ public static class WorkShiftStatuses
     public const string Approved = "Đã duyệt";
     public const string Rejected = "Từ chối";
     public const string ChangeRequested = "Yêu cầu đổi/hủy";
+
+    // Ca "còn hiệu lực" (BR-16): đã được Admin duyệt và chưa bị hủy. Ca đang chờ xử lý yêu cầu đổi/hủy vẫn còn hiệu lực
+    // cho tới khi Admin duyệt hủy (SCH-07). Dùng chung cho ma trận lịch, kiểm tra BR-02 khi đặt lịch hẹn...
+    public static IReadOnlyList<string> EffectiveStatuses { get; } = [Approved, ChangeRequested];
+
+    public static bool IsEffective(string? status) =>
+        string.Equals(status, Approved, StringComparison.Ordinal)
+        || string.Equals(status, ChangeRequested, StringComparison.Ordinal);
 }
 
 public static class AvailabilityStatuses
