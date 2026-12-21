@@ -66,6 +66,18 @@ public sealed class AuthService : IAuthService
                     "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
             }
 
+            // Khóa ở bên nào (tài khoản hoặc hồ sơ nhân sự gắn kèm) cũng chặn đăng nhập.
+            var personnelLocked = account.Doctor is { IsActive: false }
+                || await dbContext.StaffMembers
+                    .AsNoTracking()
+                    .AnyAsync(s => s.AccountId == account.AccountId && !s.IsActive, cancellationToken);
+            if (personnelLocked)
+            {
+                return AuthResult.Failure(
+                    AuthFailureReason.AccountInactive,
+                    "Hồ sơ nhân sự gắn với tài khoản này đã bị khóa. Vui lòng liên hệ quản trị viên.");
+            }
+
             if (!AccountRoles.TryParseShellRole(account.Role, out var shellRole))
             {
                 return AuthResult.Failure(

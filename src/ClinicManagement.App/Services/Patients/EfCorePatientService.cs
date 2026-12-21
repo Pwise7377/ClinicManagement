@@ -142,7 +142,7 @@ public sealed class EfCorePatientService : IPatientService
             {
                 v.VisitId,
                 v.Appointment.StartTime,
-                DoctorName = v.Appointment.Doctor.Account.FullName,
+                DoctorName = v.Appointment.Doctor.FullName,
                 SpecialtyName = v.Appointment.Doctor.Specialty.Name,
                 v.FollowUpDate
             })

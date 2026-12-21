@@ -42,7 +42,7 @@ public partial class App : Application
     {
         _sessionContext = new SessionContext();
         _passwordHasher = new Pbkdf2PasswordHasher();
-        _accountSeeder = new AccountSeeder(CreateDbContext, _passwordHasher);
+        _accountSeeder = new StaffProfileSeeder(new AccountSeeder(CreateDbContext, _passwordHasher), CreateDbContext);
         _authorizationService = new AuthorizationService(_sessionContext);
         _authService = new AuthService(CreateDbContext, _passwordHasher, _sessionContext, _accountSeeder);
         _notificationService = new JsonNotificationService();
@@ -68,7 +68,7 @@ public partial class App : Application
             new EfCoreDashboardService(CreateDbContext, _authorizationService),
             new InMemoryDashboardService(_authorizationService));
         var catalogService = new EfCoreClinicCatalogService(CreateDbContext, _authorizationService);
-        var staffService = new InMemoryStaffManagementService(_authorizationService);
+        var staffService = new EfCoreStaffManagementService(CreateDbContext, _authorizationService, _sessionContext);
         var workScheduleService = new InMemoryWorkScheduleService(_sessionContext, _authorizationService, _notificationService);
         var financeService = new InMemoryFinanceService(_authorizationService, _notificationService);
 

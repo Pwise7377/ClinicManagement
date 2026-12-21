@@ -49,3 +49,6 @@ Desktop.ini
 # Claude Code local
 .claude/settings.local.json
 /dotnet-tools.json
+
+# Claude Code project memory (local only)
+CLAUDE.md

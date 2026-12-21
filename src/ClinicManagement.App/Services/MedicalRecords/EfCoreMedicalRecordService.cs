@@ -111,7 +111,7 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
                 allergies.Count > 0,
                 allergies.Count == 0 ? string.Empty : string.Join(", ", allergies),
                 a.DoctorId,
-                a.Doctor.Account.FullName,
+                a.Doctor.FullName,
                 a.Doctor.Specialty.Name,
                 a.StartTime,
                 a.EndTime,
@@ -151,7 +151,7 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
         return new DoctorQueueSummary(
             date,
             doctor.DoctorId,
-            doctor.Account.FullName,
+            doctor.FullName,
             doctor.Specialty.Name,
             totalCount,
             waitingCount,
@@ -239,8 +239,8 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             activeCard is not null && activeCard.ExpiryDate >= today,
             allergies,
             appointment.DoctorId,
-            appointment.Doctor.AccountId,
-            appointment.Doctor.Account.FullName,
+            appointment.Doctor.AccountId ?? 0,
+            appointment.Doctor.FullName,
             appointment.Doctor.Specialty.Name,
             appointment.StartTime,
             appointment.EndTime,
@@ -413,7 +413,7 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             .Select(v => new VisitAdministrativeSummary(
                 v.VisitId,
                 DateOnly.FromDateTime(v.Appointment.StartTime),
-                v.Appointment.Doctor.Account.FullName,
+                v.Appointment.Doctor.FullName,
                 v.Appointment.Doctor.Specialty.Name,
                 v.FollowUpDate))
             .ToListAsync(cancellationToken);
@@ -443,7 +443,7 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
                 v.Appointment.Patient.FullName,
                 v.Appointment.Patient.Phone,
                 DateOnly.FromDateTime(v.Appointment.StartTime),
-                v.Appointment.Doctor.Account.FullName,
+                v.Appointment.Doctor.FullName,
                 v.Appointment.Doctor.Specialty.Name,
                 v.FollowUpDate!.Value))
             .ToListAsync(cancellationToken);
@@ -543,8 +543,8 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             FormatPatientCode(appointment.PatientId),
             appointment.Patient.FullName,
             appointment.DoctorId,
-            appointment.Doctor.AccountId,
-            appointment.Doctor.Account.FullName,
+            appointment.Doctor.AccountId ?? 0,
+            appointment.Doctor.FullName,
             appointment.Doctor.Specialty.Name,
             appointment.StartTime,
             appointment.Reason,

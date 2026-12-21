@@ -116,8 +116,8 @@ public sealed class EfCoreDashboardService : IDashboardService
             .AsNoTracking()
             .Select(d => new DoctorRow(
                 d.DoctorId,
-                d.Account.FullName,
-                d.Account.IsActive,
+                d.FullName,
+                d.IsActive,
                 d.SpecialtyId,
                 d.Specialty.Name))
             .ToListAsync(cancellationToken);

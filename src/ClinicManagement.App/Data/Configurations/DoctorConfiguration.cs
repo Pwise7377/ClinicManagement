@@ -12,6 +12,9 @@ public class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
 
         builder.HasKey(x => x.DoctorId);
 
+        builder.Property(x => x.FullName).HasMaxLength(100).IsRequired();
+        builder.Property(x => x.Phone).HasMaxLength(15).IsUnicode(false).IsRequired();
+
         builder.Property(x => x.BaseSalary).HasPrecision(18, 0);
         builder.Property(x => x.RevenueShareRate).HasPrecision(5, 2);
 
@@ -20,6 +23,9 @@ public class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
             .WithOne(a => a.Doctor)
             .HasForeignKey<Doctor>(x => x.AccountId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Một tài khoản chỉ gắn cho một bác sĩ (AccountId null = chưa gắn; SQL Server dùng filtered index IS NOT NULL)
+        builder.HasIndex(x => x.AccountId).IsUnique();
 
         builder.HasOne(x => x.Specialty)
             .WithMany(s => s.Doctors)

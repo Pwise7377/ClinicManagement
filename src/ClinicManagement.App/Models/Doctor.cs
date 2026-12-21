@@ -4,8 +4,14 @@ public class Doctor
 {
     public int DoctorId {  get; set; }
     
-    public int AccountId { get; set; }
-    public Account Account { get; set; } = null!;
+    // Hồ sơ nhân sự: tài khoản đăng nhập chỉ là tùy chọn (AccountId null = chưa gắn tài khoản)
+    public int? AccountId { get; set; }
+    public Account? Account { get; set; }
+
+    public string FullName { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public int SpecialtyId { get; set; }
     public Specialty Specialty { get; set; } = null!;
