@@ -128,12 +128,29 @@ namespace ClinicManagement.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DoctorId"));
 
-                    b.Property<int>("AccountId")
+                    b.Property<int?>("AccountId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("BaseSalary")
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(15)");
 
                     b.Property<decimal>("RevenueShareRate")
                         .HasPrecision(5, 2)
@@ -145,7 +162,8 @@ namespace ClinicManagement.App.Migrations
                     b.HasKey("DoctorId");
 
                     b.HasIndex("AccountId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[AccountId] IS NOT NULL");
 
                     b.HasIndex("SpecialtyId");
 
@@ -839,6 +857,56 @@ namespace ClinicManagement.App.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ClinicManagement.App.Models.StaffMember", b =>
+                {
+                    b.Property<int>("StaffId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StaffId"));
+
+                    b.Property<int?>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(15)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("StaffId");
+
+                    b.HasIndex("AccountId")
+                        .IsUnique()
+                        .HasFilter("[AccountId] IS NOT NULL");
+
+                    b.ToTable("StaffMember", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_StaffMember_Role", "[Role] IN ('Admin', 'Receptionist')");
+                        });
+                });
+
             modelBuilder.Entity("ClinicManagement.App.Models.StockEntry", b =>
                 {
                     b.Property<int>("EntryId")
@@ -1007,8 +1075,7 @@ namespace ClinicManagement.App.Migrations
                     b.HasOne("ClinicManagement.App.Models.Account", "Account")
                         .WithOne("Doctor")
                         .HasForeignKey("ClinicManagement.App.Models.Doctor", "AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ClinicManagement.App.Models.Specialty", "Specialty")
                         .WithMany("Doctors")
@@ -1134,6 +1201,16 @@ namespace ClinicManagement.App.Migrations
                     b.Navigation("Medicine");
 
                     b.Navigation("Prescription");
+                });
+
+            modelBuilder.Entity("ClinicManagement.App.Models.StaffMember", b =>
+                {
+                    b.HasOne("ClinicManagement.App.Models.Account", "Account")
+                        .WithOne()
+                        .HasForeignKey("ClinicManagement.App.Models.StaffMember", "AccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Account");
                 });
 
             modelBuilder.Entity("ClinicManagement.App.Models.StockEntry", b =>

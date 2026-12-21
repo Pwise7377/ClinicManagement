@@ -17,7 +17,7 @@ public class ClinicDbContext : DbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ClinicDbContext).Assembly);
     }
 
-    // DbSet 19 entities
+    // DbSet 20 entities
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<Doctor> Doctors => Set<Doctor>();
@@ -34,6 +34,7 @@ public class ClinicDbContext : DbContext
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Specialty> Specialties => Set<Specialty>();
     public DbSet<StockEntry> StockEntries => Set<StockEntry>();
+    public DbSet<StaffMember> StaffMembers => Set<StaffMember>();
     public DbSet<Visit> Visits => Set<Visit>();
     public DbSet<VisitService> VisitServices => Set<VisitService>();
     public DbSet<WorkShift> WorkShifts => Set<WorkShift>();
