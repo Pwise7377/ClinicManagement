@@ -67,7 +67,7 @@ public partial class App : Application
         var dashboardService = new SmartDashboardService(
             new EfCoreDashboardService(CreateDbContext, _authorizationService),
             new InMemoryDashboardService(_authorizationService));
-        var catalogService = new InMemoryClinicCatalogService(_authorizationService);
+        var catalogService = new EfCoreClinicCatalogService(CreateDbContext, _authorizationService);
         var staffService = new InMemoryStaffManagementService(_authorizationService);
         var workScheduleService = new InMemoryWorkScheduleService(_sessionContext, _authorizationService, _notificationService);
         var financeService = new InMemoryFinanceService(_authorizationService, _notificationService);
