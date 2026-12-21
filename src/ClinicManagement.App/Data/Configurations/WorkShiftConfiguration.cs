@@ -8,11 +8,16 @@ public class WorkShiftConfiguration : IEntityTypeConfiguration<WorkShift>
 {
     public void Configure(EntityTypeBuilder<WorkShift> builder)
     {
-        builder.ToTable("WorkShift");
+        builder.ToTable("WorkShift", t =>
+            t.HasCheckConstraint("CK_WorkShift_TimeRange", "[EndTime] > [StartTime]"));
 
         builder.HasKey(x => x.ShiftId);
 
         builder.Property(x => x.Status).HasMaxLength(20).IsRequired();
+        builder.Property(x => x.ChangeRequestReason).HasMaxLength(200).IsRequired();
+
+        // Tra cứu ca theo bác sĩ + ngày (ma trận tuần, kiểm tra chồng giờ SCH-04, đếm lịch hẹn trong ca)
+        builder.HasIndex(x => new { x.DoctorId, x.WorkDate });
 
         // 3 FK
         // Relationship WorkShift n-1 Doctor

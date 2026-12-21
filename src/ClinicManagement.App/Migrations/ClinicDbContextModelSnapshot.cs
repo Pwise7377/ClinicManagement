@@ -189,6 +189,16 @@ namespace ClinicManagement.App.Migrations
                     b.Property<TimeOnly>("EndTime")
                         .HasColumnType("time");
 
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("RejectReason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<TimeOnly>("StartTime")
                         .HasColumnType("time");
 
@@ -202,9 +212,12 @@ namespace ClinicManagement.App.Migrations
 
                     b.HasKey("AvailabilityId");
 
-                    b.HasIndex("DoctorId");
+                    b.HasIndex("DoctorId", "WorkDate");
 
-                    b.ToTable("DoctorAvailability", (string)null);
+                    b.ToTable("DoctorAvailability", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DoctorAvailability_TimeRange", "[EndTime] > [StartTime]");
+                        });
                 });
 
             modelBuilder.Entity("ClinicManagement.App.Models.InsuranceCard", b =>
@@ -1023,6 +1036,11 @@ namespace ClinicManagement.App.Migrations
                     b.Property<int?>("AvailabilityId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ChangeRequestReason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int>("DoctorId")
                         .HasColumnType("int");
 
@@ -1046,9 +1064,12 @@ namespace ClinicManagement.App.Migrations
 
                     b.HasIndex("AvailabilityId");
 
-                    b.HasIndex("DoctorId");
+                    b.HasIndex("DoctorId", "WorkDate");
 
-                    b.ToTable("WorkShift", (string)null);
+                    b.ToTable("WorkShift", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WorkShift_TimeRange", "[EndTime] > [StartTime]");
+                        });
                 });
 
             modelBuilder.Entity("ClinicManagement.App.Models.Appointment", b =>
