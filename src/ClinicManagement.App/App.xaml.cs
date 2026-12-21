@@ -69,7 +69,7 @@ public partial class App : Application
             new InMemoryDashboardService(_authorizationService));
         var catalogService = new EfCoreClinicCatalogService(CreateDbContext, _authorizationService);
         var staffService = new EfCoreStaffManagementService(CreateDbContext, _authorizationService, _sessionContext);
-        var workScheduleService = new InMemoryWorkScheduleService(_sessionContext, _authorizationService, _notificationService);
+        var workScheduleService = new EfCoreWorkScheduleService(CreateDbContext, _authorizationService, _sessionContext, _notificationService);
         var financeService = new InMemoryFinanceService(_authorizationService, _notificationService);
 
         _dialogService = new ClinicDialogService(() => MainWindow, _sessionContext);
