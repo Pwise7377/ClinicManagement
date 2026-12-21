@@ -9,5 +9,6 @@
 
         public int Quantity { get; set; }
         public DateTime ReceivedAt { get; set; } = DateTime.Now;
+        public string Note { get; set; } = string.Empty;
     }
 }

@@ -377,6 +377,12 @@ namespace ClinicManagement.App.Migrations
                     b.Property<bool>("IsInsuranceCovered")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("LastRestockedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LowStockThreshold")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -405,6 +411,7 @@ namespace ClinicManagement.App.Migrations
                             ActiveIngredient = "Paracetamol",
                             IsActive = true,
                             IsInsuranceCovered = true,
+                            LowStockThreshold = 100,
                             Name = "Paracetamol 500mg",
                             Price = 2000m,
                             StockQuantity = 1000,
@@ -416,6 +423,7 @@ namespace ClinicManagement.App.Migrations
                             ActiveIngredient = "Amoxicillin",
                             IsActive = true,
                             IsInsuranceCovered = true,
+                            LowStockThreshold = 50,
                             Name = "Amoxicillin 500mg",
                             Price = 5000m,
                             StockQuantity = 500,
@@ -427,6 +435,7 @@ namespace ClinicManagement.App.Migrations
                             ActiveIngredient = "Omeprazole",
                             IsActive = true,
                             IsInsuranceCovered = false,
+                            LowStockThreshold = 40,
                             Name = "Omeprazole 20mg",
                             Price = 8000m,
                             StockQuantity = 300,
@@ -438,6 +447,7 @@ namespace ClinicManagement.App.Migrations
                             ActiveIngredient = "Ascorbic Acid",
                             IsActive = true,
                             IsInsuranceCovered = false,
+                            LowStockThreshold = 200,
                             Name = "Vitamin C 500mg",
                             Price = 1000m,
                             StockQuantity = 2000,
@@ -449,6 +459,7 @@ namespace ClinicManagement.App.Migrations
                             ActiveIngredient = "Loratadine",
                             IsActive = true,
                             IsInsuranceCovered = true,
+                            LowStockThreshold = 40,
                             Name = "Loratadine 10mg",
                             Price = 3000m,
                             StockQuantity = 400,
@@ -653,6 +664,20 @@ namespace ClinicManagement.App.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ServiceId"));
 
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasDefaultValue("");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -676,6 +701,8 @@ namespace ClinicManagement.App.Migrations
                         new
                         {
                             ServiceId = 1,
+                            Category = "Xét nghiệm",
+                            Description = "",
                             IsActive = true,
                             IsInsuranceCovered = true,
                             Name = "Xét nghiệm máu tổng quát",
@@ -684,6 +711,8 @@ namespace ClinicManagement.App.Migrations
                         new
                         {
                             ServiceId = 2,
+                            Category = "Chẩn đoán hình ảnh",
+                            Description = "",
                             IsActive = true,
                             IsInsuranceCovered = true,
                             Name = "Siêu âm ổ bụng",
@@ -692,6 +721,8 @@ namespace ClinicManagement.App.Migrations
                         new
                         {
                             ServiceId = 3,
+                            Category = "Chẩn đoán hình ảnh",
+                            Description = "",
                             IsActive = true,
                             IsInsuranceCovered = true,
                             Name = "Chụp X-quang ngực",
@@ -700,6 +731,8 @@ namespace ClinicManagement.App.Migrations
                         new
                         {
                             ServiceId = 4,
+                            Category = "Chẩn đoán hình ảnh",
+                            Description = "",
                             IsActive = true,
                             IsInsuranceCovered = true,
                             Name = "Điện tâm đồ",
@@ -708,6 +741,8 @@ namespace ClinicManagement.App.Migrations
                         new
                         {
                             ServiceId = 5,
+                            Category = "Khám chuyên sâu",
+                            Description = "",
                             IsActive = true,
                             IsInsuranceCovered = false,
                             Name = "Khám tai mũi họng",
@@ -727,8 +762,22 @@ namespace ClinicManagement.App.Migrations
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasDefaultValue("");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<string>("LeadDoctorName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -747,35 +796,45 @@ namespace ClinicManagement.App.Migrations
                         {
                             SpecialtyId = 1,
                             ConsultationFee = 200000m,
+                            Description = "",
                             IsActive = true,
+                            LeadDoctorName = "",
                             Name = "Nội tổng quát"
                         },
                         new
                         {
                             SpecialtyId = 2,
                             ConsultationFee = 250000m,
+                            Description = "",
                             IsActive = true,
+                            LeadDoctorName = "",
                             Name = "Nhi khoa"
                         },
                         new
                         {
                             SpecialtyId = 3,
                             ConsultationFee = 350000m,
+                            Description = "",
                             IsActive = true,
+                            LeadDoctorName = "",
                             Name = "Tim mạch"
                         },
                         new
                         {
                             SpecialtyId = 4,
                             ConsultationFee = 250000m,
+                            Description = "",
                             IsActive = true,
+                            LeadDoctorName = "",
                             Name = "Răng-Hàm-Mặt"
                         },
                         new
                         {
                             SpecialtyId = 5,
                             ConsultationFee = 250000m,
+                            Description = "",
                             IsActive = true,
+                            LeadDoctorName = "",
                             Name = "Mắt"
                         });
                 });
@@ -790,6 +849,13 @@ namespace ClinicManagement.App.Migrations
 
                     b.Property<int>("MedicineId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasDefaultValue("");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
