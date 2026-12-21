@@ -8,8 +8,10 @@ public class Medicine
     public string Unit { get; set; } = string.Empty;
     public decimal Price { get; set;  }
     public int StockQuantity { get; set;  }
+    public int LowStockThreshold { get; set; } = 30;
     public bool IsInsuranceCovered { get; set; }
     public bool IsActive { get; set; } = true;
+    public DateTime? LastRestockedAt { get; set; }
 
     // FK
     public ICollection<PrescriptionDetail> PrescriptionDetails { get; set; } = new List<PrescriptionDetail>();
