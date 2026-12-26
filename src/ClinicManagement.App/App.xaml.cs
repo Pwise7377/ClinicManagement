@@ -56,7 +56,7 @@ public partial class App : Application
             _authorizationService);
         var patientService = new EfCorePatientService(CreateDbContext, _authorizationService);
         var insuranceLookupService = new MockInsuranceLookupService();
-        var appointmentService = new InMemoryAppointmentService(_authorizationService);
+        var appointmentService = new EfCoreAppointmentService(CreateDbContext, _authorizationService, _sessionContext);
         var billingService = new InMemoryBillingService(_authorizationService, _notificationService);
         var medicalRecordService = new SmartMedicalRecordService(
             new EfCoreMedicalRecordService(CreateDbContext, _sessionContext, _authorizationService),
