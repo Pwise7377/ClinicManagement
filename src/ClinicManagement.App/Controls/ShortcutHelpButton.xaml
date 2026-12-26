@@ -1,6 +1,7 @@
 <UserControl x:Class="ClinicManagement.App.Controls.ShortcutHelpButton"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClinicManagement.App.Controls"
              x:Name="Root"
              Focusable="False">
     <UserControl.Resources>
@@ -37,6 +38,7 @@
 
         <Popup x:Name="HelpPopup"
                PlacementTarget="{Binding ElementName=TriggerButton}"
+               controls:PopupToggle.Trigger="{Binding ElementName=TriggerButton}"
                Placement="Bottom"
                HorizontalOffset="{Binding PopupHorizontalOffset, ElementName=Root}"
                VerticalOffset="6"

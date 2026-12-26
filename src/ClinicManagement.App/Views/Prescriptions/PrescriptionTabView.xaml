@@ -1,6 +1,7 @@
 <UserControl x:Class="ClinicManagement.App.Views.Prescriptions.PrescriptionTabView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ClinicManagement.App.Controls"
              Language="vi-VN"
              Focusable="False">
     <UserControl.Resources>
@@ -155,7 +156,7 @@
                                              FontSize="12.5" Padding="2,0,4,0" VerticalContentAlignment="Center"
                                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                              GotKeyboardFocus="OnSearchInputFocused"
-                                             PreviewMouseLeftButtonDown="OnSearchInputMouseDown"
+                                             PreviewMouseLeftButtonUp="OnSearchInputMouseUp"
                                              PreviewKeyDown="OnSearchInputKeyDown"
                                              AutomationProperties.Name="Tìm thuốc theo tên hoặc hoạt chất" />
                                     <TextBlock Text="Nhập tên thuốc hoặc hoạt chất để chọn nhanh..."
@@ -184,6 +185,7 @@
                         <!-- Interactive Suggestion Dropdown -->
                         <Popup x:Name="MedicinePopup"
                                PlacementTarget="{Binding ElementName=MedicineSearchBorder}"
+                               controls:PopupToggle.Trigger="{Binding ElementName=MedicineSearchBorder}"
                                Placement="Bottom"
                                VerticalOffset="3"
                                StaysOpen="False"

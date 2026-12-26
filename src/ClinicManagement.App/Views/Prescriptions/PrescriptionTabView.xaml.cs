@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using ClinicManagement.App.ViewModels.Prescriptions;
 
 namespace ClinicManagement.App.Views.Prescriptions;
@@ -24,19 +25,16 @@ public partial class PrescriptionTabView : UserControl
 
     private void OnSearchInputFocused(object sender, KeyboardFocusChangedEventArgs e)
     {
-        if (DataContext is PrescriptionTabViewModel vm)
+        // Đang nhấn chuột thì để OnSearchInputMouseUp mở: ô nhập giữ chuột lúc nhấn sẽ làm danh sách tự đóng ngay.
+        if (Mouse.LeftButton != MouseButtonState.Pressed && DataContext is PrescriptionTabViewModel vm)
         {
             vm.OpenMedicineSuggestions();
         }
     }
 
-    private void OnSearchInputMouseDown(object sender, MouseButtonEventArgs e)
-    {
-        if (DataContext is PrescriptionTabViewModel vm)
-        {
-            vm.OpenMedicineSuggestions();
-        }
-    }
+    // Chờ ô nhập nhả chuột xong rồi mới mở, để danh sách nhận được cú click ra ngoài và tự đóng đúng lúc.
+    private void OnSearchInputMouseUp(object sender, MouseButtonEventArgs e) =>
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => (DataContext as PrescriptionTabViewModel)?.OpenMedicineSuggestions());
 
     private void OnToggleDropdownClicked(object sender, RoutedEventArgs e)
     {
