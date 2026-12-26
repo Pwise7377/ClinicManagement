@@ -36,7 +36,11 @@
     <Style TargetType="ToolTip" BasedOn="{StaticResource Clinic.FontDefaults}" />
     <Style TargetType="DatePickerTextBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
     <Style TargetType="Calendar" BasedOn="{StaticResource Clinic.FontDefaults}" />
-    <Style TargetType="TextBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
+    <!-- TextBox does not inherit Foreground from its parent; without this it stays black in dark mode. -->
+    <Style TargetType="TextBox" BasedOn="{StaticResource Clinic.FontDefaults}">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.TextPrimary}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Theme.TextPrimary}" />
+    </Style>
     <Style TargetType="PasswordBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
     <Style TargetType="ComboBox" BasedOn="{StaticResource Clinic.FontDefaults}" />
     <Style TargetType="DatePicker" BasedOn="{StaticResource Clinic.FontDefaults}" />
