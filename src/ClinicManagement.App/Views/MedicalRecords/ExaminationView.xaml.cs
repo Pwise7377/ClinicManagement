@@ -85,6 +85,11 @@ public partial class ExaminationView : UserControl
                 QueueSearchInput.SelectAll();
                 e.Handled = true;
             }
+            else if (vm.IsExamView && vm.IsServicesTab)
+            {
+                ServicesTab.FocusServiceSearch();
+                e.Handled = true;
+            }
             else if (vm.IsExamView && vm.IsPrescriptionTab)
             {
                 PrescriptionTab.FocusMedicineSearch();
