@@ -574,8 +574,9 @@ public partial class CreateAppointmentViewModel : ObservableObject, INotifyDataE
     private static IReadOnlyList<TimeSlotOption> BuildTimeSlots()
     {
         var slots = new List<TimeSlotOption>();
-        var current = new TimeOnly(7, 30);
-        var last = new TimeOnly(16, 45);
+        // Ca do Admin xếp có thể bắt đầu/kết thúc ở bất kỳ giờ nào; tính hợp lệ do slot của bác sĩ quyết định, không phải danh sách này.
+        var current = new TimeOnly(6, 0);
+        var last = new TimeOnly(21, 45);
         while (current <= last)
         {
             slots.Add(new TimeSlotOption(current));

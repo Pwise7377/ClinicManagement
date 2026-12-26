@@ -611,7 +611,10 @@ public partial class AppointmentsViewModel : ObservableObject
 
             IsDayEmpty = DayAppointments.Count == 0;
 
-            RebuildWeekGrid(startDate, anchor, viewModels);
+            var freeWindows = IsWeekView
+                ? await LoadFreeWindowsAsync(anchor, startDate, endDate)
+                : [];
+            RebuildWeekGrid(startDate, anchor, viewModels, freeWindows);
 
             SelectedAppointment = viewModels.FirstOrDefault(x => x.AppointmentId == previousSelectedId)
                 ?? viewModels.FirstOrDefault();
@@ -645,7 +648,40 @@ public partial class AppointmentsViewModel : ObservableObject
         }
     }
 
-    private void RebuildWeekGrid(DateOnly weekStart, DateOnly selectedAnchor, List<AppointmentItemViewModel> weekItems)
+    // Khung "trống" trên lưới tuần chỉ có ý nghĩa khi có ít nhất một bác sĩ (theo bộ lọc hiện tại) đang trong ca và chưa kín lịch.
+    // Chỉ tải cho ngày đang chọn và hôm nay, vì chỉ hai ngày này được tô gợi ý khung trống.
+    private async Task<Dictionary<DateOnly, List<(TimeOnly Start, TimeOnly End)>>> LoadFreeWindowsAsync(
+        DateOnly anchor,
+        DateOnly weekStart,
+        DateOnly weekEnd)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var doctors = _lookups.Doctors
+            .Where(d => (SelectedSpecialtyFilter?.SpecialtyId is not { } specialtyId || d.SpecialtyId == specialtyId)
+                        && (SelectedDoctorFilter?.DoctorId is not { } doctorId || d.DoctorId == doctorId))
+            .ToList();
+
+        var windows = new Dictionary<DateOnly, List<(TimeOnly Start, TimeOnly End)>>();
+        foreach (var date in new[] { anchor, today }.Distinct().Where(d => d >= today && d >= weekStart && d <= weekEnd))
+        {
+            var list = new List<(TimeOnly Start, TimeOnly End)>();
+            foreach (var doctor in doctors)
+            {
+                var slots = await _appointmentService.GetDoctorScheduleSlotsAsync(doctor.DoctorId, date);
+                list.AddRange(slots.Where(s => s.IsAvailable).Select(s => (s.StartTime, s.EndTime)));
+            }
+
+            windows[date] = list;
+        }
+
+        return windows;
+    }
+
+    private void RebuildWeekGrid(
+        DateOnly weekStart,
+        DateOnly selectedAnchor,
+        List<AppointmentItemViewModel> weekItems,
+        IReadOnlyDictionary<DateOnly, List<(TimeOnly Start, TimeOnly End)>> freeWindows)
     {
         WeekDayHeaders.Clear();
         WeekTimeRows.Clear();
@@ -657,6 +693,13 @@ public partial class AppointmentsViewModel : ObservableObject
         }
 
         var today = DateOnly.FromDateTime(DateTime.Today);
+        var earliestStartToday = TimeOnly.FromDateTime(DateTime.Now.AddMinutes(-5));
+
+        bool HasFreeDoctor(DateOnly date, TimeOnly start) =>
+            (date > today || start >= earliestStartToday)
+            && freeWindows.TryGetValue(date, out var windows)
+            && windows.Any(w => w.Start <= start && start.AddMinutes(20) <= w.End);
+
         var weekDates = Enumerable.Range(0, 7).Select(offset => weekStart.AddDays(offset)).ToList();
 
         foreach (var date in weekDates)
@@ -683,10 +726,10 @@ public partial class AppointmentsViewModel : ObservableObject
 
                     var isSelectedOrToday = date == selectedAnchor || date == today;
                     var isNotPast = date >= today;
-                    var isFreeHighlight = matching.Count == 0 && isSelectedOrToday && isNotPast && date.DayOfWeek != DayOfWeek.Sunday;
+                    var isFreeHighlight = matching.Count == 0 && isSelectedOrToday && isNotPast && HasFreeDoctor(date, slot.Start);
                     var freeChip = isFreeHighlight ? new FreeSlotChip(date, slot.Start, 20) : null;
 
-                    if (date == selectedAnchor && matching.Count == 0 && date >= today && date.DayOfWeek != DayOfWeek.Sunday)
+                    if (date == selectedAnchor && matching.Count == 0 && date >= today && HasFreeDoctor(date, slot.Start))
                     {
                         AvailableSlotsForSelectedDay.Add(new FreeSlotChip(date, slot.Start, 20));
                     }
