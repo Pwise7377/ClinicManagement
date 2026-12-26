@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace ClinicManagement.App.ViewModels.Prescriptions;
 
 /// <summary>
-/// ViewModel for Tab 2 ("2. Kê đơn thuốc") inside the Doctor's Examination workspace (RX-01..RX-06, NFR-08).
+/// ViewModel for Tab 3 ("3. Kê đơn thuốc") inside the Doctor's Examination workspace (RX-01..RX-06, NFR-08).
 /// Cleanly separated from ExaminationViewModel so branch feature/prescriptions-backend only swaps IPrescriptionService.
 /// </summary>
 public partial class PrescriptionTabViewModel : ObservableObject

@@ -51,6 +51,13 @@ public sealed class SmartMedicalRecordService : IMedicalRecordService
         return await service.GetExaminationSessionAsync(appointmentId, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<OrderableServiceItem>> GetOrderableServicesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var service = await ResolveAsync(cancellationToken);
+        return await service.GetOrderableServicesAsync(cancellationToken);
+    }
+
     public async Task<SaveVisitResult> SaveVisitAsync(
         SaveVisitRequest request,
         CancellationToken cancellationToken = default)

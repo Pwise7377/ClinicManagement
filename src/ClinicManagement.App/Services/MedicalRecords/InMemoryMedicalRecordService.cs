@@ -16,6 +16,22 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
     private const string DefaultDoctorName = "BS. Nguyễn Văn An";
     private const string DefaultSpecialtyName = "Nội tổng quát";
 
+    // Danh mục mẫu khớp với các dịch vụ xuất hiện trong hồ sơ mẫu; DV11 đã ngưng để xem thử luật dịch vụ ngưng sử dụng.
+    private static readonly SampleCatalogService[] ServiceCatalog =
+    [
+        new(1, "Xét nghiệm công thức máu tổng quát", "Xét nghiệm", 150_000m, true, true),
+        new(2, "Nội soi tiêu hóa trên", "Khám chuyên sâu", 350_000m, true, true),
+        new(3, "Test hơi thở H. Pylori", "Xét nghiệm", 220_000m, false, true),
+        new(4, "Nội soi Tai Mũi Họng", "Khám chuyên sâu", 180_000m, true, true),
+        new(5, "Điện tâm đồ (ECG 12 chuyển đạo)", "Chẩn đoán hình ảnh", 120_000m, true, true),
+        new(6, "Siêu âm tim Doppler màu", "Chẩn đoán hình ảnh", 300_000m, true, true),
+        new(7, "Đo khúc xạ & soi đáy mắt", "Khám chuyên sâu", 150_000m, false, true),
+        new(8, "Bộ xét nghiệm mỡ máu (Lipid Panel)", "Xét nghiệm", 240_000m, true, true),
+        new(9, "Siêu âm ổ bụng", "Chẩn đoán hình ảnh", 200_000m, true, true),
+        new(10, "Chụp X-quang ngực", "Chẩn đoán hình ảnh", 180_000m, true, true),
+        new(11, "Test nhanh cúm A/B", "Xét nghiệm", 190_000m, false, false)
+    ];
+
     private readonly ISessionContext? _sessionContext;
     private readonly IAuthorizationService? _authorizationService;
     private readonly object _sync = new();
@@ -198,6 +214,26 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
         }
     }
 
+    public Task<IReadOnlyList<OrderableServiceItem>> GetOrderableServicesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        _authorizationService?.EnsureAuthorized(ClinicPermission.ViewCatalogAndInventory);
+
+        IReadOnlyList<OrderableServiceItem> result = ServiceCatalog
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Category, StringComparer.CurrentCulture)
+            .ThenBy(s => s.Name, StringComparer.CurrentCulture)
+            .Select(s => new OrderableServiceItem(
+                s.ServiceId,
+                VisitServiceRules.FormatServiceCode(s.ServiceId),
+                s.Name,
+                s.Category,
+                s.Price,
+                s.IsInsuranceCovered))
+            .ToList();
+        return Task.FromResult(result);
+    }
+
     public Task<SaveVisitResult> SaveVisitAsync(
         SaveVisitRequest request,
         CancellationToken cancellationToken = default)
@@ -217,6 +253,16 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
         if (diagnosis.Length == 0)
         {
             return Task.FromResult(SaveVisitResult.Failure("Vui lòng nhập chẩn đoán xác định bệnh."));
+        }
+
+        Dictionary<int, int>? requestedServices = null;
+        if (request.Services is not null)
+        {
+            var mergeError = VisitServiceRules.TryMerge(request.Services, out requestedServices);
+            if (mergeError is not null)
+            {
+                return Task.FromResult(SaveVisitResult.Failure(mergeError));
+            }
         }
 
         var currentDoctorId = ResolveCurrentDoctorId();
@@ -245,6 +291,13 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                         return Task.FromResult(SaveVisitResult.Failure("Ngày tái khám dự kiến không được nhỏ hơn ngày khám."));
                     }
 
+                    var standaloneServiceError = TryBuildServices(standalone, requestedServices, out var standaloneServices);
+                    if (standaloneServiceError is not null)
+                    {
+                        return Task.FromResult(SaveVisitResult.Failure(standaloneServiceError));
+                    }
+
+                    standalone.Services = standaloneServices;
                     standalone.Symptoms = symptoms;
                     standalone.Diagnosis = diagnosis;
                     standalone.Note = note;
@@ -274,6 +327,12 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
             }
 
             var existing = _visits.FirstOrDefault(v => v.AppointmentId == appointment.AppointmentId);
+            var serviceError = TryBuildServices(existing, requestedServices, out var services);
+            if (serviceError is not null)
+            {
+                return Task.FromResult(SaveVisitResult.Failure(serviceError));
+            }
+
             if (existing is null)
             {
                 existing = new SampleVisit
@@ -293,7 +352,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                     FollowUpDate = request.FollowUpDate,
                     CreatedAt = DateTime.Now,
                     PrescriptionItems = [],
-                    Services = [],
+                    Services = services,
                     InvoiceStatus = "Unpaid"
                 };
                 _visits.Add(existing);
@@ -304,6 +363,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                 existing.Diagnosis = diagnosis;
                 existing.Note = note;
                 existing.FollowUpDate = request.FollowUpDate;
+                existing.Services = services;
             }
 
             if (request.CompleteExamination)
@@ -430,6 +490,54 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
 
             return Task.FromResult(result);
         }
+    }
+
+    // Cùng luật với bản EF Core: dòng mới lấy giá danh mục, dòng đã có giữ giá cũ. Null = giữ nguyên danh sách.
+    private static string? TryBuildServices(
+        SampleVisit? visit,
+        IReadOnlyDictionary<int, int>? requested,
+        out List<VisitServiceItem> services)
+    {
+        services = visit?.Services ?? [];
+        var saved = services.ToDictionary(s => s.ServiceId);
+        var savedQuantities = saved.ToDictionary(pair => pair.Key, pair => pair.Value.Quantity);
+        if (requested is null || VisitServiceRules.IsSame(savedQuantities, requested))
+        {
+            return null;
+        }
+
+        var error = VisitServiceRules.ValidateChange(
+            savedQuantities,
+            requested,
+            VisitServiceRules.IsPaidInvoice(visit?.InvoiceStatus),
+            ServiceCatalog.ToDictionary(s => s.ServiceId, s => (s.Name, s.IsActive)));
+        if (error is not null)
+        {
+            return error;
+        }
+
+        services =
+        [
+            .. services
+                .Where(s => requested.ContainsKey(s.ServiceId))
+                .Select(s => s with { Quantity = requested[s.ServiceId] }),
+            .. requested
+                .Where(pair => !saved.ContainsKey(pair.Key))
+                .Select(pair => SampleService(pair.Key, pair.Value))
+        ];
+        return null;
+    }
+
+    private static VisitServiceItem SampleService(int serviceId, int quantity = 1)
+    {
+        var service = ServiceCatalog.Single(s => s.ServiceId == serviceId);
+        return new VisitServiceItem(
+            service.Name,
+            quantity,
+            service.Price,
+            service.ServiceId,
+            VisitServiceRules.FormatServiceCode(service.ServiceId),
+            service.IsInsuranceCovered);
     }
 
     private int ResolveCurrentDoctorId() => _sessionContext?.CurrentSession?.DoctorId ?? DefaultDoctorId;
@@ -643,7 +751,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                     new("Esomeprazole 40mg", "Viên", 14, "Uống 1 viên trước ăn sáng 30 phút"),
                     new("Gaviscon hỗn dịch", "Gói", 14, "Uống 1 gói sau ăn tối và trước khi ngủ")
                 ],
-                Services = [new("Nội soi tiêu hóa trên", 1, 350000m)],
+                Services = [SampleService(2)],
                 InvoiceId = 1, InvoiceStatus = "Unpaid"
             },
             // Past visits for BN0001 (includes visits by OTHER doctors to demonstrate REC-03 ownership lock!)
@@ -664,7 +772,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                     new("Omeprazole 20mg", "Viên", 28, "Sáng 1 viên, tối 1 viên trước ăn"),
                     new("Phosphalugel", "Gói", 20, "Uống 1 gói khi đau thượng vị")
                 ],
-                Services = [new("Test hơi thở H. Pylori", 1, 220000m)],
+                Services = [SampleService(3)],
                 InvoiceId = 80, InvoiceStatus = "Paid"
             },
             new()
@@ -684,7 +792,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                     new("Fexofenadine 180mg", "Viên", 10, "Uống 1 viên/ngày sau ăn tối"),
                     new("Xịt mũi Fluticasone", "Lọ", 1, "Xịt 1 nhát mỗi bên mũi buổi sáng")
                 ],
-                Services = [new("Nội soi Tai Mũi Họng", 1, 180000m)],
+                Services = [SampleService(4)],
                 InvoiceId = 62, InvoiceStatus = "Paid"
             },
             new()
@@ -700,7 +808,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                 CreatedAt = todayDt.AddDays(-180).AddHours(8).AddMinutes(50),
                 PrescriptionId = null,
                 PrescriptionItems = [],
-                Services = [new("Điện tâm đồ (ECG 12 chuyển đạo)", 1, 120000m)],
+                Services = [SampleService(5)],
                 InvoiceId = 41, InvoiceStatus = "Paid"
             },
 
@@ -718,7 +826,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                 CreatedAt = todayDt.AddHours(7).AddMinutes(48),
                 PrescriptionId = 302,
                 PrescriptionItems = [new("Magne B6", "Viên", 20, "Uống 1 viên sáng, 1 viên chiều sau ăn")],
-                Services = [new("Xét nghiệm công thức máu tổng quát", 1, 150000m)],
+                Services = [SampleService(1), SampleService(11, 2)],
                 InvoiceId = 2, InvoiceStatus = "Unpaid"
             },
             new()
@@ -734,7 +842,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                 CreatedAt = todayDt.AddDays(-28).AddHours(9).AddMinutes(20),
                 PrescriptionId = null,
                 PrescriptionItems = [],
-                Services = [new("Siêu âm tim Doppler màu", 1, 300000m)],
+                Services = [SampleService(6)],
                 InvoiceId = 71, InvoiceStatus = "Paid"
             },
             new()
@@ -772,7 +880,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                 CreatedAt = todayDt.AddDays(-14).AddHours(10).AddMinutes(20),
                 PrescriptionId = 304,
                 PrescriptionItems = [new("Natri Hyaluronate 0.1% (Nhỏ mắt)", "Lọ", 2, "Nhỏ 1 giọt mỗi mắt x 4 lần/ngày")],
-                Services = [new("Đo khúc xạ & soi đáy mắt", 1, 150000m)],
+                Services = [SampleService(7)],
                 InvoiceId = 75, InvoiceStatus = "Paid"
             },
             new()
@@ -808,7 +916,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                     new("Amlodipine 5mg", "Viên", 14, "Uống 1 viên buổi sáng sau ăn"),
                     new("Atorvastatin 10mg", "Viên", 14, "Uống 1 viên buổi tối trước khi ngủ")
                 ],
-                Services = [new("Bộ xét nghiệm mỡ máu (Lipid Panel)", 1, 240000m)],
+                Services = [SampleService(8)],
                 InvoiceId = 73, InvoiceStatus = "Paid"
             },
             new()
@@ -824,13 +932,21 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
                 CreatedAt = todayDt.AddDays(-18).AddHours(15).AddMinutes(20),
                 PrescriptionId = null,
                 PrescriptionItems = [],
-                Services = [new("Điện tâm đồ (ECG 12 chuyển đạo)", 1, 120000m)],
+                Services = [SampleService(5)],
                 InvoiceId = 70, InvoiceStatus = "Paid"
             }
         };
 
         return (appointments, visits);
     }
+
+    private sealed record SampleCatalogService(
+        int ServiceId,
+        string Name,
+        string Category,
+        decimal Price,
+        bool IsInsuranceCovered,
+        bool IsActive);
 
     private sealed record SamplePatient(
         int PatientId,
@@ -878,7 +994,7 @@ public sealed class InMemoryMedicalRecordService : IMedicalRecordService
         public DateTime CreatedAt { get; init; }
         public int? PrescriptionId { get; init; }
         public List<VisitPrescriptionItem> PrescriptionItems { get; init; } = [];
-        public List<VisitServiceItem> Services { get; init; } = [];
+        public List<VisitServiceItem> Services { get; set; } = [];
         public int? InvoiceId { get; init; }
         public string? InvoiceStatus { get; init; }
     }

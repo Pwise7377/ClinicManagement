@@ -22,7 +22,7 @@
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | Đăng nhập, Đổi MK, Quản lý tài khoản (`AUTH-01..05`) | `accounts` | Admin / All | Xong (NTP) | Xong (`AuthService`, `AccountManagementService`) | Đã hoàn thiện |
 | Hồ sơ bệnh án & Khám bệnh (`REC-01..07`) | `examination` | Doctor (+ Admin xem chi tiết) | Xong (NTP) | Xong (`EfCoreMedicalRecordService` + `Smart*`) | Tự bật SQL khi DB có `Appointment`/`Visit` |
-| Kê đơn thuốc & In đơn (`RX-01..06`) | `examination` (Tab 2) | Doctor | Xong (NTP) | Xong (`EfCorePrescriptionService` + `Smart*`) | Tự bật SQL khi DB có `Appointment`/`Visit` |
+| Kê đơn thuốc & In đơn (`RX-01..06`) | `examination` (Tab 3) | Doctor | Xong (NTP) | Xong (`EfCorePrescriptionService` + `Smart*`) | Tự bật SQL khi DB có `Appointment`/`Visit` |
 | Dashboard thống kê (`DSH-01..06`) | `overview` | Admin | Xong (NTP) | Xong (`EfCoreDashboardService` + `Smart*`) | Tự bật SQL khi DB có `Visit`/`Invoice`/`Appointment` |
 | **Quản lý bệnh nhân (`PAT-01..09`)** | `patients` | Admin, Lễ tân | **Xong (NTP)** | Đang dùng `InMemoryPatientService` | **PMP viết `EfCorePatientService` theo `IPatientService`** |
 | **Lịch hẹn (`APT-01..09`)** | `appointments` | Lễ tân | **Xong (NTP)** | Đang dùng `InMemoryAppointmentService` | **PMP viết `EfCoreAppointmentService` + luồng đặt lịch mới** |

@@ -1,10 +1,14 @@
+using System.Data;
+using System.Data.Common;
 using ClinicManagement.App.Data;
 using ClinicManagement.App.Models;
 using ClinicManagement.App.Services.Appointments;
 using ClinicManagement.App.Services.Authentication;
 using ClinicManagement.App.Services.Authorization;
 using ClinicManagement.App.Services.Patients;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace ClinicManagement.App.Services.MedicalRecords;
 
@@ -13,6 +17,9 @@ namespace ClinicManagement.App.Services.MedicalRecords;
 /// </summary>
 public sealed class EfCoreMedicalRecordService : IMedicalRecordService
 {
+    private const string ConcurrencyConflictMessage =
+        "Hồ sơ khám vừa được thay đổi ở một nơi khác. Vui lòng thử lưu lại.";
+
     private readonly Func<ClinicDbContext> _dbContextFactory;
     private readonly ISessionContext _sessionContext;
     private readonly IAuthorizationService _authorizationService;
@@ -251,6 +258,27 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             pastVisits);
     }
 
+    public async Task<IReadOnlyList<OrderableServiceItem>> GetOrderableServicesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        _authorizationService.EnsureAuthorized(ClinicPermission.ViewCatalogAndInventory);
+
+        await using var db = _dbContextFactory();
+        return await db.Services
+            .AsNoTracking()
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Category)
+            .ThenBy(s => s.Name)
+            .Select(s => new OrderableServiceItem(
+                s.ServiceId,
+                VisitServiceRules.FormatServiceCode(s.ServiceId),
+                s.Name,
+                s.Category,
+                s.Price,
+                s.IsInsuranceCovered))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<SaveVisitResult> SaveVisitAsync(
         SaveVisitRequest request,
         CancellationToken cancellationToken = default)
@@ -272,6 +300,16 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             return SaveVisitResult.Failure("Vui lòng nhập chẩn đoán xác định bệnh.");
         }
 
+        Dictionary<int, int>? requestedServices = null;
+        if (request.Services is not null)
+        {
+            var mergeError = VisitServiceRules.TryMerge(request.Services, out requestedServices);
+            if (mergeError is not null)
+            {
+                return SaveVisitResult.Failure(mergeError);
+            }
+        }
+
         await using var db = _dbContextFactory();
         var currentDoctorId = await ResolveCurrentDoctorIdAsync(db, cancellationToken);
         if (!currentDoctorId.HasValue)
@@ -279,6 +317,43 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             return SaveVisitResult.Failure("Tài khoản hiện tại chưa được gắn với hồ sơ bác sĩ hợp lệ.");
         }
 
+        // Serializable: trạng thái hóa đơn (BR-09) và danh sách dịch vụ đã đọc không đổi cho tới lúc commit.
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        try
+        {
+            var result = await SaveVisitCoreAsync(
+                db, request, currentDoctorId.Value, symptoms, diagnosis, note, requestedServices, cancellationToken);
+            if (!result.Succeeded)
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                return result;
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+            return result;
+        }
+        catch (Exception ex) when (IsConcurrencyConflict(ex))
+        {
+            await RollbackQuietlyAsync(transaction);
+            return SaveVisitResult.Failure(ConcurrencyConflictMessage);
+        }
+        catch
+        {
+            await RollbackQuietlyAsync(transaction);
+            throw;
+        }
+    }
+
+    private static async Task<SaveVisitResult> SaveVisitCoreAsync(
+        ClinicDbContext db,
+        SaveVisitRequest request,
+        int currentDoctorId,
+        string symptoms,
+        string diagnosis,
+        string note,
+        IReadOnlyDictionary<int, int>? requestedServices,
+        CancellationToken cancellationToken)
+    {
         var appointment = await db.Appointments
             .Include(a => a.Visit)
             .FirstOrDefaultAsync(a => a.AppointmentId == request.AppointmentId, cancellationToken);
@@ -289,7 +364,7 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
         }
 
         // REC-03: Doctor can only create/edit clinical records belonging to their own appointments.
-        if (appointment.DoctorId != currentDoctorId.Value)
+        if (appointment.DoctorId != currentDoctorId)
         {
             return SaveVisitResult.Failure("Bạn chỉ được lập hoặc chỉnh sửa hồ sơ bệnh án do chính mình phụ trách (REC-03).");
         }
@@ -328,6 +403,15 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             visit.FollowUpDate = request.FollowUpDate;
         }
 
+        if (requestedServices is not null)
+        {
+            var serviceError = await ApplyVisitServicesAsync(db, visit, requestedServices, cancellationToken);
+            if (serviceError is not null)
+            {
+                return SaveVisitResult.Failure(serviceError);
+            }
+        }
+
         if (request.CompleteExamination)
         {
             appointment.Status = AppointmentStatuses.Examined;
@@ -344,6 +428,112 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             : $"Đã lưu tạm hồ sơ bệnh án ({FormatVisitCode(visit.CreatedAt, visit.VisitId)}).";
 
         return SaveVisitResult.Success(successMsg, visit.VisitId);
+    }
+
+    /// <summary>
+    /// Đồng bộ VisitService theo danh sách yêu cầu: dòng mới chốt giá danh mục hiện tại, dòng đã có giữ giá cũ.
+    /// Trả về thông báo lỗi, hoặc null nếu hợp lệ. Người gọi chịu trách nhiệm SaveChanges.
+    /// </summary>
+    private static async Task<string?> ApplyVisitServicesAsync(
+        ClinicDbContext db,
+        Visit visit,
+        IReadOnlyDictionary<int, int> requested,
+        CancellationToken cancellationToken)
+    {
+        var isNewVisit = visit.VisitId == 0;
+        List<VisitService> savedRows = isNewVisit
+            ? []
+            : await db.VisitServices
+                .Where(vs => vs.VisitId == visit.VisitId)
+                .OrderBy(vs => vs.VisitServiceId)
+                .ToListAsync(cancellationToken);
+
+        var savedQuantities = savedRows
+            .GroupBy(vs => vs.ServiceId)
+            .ToDictionary(g => g.Key, g => g.Sum(vs => vs.Quantity));
+        if (VisitServiceRules.IsSame(savedQuantities, requested))
+        {
+            return null;
+        }
+
+        var invoiceStatus = isNewVisit
+            ? null
+            : await db.Invoices
+                .Where(i => i.VisitId == visit.VisitId)
+                .Select(i => i.Status)
+                .FirstOrDefaultAsync(cancellationToken);
+
+        var requestedIds = requested.Keys.ToList();
+        var catalog = await db.Services
+            .AsNoTracking()
+            .Where(s => requestedIds.Contains(s.ServiceId))
+            .Select(s => new { s.ServiceId, s.Name, s.Price, s.IsActive })
+            .ToDictionaryAsync(s => s.ServiceId, cancellationToken);
+
+        var error = VisitServiceRules.ValidateChange(
+            savedQuantities,
+            requested,
+            VisitServiceRules.IsPaidInvoice(invoiceStatus),
+            catalog.ToDictionary(pair => pair.Key, pair => (pair.Value.Name, pair.Value.IsActive)));
+        if (error is not null)
+        {
+            return error;
+        }
+
+        foreach (var group in savedRows.GroupBy(vs => vs.ServiceId))
+        {
+            var rows = group.ToList();
+            if (!requested.TryGetValue(group.Key, out var quantity))
+            {
+                db.VisitServices.RemoveRange(rows);
+                continue;
+            }
+
+            rows[0].Quantity = quantity;
+            db.VisitServices.RemoveRange(rows.Skip(1));
+        }
+
+        foreach (var (serviceId, quantity) in requested)
+        {
+            if (!savedQuantities.ContainsKey(serviceId))
+            {
+                db.VisitServices.Add(new VisitService
+                {
+                    Visit = visit,
+                    ServiceId = serviceId,
+                    Quantity = quantity,
+                    UnitPrice = catalog[serviceId].Price
+                });
+            }
+        }
+
+        return null;
+    }
+
+    // Sau lỗi deadlock, server có thể đã kết thúc transaction; rollback hỏng không được che lỗi gốc.
+    private static async Task RollbackQuietlyAsync(IDbContextTransaction transaction)
+    {
+        try
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is DbException or InvalidOperationException)
+        {
+        }
+    }
+
+    // 1205 = nạn nhân deadlock; 2601/2627 = trùng khóa (hai cửa sổ cùng tạo hồ sơ cho một lịch hẹn, BR-03).
+    private static bool IsConcurrencyConflict(Exception exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is SqlException { Number: 1205 or 2601 or 2627 })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public async Task<IReadOnlyList<VisitRecordDetail>> GetPatientClinicalHistoryAsync(
@@ -529,10 +719,14 @@ public sealed class EfCoreMedicalRecordService : IMedicalRecordService
             .ToList() ?? [];
 
         var services = visit.VisitServices
+            .OrderBy(vs => vs.VisitServiceId)
             .Select(vs => new VisitServiceItem(
                 vs.Service.Name,
                 vs.Quantity,
-                vs.UnitPrice))
+                vs.UnitPrice,
+                vs.ServiceId,
+                VisitServiceRules.FormatServiceCode(vs.ServiceId),
+                vs.Service.IsInsuranceCovered))
             .ToList();
 
         return new VisitRecordDetail(
