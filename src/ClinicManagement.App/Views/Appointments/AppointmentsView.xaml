@@ -306,8 +306,8 @@
                 <Border DockPanel.Dock="Top" Background="{DynamicResource Theme.SurfaceTintedStrong}" BorderBrush="{DynamicResource Shell.Divider}"
                         BorderThickness="0,0,0,1" Padding="12,6">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding StatusMessage}" VerticalAlignment="Center"
-                                   Margin="12,0,0,0" Style="{StaticResource StatusFeedback}" />
+                        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}"
+                                   Margin="0,6,0,0" Style="{StaticResource StatusFeedback}" />
                         <WrapPanel VerticalAlignment="Center">
                             <Button Content="+ Đặt lịch hẹn" Style="{StaticResource Clinic.Button.Primary}"
                                     MinHeight="30" Padding="12,2" Margin="0,0,8,0"

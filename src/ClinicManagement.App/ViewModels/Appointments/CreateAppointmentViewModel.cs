@@ -449,19 +449,9 @@ public partial class CreateAppointmentViewModel : ObservableObject, INotifyDataE
             return;
         }
 
-        // Check if selected span lies inside approved morning/afternoon shift windows
-        var outsideOverlapped = DoctorSlots.Any(s =>
-            s.IsOutsideShift &&
-            selectedStart.Value < s.EndTime &&
-            selectedEnd.Value > s.StartTime);
-
-        var fallsInLunchOrOutsideBounds =
-            (selectedStart.Value >= new TimeOnly(11, 30) && selectedStart.Value < new TimeOnly(13, 30)) ||
-            (selectedStart.Value < new TimeOnly(11, 30) && selectedEnd.Value > new TimeOnly(11, 30)) ||
-            selectedStart.Value < new TimeOnly(7, 30) ||
-            selectedEnd.Value > new TimeOnly(17, 0);
-
-        if (outsideOverlapped || fallsInLunchOrOutsideBounds)
+        // BR-02: khoảng đã chọn phải nằm trọn trong các slot thuộc ca đã duyệt do service trả về
+        // (không viết cứng giờ sáng/chiều/nghỉ trưa — ca của bác sĩ do Admin xếp, ví dụ 13:00–17:00).
+        if (DoctorSlots.Count > 0 && !IsCoveredByShiftSlots(selectedStart.Value, selectedEnd.Value))
         {
             IsScheduleValid = false;
             ScheduleCheckMessage = "Khung giờ đã chọn nằm ngoài ca làm việc được duyệt của bác sĩ (BR-02 / BR-16).";
@@ -470,6 +460,25 @@ public partial class CreateAppointmentViewModel : ObservableObject, INotifyDataE
 
         IsScheduleValid = true;
         ScheduleCheckMessage = $"Khung giờ hợp lệ ({startDt:HH:mm}–{endDt:HH:mm}) — bác sĩ còn trống và nằm trong ca trực.";
+    }
+
+    // Slot liền kề nhau theo lưới 30 phút; khoảng [start, end) hợp lệ khi mỗi thời điểm đều rơi vào một slot thuộc ca đã duyệt.
+    private bool IsCoveredByShiftSlots(TimeOnly start, TimeOnly end)
+    {
+        var cursor = start;
+        while (cursor < end)
+        {
+            var slot = DoctorSlots.FirstOrDefault(s =>
+                !s.IsOutsideShift && s.StartTime <= cursor && cursor < s.EndTime);
+            if (slot is null)
+            {
+                return false;
+            }
+
+            cursor = slot.EndTime;
+        }
+
+        return true;
     }
 
     private void RebuildDoctorOptions(int? specialtyId, int? preferredDoctorId)
