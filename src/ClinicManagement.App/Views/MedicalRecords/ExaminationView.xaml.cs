@@ -68,6 +68,13 @@ public partial class ExaminationView : UserControl
                 return;
             }
 
+            // Sự kiện Preview tới đây trước các tab con, nên phải đóng gợi ý ở đây thay vì thoát khỏi hồ sơ.
+            if (vm.IsExamView && (ServicesTab.CloseSuggestions() || PrescriptionTab.CloseSuggestions()))
+            {
+                e.Handled = true;
+                return;
+            }
+
             if (vm.IsExamView && vm.BackToQueueCommand.CanExecute(null))
             {
                 _ = vm.BackToQueueCommand.ExecuteAsync(null);

@@ -23,6 +23,20 @@ public partial class PrescriptionTabView : UserControl
         }
     }
 
+    /// <summary>Đóng danh sách gợi ý nếu đang mở. Trả về true nếu đã đóng.</summary>
+    public bool CloseSuggestions()
+    {
+        if (DataContext is not PrescriptionTabViewModel { IsDropdownOpen: true } vm)
+        {
+            return false;
+        }
+
+        // Đưa focus về ô tìm trước: nhận focus sẽ mở lại danh sách, nên phải đóng sau cùng.
+        MedicineSearchInput.Focus();
+        vm.IsDropdownOpen = false;
+        return true;
+    }
+
     private void OnSearchInputFocused(object sender, KeyboardFocusChangedEventArgs e)
     {
         // Đang nhấn chuột thì để OnSearchInputMouseUp mở: ô nhập giữ chuột lúc nhấn sẽ làm danh sách tự đóng ngay.
