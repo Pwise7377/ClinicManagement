@@ -203,8 +203,9 @@ public partial class RescheduleAppointmentViewModel : ObservableObject, INotifyD
     private static IReadOnlyList<TimeSlotOption> BuildTimeSlots()
     {
         var slots = new List<TimeSlotOption>();
-        var current = new TimeOnly(7, 30);
-        var last = new TimeOnly(17, 0);
+        // Ca do Admin xếp có thể bắt đầu/kết thúc ở bất kỳ giờ nào; server mới là nơi kiểm tra BR-02.
+        var current = new TimeOnly(6, 0);
+        var last = new TimeOnly(21, 45);
         while (current <= last)
         {
             slots.Add(new TimeSlotOption(current));

@@ -113,11 +113,14 @@ namespace ClinicManagement.App.Migrations
 
                     b.HasKey("AppointmentId");
 
-                    b.HasIndex("DoctorId");
+                    b.HasIndex("DoctorId", "StartTime");
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("PatientId", "StartTime");
 
-                    b.ToTable("Appointment", (string)null);
+                    b.ToTable("Appointment", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Appointment_TimeRange", "[EndTime] > [StartTime]");
+                        });
                 });
 
             modelBuilder.Entity("ClinicManagement.App.Models.Doctor", b =>

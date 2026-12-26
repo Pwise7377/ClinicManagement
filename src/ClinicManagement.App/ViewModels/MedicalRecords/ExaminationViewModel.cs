@@ -722,6 +722,14 @@ public partial class ExaminationViewModel : ObservableObject, INotifyDataErrorIn
             ExamFooterMessage = result.Message;
             QueueStatusMessage = result.Message;
             IsQueueError = false;
+
+            if (completeExamination)
+            {
+                // Hoàn tất khám xong thì lượt khám đã đóng: quay về hàng đợi (giống nút "Quay lại") để chọn bệnh nhân tiếp theo.
+                Prescription.ClearSession();
+                IsQueueView = true;
+                await LoadQueueAsync();
+            }
         }
         catch (UnauthorizedAccessException ex)
         {
