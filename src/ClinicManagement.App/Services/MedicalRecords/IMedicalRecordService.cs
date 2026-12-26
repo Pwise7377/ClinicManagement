@@ -17,6 +17,12 @@ public interface IMedicalRecordService
         int appointmentId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Returns active catalog services a doctor can order during an examination (INV-10). Catalog data only, no patient data.
+    /// </summary>
+    Task<IReadOnlyList<OrderableServiceItem>> GetOrderableServicesAsync(
+        CancellationToken cancellationToken = default);
+
     Task<SaveVisitResult> SaveVisitAsync(
         SaveVisitRequest request,
         CancellationToken cancellationToken = default);

@@ -60,7 +60,23 @@ public sealed record VisitPrescriptionItem(
 public sealed record VisitServiceItem(
     string ServiceName,
     int Quantity,
-    decimal UnitPrice);
+    decimal UnitPrice,
+    int ServiceId = 0,
+    string ServiceCode = "",
+    bool IsInsuranceCovered = false);
+
+/// <summary>Active catalog service that can be ordered during an examination (INV-10).</summary>
+public sealed record OrderableServiceItem(
+    int ServiceId,
+    string ServiceCode,
+    string Name,
+    string Category,
+    decimal Price,
+    bool IsInsuranceCovered);
+
+public sealed record VisitServiceInput(
+    int ServiceId,
+    int Quantity);
 
 /// <summary>
 /// Full clinical visit record visible ONLY to Doctor and Admin (ViewClinicalDetails, REC-01..REC-05, BR-13).
@@ -130,6 +146,7 @@ public sealed record ExaminationSessionDetail(
     VisitRecordDetail? CurrentVisit,
     IReadOnlyList<VisitRecordDetail> PastVisits);
 
+/// <param name="Services">Null keeps the saved service list unchanged; an empty list removes every ordered service.</param>
 public sealed record SaveVisitRequest(
     int AppointmentId,
     int? VisitId,
@@ -137,7 +154,8 @@ public sealed record SaveVisitRequest(
     string Diagnosis,
     string Note,
     DateOnly? FollowUpDate,
-    bool CompleteExamination);
+    bool CompleteExamination,
+    IReadOnlyList<VisitServiceInput>? Services = null);
 
 public sealed record SaveVisitResult(
     bool Succeeded,
